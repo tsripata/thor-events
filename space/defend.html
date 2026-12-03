@@ -313,11 +313,11 @@ function loop(now) {
 
 const ui = S.setupShipInput(addShip);
 newAlien();
-const demo = new URLSearchParams(location.search).get('demo') !== '0';
-if (demo) {
-  [400, 1300, 2200].forEach((t, i) => setTimeout(() => addShip(S.kidShip(101 + i * 17)), t));
-  let n = 0; const iv = setInterval(() => { if (++n > 4 || ships.length >= 8) return clearInterval(iv); addShip(S.kidShip(500 + n * 29)); }, 11000);
-}
+/* a few sample ships when the page opens, then no more. Uses the "Sample ships at start" setting from Explore (default 3); ?demo=0 for none. */
+let nDemo = 3;
+try { const c = JSON.parse(localStorage.getItem('spaceCrayon.explore.v1') || '{}'); if (c.demoShips != null) nDemo = +c.demoShips; } catch (_) {}
+if (new URLSearchParams(location.search).get('demo') === '0') nDemo = 0;
+for (let i = 0; i < nDemo; i++) setTimeout(() => addShip(S.kidShip(101 + i * 17)), 400 + i * 900);
 requestAnimationFrame(loop);
 })();
 </script>
