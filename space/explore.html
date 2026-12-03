@@ -10,7 +10,7 @@
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   canvas { display: block; width: 100vw; height: 100vh; }
-  .hud { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 10; pointer-events: none; text-align: center;
+  .hud { position: fixed; left: 50%; top: 14px; width: max-content; white-space: nowrap; transform: translateX(-50%); z-index: 10; pointer-events: none; text-align: center;
     color: #cfe3ff; font: 600 13px "Rajdhani", sans-serif; letter-spacing: .22em; text-transform: uppercase; }
   .hud b { color: #ffd21a; font-size: 16px; }
   .chips { display: flex; gap: 6px; margin-top: 6px; justify-content: center; }
@@ -20,12 +20,14 @@
   .chip.on { color: #fff; border-color: rgba(255,255,255,.4); background: rgba(30,40,80,.7); }
   .chip.on i { opacity: 1; box-shadow: 0 0 8px var(--c); }
   .chip.pop { transform: scale(1.25); }
-  .fleet { position: fixed; left: 18px; top: 14px; color: #fff; font: 600 18px "Fredoka", sans-serif; z-index: 10; pointer-events: none;
-    background: rgba(10,14,32,.55); border: 1px solid rgba(255,255,255,.18); padding: 8px 14px; border-radius: 999px; backdrop-filter: blur(6px); }
+  /* ship count + players: one row along the top, under the planet chips, clear of the sun */
+  .topbar { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); z-index: 10; pointer-events: none; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+  .fleet { color: #fff; font: 600 16px "Fredoka", sans-serif;
+    background: rgba(10,14,32,.55); border: 1px solid rgba(255,255,255,.18); padding: 6px 14px; border-radius: 999px; backdrop-filter: blur(6px); }
   .fleet b { color: #ffd21a; }
   .back { position: fixed; left: 18px; bottom: 16px; z-index: 10; color: rgba(255,255,255,.55); font: 600 14px "Fredoka", sans-serif; text-decoration: none; }
-  .fleet span { color: rgba(255,255,255,.5); font-size: 15px; }
-  .pslots { position: fixed; left: 18px; top: 62px; z-index: 10; pointer-events: none; display: flex; flex-direction: column; gap: 6px; }
+  .fleet span { color: rgba(255,255,255,.5); font-size: 14px; }
+  .pslots { display: flex; gap: 8px; }
   .pslot { display: flex; align-items: center; gap: 8px; font: 600 14px "Fredoka", sans-serif; color: rgba(255,255,255,.5);
     background: rgba(10,14,32,.5); border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 4px 12px 4px 4px; width: max-content; transition: all .3s; }
   .pslot i { font-style: normal; width: 26px; height: 26px; border-radius: 50%; background: var(--c); color: #10131f; display: grid; place-items: center; font-weight: 700; opacity: .45; }
@@ -70,8 +72,8 @@
 <body>
 <canvas id="c"></canvas>
 <div class="hud">Planets explored · สำรวจแล้ว <b id="seen">0</b>/8<div class="chips" id="chips"></div></div>
-<div class="fleet">🚀 <b id="count">0</b><span id="max">/20</span> explorers · นักสำรวจ</div>
-<div class="pslots" id="pslots"></div>
+<div class="topbar"><div class="fleet">🚀 <b id="count">0</b><span id="max">/20</span> explorers · นักสำรวจ</div>
+<div class="pslots" id="pslots"></div></div>
 <div class="sc2" id="pick"><div class="sc2-card" style="text-align:center">
   <h3>Who will fly this ship?<br>ใครจะขับยานลำนี้?</h3>
   <canvas class="pick-prev" id="pickPrev"></canvas>
