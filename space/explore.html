@@ -104,6 +104,11 @@
   <label>Planet size · ขนาดดาวเคราะห์ <b data-v="planetScale"></b><input type="range" data-k="planetScale" min="0.5" max="2" step="0.05"></label>
   <label>Spaceship size · ขนาดยาน <b data-v="shipScale"></b><input type="range" data-k="shipScale" min="0.5" max="2.5" step="0.05"></label>
   <label>Autopilot after no input · บินเองเมื่อไม่มีคนขับ <b data-v="idleSec"></b><input type="range" data-k="idleSec" min="5" max="120" step="5"></label>
+  <h4>Sound · เสียง</h4>
+  <div class="ev" data-ev="sound"><span class="evhead"><label class="sw"><input type="checkbox" data-on="soundOn"><i></i></label>🔊 All sound · เสียงทั้งหมด<b data-v="soundVol"></b></span>
+    <label class="evrow">volume · ความดัง<input type="range" data-k="soundVol" min="0.05" max="1" step="0.05"></label></div>
+  <div class="ev" id="musicRow"><span class="evhead"><label class="sw"><input type="checkbox" data-on="musicOn"><i></i></label>🎵 Background music · เพลงพื้นหลัง</span></div>
+  <p>Sound starts after the first click or key press (a browser rule). · เสียงจะเริ่มหลังคลิกหรือกดปุ่มครั้งแรก</p>
   <h4>Space events · เหตุการณ์ในอวกาศ</h4>
   <div class="ev" data-ev="meteor"><span class="evhead"><label class="sw"><input type="checkbox" data-on="meteorOn"><i></i></label>☄️ Meteor shower · ฝนดาวตก<b data-v="meteorEvery"></b></span>
     <label class="evrow">every · ทุก<input type="range" data-k="meteorEvery" min="15" max="300" step="15"></label></div>
@@ -119,13 +124,14 @@
 <a class="back" href="./">← Space Crayon</a>
 <script src="shared.js"></script>
 <script src="planets/planets.js"></script>
+<script src="sound.js"></script>
 <script>
 (() => {
-const S = SpaceCrayon, TAU = S.TAU, clamp = S.clamp;
+const S = SpaceCrayon, TAU = S.TAU, clamp = S.clamp, SND = window.SpaceSound;
 
 /* ---------- settings (saved in this browser) ---------- */
 const CFG_KEY = 'spaceCrayon.explore.v1';
-const DEF = { maxShips: 20, planetScale: 1, shipScale: 1, idleSec: 20, meteorEvery: 90, flareEvery: 120, holeEvery: 180, demoShips: 3, meteorOn: 1, flareOn: 1, holeOn: 1 };
+const DEF = { maxShips: 20, planetScale: 1, shipScale: 1, idleSec: 20, meteorEvery: 90, flareEvery: 120, holeEvery: 180, demoShips: 3, meteorOn: 1, flareOn: 1, holeOn: 1, soundOn: 1, soundVol: 0.7, musicOn: 1 };
 const CFG = { ...DEF };
 try { Object.assign(CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (_) {}
 /* older saves used 0 seconds for "off" */
@@ -288,7 +294,7 @@ function trim() {
   while (L.length > CFG.maxShips) {
     const v = L.find(s => !(s.player && s.mode === 'pilot')) || L[0];
     if (v.player) unbind(v.player);
-    v.leaving = 1; puff(v, '#cfe3ff', 30); L = live();
+    v.leaving = 1; puff(v, '#cfe3ff', 30); SND.leave(panX(v.x)); L = live();
   }
   updateCount();
 }
@@ -305,10 +311,10 @@ function addShip(img, pl) {
   s.at = 2; s.maxSp = 150 + Math.random() * 90; s.pop = -0.6; s.hold = 0.9;
   if (pl) bind(pl, s); else toAuto(s);
   ships.push(s); trim();
-  joinFx(e.x, e.y, pl ? pl.color : '#bfe6ff');
+  joinFx(e.x, e.y, pl ? pl.color : '#bfe6ff'); SND.join();
 }
 function arrive(s, p) {
-  p.visits++;
+  p.visits++; if (s.player) SND.ding(panX(p.x));
   if (p.visits === 1) { p.chip.classList.add('on', 'pop'); setTimeout(() => p.chip.classList.remove('pop'), 600); seenEl.textContent = PL.filter(q => q.visits).length; }
 }
 function updateShip(s, dt) {
@@ -441,11 +447,14 @@ function drawFx() {
 
 /* ---------- space events: meteor shower, solar flare, black hole (Settings ⚙️) ---------- */
 const EV = { meteor: { cfg: 'meteorEvery', on: 'meteorOn', next: Infinity }, flare: { cfg: 'flareEvery', on: 'flareOn', next: Infinity }, hole: { cfg: 'holeEvery', on: 'holeOn', next: Infinity } };
+const panX = x => clamp(x / W * 2 - 1, -1, 1) * 0.8;
+let lastWhoosh = 0;
 const meteors = []; let shower = 0, meteorAcc = 0, flare = null, hole = null, caption = null;
 function schedule(k) { const e = CFG[EV[k].cfg]; EV[k].next = CFG[EV[k].on] && e > 0 ? time + e * (0.8 + Math.random() * 0.4) : Infinity; }
 const busy = () => shower > 0 || !!flare || !!hole;
 function showCaption(en, th) { caption = { en, th, t: 0 }; }
 function startEvent(k) {
+  SND[{ meteor: 'shower', flare: 'flare', hole: 'hole' }[k]]();
   if (k === 'meteor') { shower = 9; showCaption('☄️ METEOR SHOWER', 'ฝนดาวตก!'); }
   if (k === 'flare') { flare = { t: 0, a: (Math.random() - 0.5) * 1.1, hit: new Set() }; showCaption('☀️ SOLAR FLARE', 'พายุสุริยะ!'); }
   if (k === 'hole') { hole = makeHole(); showCaption('🕳️ BLACK HOLE', 'หลุมดำ!'); }
@@ -453,6 +462,7 @@ function startEvent(k) {
 }
 function endEvents() { shower = 0; flare = null; if (hole) { hole.t = Math.max(hole.t, 9.6); } }
 function hitShip(s, vx, vy, spin) {
+  SND.bonk(panX(s.x));
   s.vx += vx; s.vy += vy; s.shake = Math.max(s.shake || 0, 0.8);
   if (spin && s.roll <= 0) s.doRoll(0.9, 1);
 }
@@ -461,6 +471,7 @@ function hitShip(s, vx, vy, spin) {
 function spawnMeteor() {
   const a = Math.PI * (0.7 + Math.random() * 0.08), sp = 650 + Math.random() * 550, t = Math.random() * (W * 0.9 + H * 0.7);
   const x = t < W * 0.9 ? W * 0.15 + t : W + 40, y = t < W * 0.9 ? -40 : t - W * 0.9;
+  if (time - lastWhoosh > 0.15) { lastWhoosh = time; SND.meteor(0.6); }
   meteors.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, len: 90 + Math.random() * 180, size: 1.5 + Math.random() * 3, hit: false });
 }
 function updateMeteors(dt) {
@@ -502,6 +513,7 @@ function updateFlare(dt) {
   if (!flare) return;
   flare.t += dt;
   if (flare.t > 1.2) {
+    if (!flare.waved) { flare.waved = true; SND.wave(); }
     const wr = waveR();
     for (const s of ships) {
       if (flare.hit.has(s) || s.bh || s.leaving != null) continue;
@@ -561,7 +573,7 @@ function updateHole(dt) {
       const dx = h.x - s.x, dy = h.y - s.y, d = Math.hypot(dx, dy) || 1;
       if (d > PR) continue;
       if (d < PR * 0.42 || (s.mode === 'orbit' && d < PR * 0.7)) {
-        s.bh = { a: Math.atan2(s.y - h.y, s.x - h.x), r: d, w: 1.2, prev: s.mode }; s.behind = false;
+        s.bh = { a: Math.atan2(s.y - h.y, s.x - h.x), r: d, w: 1.2, prev: s.mode }; s.behind = false; SND.suck(panX(s.x));
       } else { const f = (1 - d / PR) * 640 * dt; s.vx += dx / d * f; s.vy += dy / d * f; s.shake = Math.max(s.shake || 0, 0.25); }
     }
     for (let i = 0; i < 3; i++) {   /* dust falling in */
@@ -570,13 +582,13 @@ function updateHole(dt) {
     }
   }
   if (h.t >= 10.2 && !h.spat) {
-    h.spat = true;
+    h.spat = true; SND.close();
     for (const s of ships) if (s.bh) {
       const x = W * (0.2 + Math.random() * 0.7), y = H * (0.2 + Math.random() * 0.65), a = Math.random() * TAU;
       s.x = x; s.y = y; s.vx = Math.cos(a) * 260; s.vy = Math.sin(a) * 260; s.scale = 0.2; s.angle = 0; s.doRoll(1.2, 2); s.shake = 1;
       s.mode = s.player && s.bh.prev === 'pilot' ? 'pilot' : 'travel'; if (s.mode === 'travel') s.target = pickTarget(s);
       if (s.player) s.player.last = time;
-      s.bh = null; joinFx(x, y, s.player ? s.player.color : '#c9b8ff', 0.3);
+      s.bh = null; joinFx(x, y, s.player ? s.player.color : '#c9b8ff', 0.3); SND.pop(panX(x));
     }
   }
   if (h.t > 11) hole = null;
@@ -653,6 +665,7 @@ function loop(now) {
     else if (s.mode === 'pilot' && time - pl.last > CFG.idleSec) toAuto(s);
   });
   events(dt);
+  SND.engine(PLAYERS.filter(pl => pl.ship && pl.ship.mode === 'pilot' && !pl.ship.bh && pl.inp.move).length);
   ships.forEach(s => updateShip(s, dt));
   for (let i = ships.length - 1; i >= 0; i--) if (ships[i].leaving != null && ships[i].leaving <= 0) ships.splice(i, 1);
   for (let i = fx.length - 1; i >= 0; i--) if ((fx[i].t += dt) > 2.6) fx.splice(i, 1);
@@ -709,7 +722,7 @@ function newShip(img) { pickQ.push({ img }); if (!picking) nextPick(); }
 function nextPick() {
   picking = pickQ.shift() || null;
   if (!picking) { pickEl.classList.remove('open'); return; }
-  picking.left = 25;
+  picking.left = 25; SND.chime();
   const im = picking.img, k = Math.min(320 / im.width, 150 / im.height);
   pickPrev.width = im.width * k; pickPrev.height = im.height * k; pickPrev.getContext('2d').drawImage(im, 0, 0, pickPrev.width, pickPrev.height);
   pickBtns.innerHTML = '';
@@ -749,7 +762,7 @@ function renderSlots() {
 /* ---------- settings panel ---------- */
 const cfgEl = document.getElementById('cfg');
 const every = v => (v <= 0 ? 'Off · ปิด' : v < 60 ? v + ' s' : (v % 60 ? (v / 60).toFixed(1) : v / 60) + ' min');
-const fmt = { maxShips: v => v, planetScale: v => Math.round(v * 100) + '%', shipScale: v => Math.round(v * 100) + '%', idleSec: v => v + ' s', demoShips: v => (v ? v : 'None · ไม่มี'), meteorEvery: every, flareEvery: every, holeEvery: every };
+const fmt = { maxShips: v => v, planetScale: v => Math.round(v * 100) + '%', shipScale: v => Math.round(v * 100) + '%', idleSec: v => v + ' s', demoShips: v => (v ? v : 'None · ไม่มี'), soundVol: v => Math.round(v * 100) + '%', meteorEvery: every, flareEvery: every, holeEvery: every };
 let lT;
 function applyCfg(key) {
   cfgEl.querySelectorAll('input[data-k]').forEach(i => { i.value = CFG[i.dataset.k]; });
@@ -758,6 +771,9 @@ function applyCfg(key) {
   if (!key || key === 'planetScale') { clearTimeout(lT); lT = setTimeout(layout, 120); }
   if (!key || key === 'shipScale') ships.forEach(s => s.setHeight(shipH()));
   Object.keys(EV).forEach(k => { if (!key || key === EV[k].cfg || key === EV[k].on) schedule(k); });
+  SND.set({ on: !!CFG.soundOn, vol: CFG.soundVol, music: !!CFG.musicOn });
+  document.getElementById('musicRow').style.opacity = CFG.soundOn ? 1 : 0.4;
+  if (typeof bSnd !== 'undefined') bSnd.textContent = CFG.soundOn ? '🔊' : '🔇';
   trim();
 }
 cfgEl.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; CFG[k] = +e.target.value; saveCfg(); applyCfg(k); });
@@ -774,6 +790,9 @@ const ui = S.setupShipInput(newShip, { letterKeys: false });
 const bCfg = document.createElement('button'); bCfg.className = 'sc-btn'; bCfg.textContent = '⚙️'; bCfg.title = 'Settings · ตั้งค่า';
 bCfg.onclick = () => { applyCfg('none'); cfgEl.classList.add('open'); };
 ui.bar.insertBefore(bCfg, ui.bar.lastChild);
+const bSnd = document.createElement('button'); bSnd.className = 'sc-btn'; bSnd.title = 'Sound on/off · เปิด/ปิดเสียง';
+bSnd.onclick = () => { CFG.soundOn = CFG.soundOn ? 0 : 1; saveCfg(); applyCfg('soundOn'); };
+ui.bar.insertBefore(bSnd, bCfg);
 applyCfg('none'); renderSlots(); Object.keys(EV).forEach(schedule);
 /* a few sample ships when the page opens (Settings: "Sample ships at start"; ?demo=0 for none). No more are added after that. */
 const nDemo = new URLSearchParams(location.search).get('demo') === '0' ? 0 : CFG.demoShips;
