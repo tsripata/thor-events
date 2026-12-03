@@ -67,6 +67,19 @@
   .cfg button { font: 600 15px "Fredoka", sans-serif; color: #33302e; background: #fff; border: 2px solid #f3d9b8; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
   .cfg button.big { background: #ff8c1a; border-color: #ff8c1a; color: #fff; }
   .cfg .keys { font-size: 13px; line-height: 1.6; }
+  .cfg .ev { margin-top: 14px; }
+  .cfg .evhead { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; }
+  .cfg .evhead b { margin-left: auto; color: #ff8c1a; }
+  .cfg .evrow { margin: 4px 0 0 56px; font-size: 13px; color: #8a7f74; font-weight: 500; }
+  .cfg .evrow input[type=range] { width: min(404px, 70vw); }
+  .cfg .ev.off .evrow { opacity: .35; pointer-events: none; }
+  .cfg .ev.off .evhead b { color: #b8aea3; }
+  .cfg .sw { position: relative; width: 46px; height: 26px; margin: 0; flex: none; cursor: pointer; }
+  .cfg .sw input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .cfg .sw i { position: absolute; inset: 0; border-radius: 999px; background: #d9cfc3; transition: background .2s; }
+  .cfg .sw i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
+  .cfg .sw input:checked + i { background: #ff8c1a; }
+  .cfg .sw input:checked + i::after { transform: translateX(20px); }
   .cfg h4 { margin: 22px 0 0; font-size: 17px; padding-top: 14px; border-top: 1px solid #f0e2cf; }
   .cfg .sc2-card { max-height: 92vh; overflow-y: auto; }
 </style>
@@ -92,11 +105,14 @@
   <label>Spaceship size · ขนาดยาน <b data-v="shipScale"></b><input type="range" data-k="shipScale" min="0.5" max="2.5" step="0.05"></label>
   <label>Autopilot after no input · บินเองเมื่อไม่มีคนขับ <b data-v="idleSec"></b><input type="range" data-k="idleSec" min="5" max="120" step="5"></label>
   <h4>Space events · เหตุการณ์ในอวกาศ</h4>
-  <label>☄️ Meteor shower every · ฝนดาวตกทุก <b data-v="meteorEvery"></b><input type="range" data-k="meteorEvery" min="0" max="300" step="15"></label>
-  <label>☀️ Solar flare every · พายุสุริยะทุก <b data-v="flareEvery"></b><input type="range" data-k="flareEvery" min="0" max="300" step="15"></label>
-  <label>🕳️ Black hole every · หลุมดำทุก <b data-v="holeEvery"></b><input type="range" data-k="holeEvery" min="0" max="300" step="15"></label>
+  <div class="ev" data-ev="meteor"><span class="evhead"><label class="sw"><input type="checkbox" data-on="meteorOn"><i></i></label>☄️ Meteor shower · ฝนดาวตก<b data-v="meteorEvery"></b></span>
+    <label class="evrow">every · ทุก<input type="range" data-k="meteorEvery" min="15" max="300" step="15"></label></div>
+  <div class="ev" data-ev="flare"><span class="evhead"><label class="sw"><input type="checkbox" data-on="flareOn"><i></i></label>☀️ Solar flare · พายุสุริยะ<b data-v="flareEvery"></b></span>
+    <label class="evrow">every · ทุก<input type="range" data-k="flareEvery" min="15" max="300" step="15"></label></div>
+  <div class="ev" data-ev="hole"><span class="evhead"><label class="sw"><input type="checkbox" data-on="holeOn"><i></i></label>🕳️ Black hole · หลุมดำ<b data-v="holeEvery"></b></span>
+    <label class="evrow">every · ทุก<input type="range" data-k="holeEvery" min="15" max="300" step="15"></label></div>
   <div class="row"><button data-a="try-meteor">☄️ Try now</button><button data-a="try-flare">☀️ Try now</button><button data-a="try-hole">🕳️ Try now</button></div>
-  <p>Slide all the way left to turn an event off. Only one event happens at a time. · เลื่อนไปซ้ายสุดเพื่อปิด</p>
+  <p>Use the switch to turn an event on or off. Only one event happens at a time. · กดสวิตช์เพื่อเปิด/ปิด</p>
   <p class="keys">P1 <b>W A S D</b> · P2 <b>arrow keys</b> · P3 <b>I J K L</b> · P4 <b>numpad 8 4 5 6</b><br>USB controllers 1–4 fly P1–P4 (stick or D-pad).</p>
   <div class="row"><button data-a="reset">Reset · ค่าเริ่มต้น</button><button data-a="clear">Remove all ships · ลบยานทั้งหมด</button><span></span><button class="big" data-a="close">Done · เสร็จ</button></div>
 </div></div>
@@ -109,9 +125,11 @@ const S = SpaceCrayon, TAU = S.TAU, clamp = S.clamp;
 
 /* ---------- settings (saved in this browser) ---------- */
 const CFG_KEY = 'spaceCrayon.explore.v1';
-const DEF = { maxShips: 20, planetScale: 1, shipScale: 1, idleSec: 20, meteorEvery: 90, flareEvery: 120, holeEvery: 180, demoShips: 3 };
+const DEF = { maxShips: 20, planetScale: 1, shipScale: 1, idleSec: 20, meteorEvery: 90, flareEvery: 120, holeEvery: 180, demoShips: 3, meteorOn: 1, flareOn: 1, holeOn: 1 };
 const CFG = { ...DEF };
 try { Object.assign(CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (_) {}
+/* older saves used 0 seconds for "off" */
+['meteor', 'flare', 'hole'].forEach(k => { if (!(CFG[k + 'Every'] > 0)) { CFG[k + 'On'] = 0; CFG[k + 'Every'] = DEF[k + 'Every']; } });
 const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); } catch (_) {} };
 
 /* ---------- players: keyboard now, USB controllers later (gamepad 1-4 = P1-P4) ---------- */
@@ -422,9 +440,9 @@ function drawFx() {
 }
 
 /* ---------- space events: meteor shower, solar flare, black hole (Settings ⚙️) ---------- */
-const EV = { meteor: { cfg: 'meteorEvery', next: Infinity }, flare: { cfg: 'flareEvery', next: Infinity }, hole: { cfg: 'holeEvery', next: Infinity } };
+const EV = { meteor: { cfg: 'meteorEvery', on: 'meteorOn', next: Infinity }, flare: { cfg: 'flareEvery', on: 'flareOn', next: Infinity }, hole: { cfg: 'holeEvery', on: 'holeOn', next: Infinity } };
 const meteors = []; let shower = 0, meteorAcc = 0, flare = null, hole = null, caption = null;
-function schedule(k) { const e = CFG[EV[k].cfg]; EV[k].next = e > 0 ? time + e * (0.8 + Math.random() * 0.4) : Infinity; }
+function schedule(k) { const e = CFG[EV[k].cfg]; EV[k].next = CFG[EV[k].on] && e > 0 ? time + e * (0.8 + Math.random() * 0.4) : Infinity; }
 const busy = () => shower > 0 || !!flare || !!hole;
 function showCaption(en, th) { caption = { en, th, t: 0 }; }
 function startEvent(k) {
@@ -734,14 +752,16 @@ const every = v => (v <= 0 ? 'Off · ปิด' : v < 60 ? v + ' s' : (v % 60 ? 
 const fmt = { maxShips: v => v, planetScale: v => Math.round(v * 100) + '%', shipScale: v => Math.round(v * 100) + '%', idleSec: v => v + ' s', demoShips: v => (v ? v : 'None · ไม่มี'), meteorEvery: every, flareEvery: every, holeEvery: every };
 let lT;
 function applyCfg(key) {
-  cfgEl.querySelectorAll('input').forEach(i => { i.value = CFG[i.dataset.k]; });
+  cfgEl.querySelectorAll('input[data-k]').forEach(i => { i.value = CFG[i.dataset.k]; });
+  cfgEl.querySelectorAll('input[data-on]').forEach(i => { i.checked = !!CFG[i.dataset.on]; i.closest('.ev').classList.toggle('off', !i.checked); });
   cfgEl.querySelectorAll('[data-v]').forEach(b => { b.textContent = fmt[b.dataset.v](CFG[b.dataset.v]); });
   if (!key || key === 'planetScale') { clearTimeout(lT); lT = setTimeout(layout, 120); }
   if (!key || key === 'shipScale') ships.forEach(s => s.setHeight(shipH()));
-  Object.keys(EV).forEach(k => { if (!key || key === EV[k].cfg) schedule(k); });
+  Object.keys(EV).forEach(k => { if (!key || key === EV[k].cfg || key === EV[k].on) schedule(k); });
   trim();
 }
 cfgEl.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; CFG[k] = +e.target.value; saveCfg(); applyCfg(k); });
+cfgEl.addEventListener('change', e => { const k = e.target.dataset.on; if (!k) return; CFG[k] = e.target.checked ? 1 : 0; saveCfg(); applyCfg(k); });
 cfgEl.addEventListener('click', e => {
   const a = e.target.closest('[data-a]'); if (e.target === cfgEl) cfgEl.classList.remove('open'); if (!a) return;
   if (a.dataset.a === 'close') cfgEl.classList.remove('open');
