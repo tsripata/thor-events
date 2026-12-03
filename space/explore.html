@@ -10,7 +10,7 @@
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   canvas { display: block; width: 100vw; height: 100vh; }
-  .hud { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 10; pointer-events: none; text-align: center;
+  .hud { position: fixed; left: 50%; top: 14px; width: max-content; white-space: nowrap; transform: translateX(-50%); z-index: 10; pointer-events: none; text-align: center;
     color: #cfe3ff; font: 600 13px "Rajdhani", sans-serif; letter-spacing: .22em; text-transform: uppercase; }
   .hud b { color: #ffd21a; font-size: 16px; }
   .chips { display: flex; gap: 6px; margin-top: 6px; justify-content: center; }
@@ -20,12 +20,14 @@
   .chip.on { color: #fff; border-color: rgba(255,255,255,.4); background: rgba(30,40,80,.7); }
   .chip.on i { opacity: 1; box-shadow: 0 0 8px var(--c); }
   .chip.pop { transform: scale(1.25); }
-  .fleet { position: fixed; left: 18px; top: 14px; color: #fff; font: 600 18px "Fredoka", sans-serif; z-index: 10; pointer-events: none;
-    background: rgba(10,14,32,.55); border: 1px solid rgba(255,255,255,.18); padding: 8px 14px; border-radius: 999px; backdrop-filter: blur(6px); }
+  /* ship count + players: one row along the top, under the planet chips, clear of the sun */
+  .topbar { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); z-index: 10; pointer-events: none; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+  .fleet { color: #fff; font: 600 16px "Fredoka", sans-serif;
+    background: rgba(10,14,32,.55); border: 1px solid rgba(255,255,255,.18); padding: 6px 14px; border-radius: 999px; backdrop-filter: blur(6px); }
   .fleet b { color: #ffd21a; }
   .back { position: fixed; left: 18px; bottom: 16px; z-index: 10; color: rgba(255,255,255,.55); font: 600 14px "Fredoka", sans-serif; text-decoration: none; }
-  .fleet span { color: rgba(255,255,255,.5); font-size: 15px; }
-  .pslots { position: fixed; left: 18px; top: 62px; z-index: 10; pointer-events: none; display: flex; flex-direction: column; gap: 6px; }
+  .fleet span { color: rgba(255,255,255,.5); font-size: 14px; }
+  .pslots { display: flex; gap: 8px; }
   .pslot { display: flex; align-items: center; gap: 8px; font: 600 14px "Fredoka", sans-serif; color: rgba(255,255,255,.5);
     background: rgba(10,14,32,.5); border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 4px 12px 4px 4px; width: max-content; transition: all .3s; }
   .pslot i { font-style: normal; width: 26px; height: 26px; border-radius: 50%; background: var(--c); color: #10131f; display: grid; place-items: center; font-weight: 700; opacity: .45; }
@@ -45,6 +47,18 @@
   .pbtn small { display: block; font-size: 12px; color: #8a7f74; }
   .pbtn:hover { background: var(--c); }
   .pbtn.auto { --c: #9aa3b8; } .pbtn.x { --c: #e7d6c2; min-width: 0; }
+  /* the picker is a small panel docked on the right, so the scene keeps running and stays clickable */
+  #pick { inset: auto; right: 18px; top: 50%; transform: translateY(-50%); background: none; pointer-events: none; }
+  #pick .sc2-card { pointer-events: auto; width: 250px; padding: 14px; border-radius: 20px; box-shadow: 0 10px 36px rgba(0,0,0,.55); animation: pick-in .35s cubic-bezier(.2,1.4,.4,1); }
+  #pick h3 { font-size: 16px; line-height: 1.25; }
+  #pick .pick-prev { box-sizing: border-box; max-width: 100%; max-height: 90px; margin: 8px auto 10px; padding: 6px 10px; border-radius: 12px; }
+  #pick .pick-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #pick .pbtn { min-width: 0; font-size: 14px; padding: 5px 6px; border-radius: 12px; border-width: 2px; }
+  #pick .pbtn b { display: inline; font-size: 18px; margin-right: 4px; }
+  #pick .pbtn small { font-size: 10px; }
+  #pick .pbtn.x b { margin: 0; }
+  #pick p { font-size: 11px; line-height: 1.4; margin-top: 8px; }
+  @keyframes pick-in { from { opacity: 0; transform: translateX(40px); } }
   .cfg label { display: block; margin: 16px 0 0; font-size: 16px; font-weight: 600; }
   .cfg label b { float: right; color: #ff8c1a; }
   .cfg input[type=range] { display: block; width: min(460px, 80vw); margin-top: 6px; accent-color: #ff8c1a; }
@@ -58,13 +72,13 @@
 <body>
 <canvas id="c"></canvas>
 <div class="hud">Planets explored · สำรวจแล้ว <b id="seen">0</b>/8<div class="chips" id="chips"></div></div>
-<div class="fleet">🚀 <b id="count">0</b><span id="max">/20</span> explorers · นักสำรวจ</div>
-<div class="pslots" id="pslots"></div>
+<div class="topbar"><div class="fleet">🚀 <b id="count">0</b><span id="max">/20</span> explorers · นักสำรวจ</div>
+<div class="pslots" id="pslots"></div></div>
 <div class="sc2" id="pick"><div class="sc2-card" style="text-align:center">
-  <h3>Who will fly this ship? · ใครจะขับยานลำนี้?</h3>
+  <h3>Who will fly this ship?<br>ใครจะขับยานลำนี้?</h3>
   <canvas class="pick-prev" id="pickPrev"></canvas>
   <div class="pick-btns" id="pickBtns"></div>
-  <p>Press <b>1–4</b>, or any button on your controller · กด 1–4 หรือปุ่มบนจอยของหนู<br><span id="pickT"></span></p>
+  <p>Press <b>1–4</b> or a controller button<br>กด 1–4 หรือปุ่มบนจอย<br><span id="pickT"></span></p>
 </div></div>
 <div class="sc2 cfg" id="cfg"><div class="sc2-card">
   <h3>⚙️ Settings · ตั้งค่า</h3>
@@ -471,7 +485,7 @@ function nextPick() {
     b.onclick = () => choose(pl); pickBtns.appendChild(b);
   });
   const a = document.createElement('button'); a.className = 'pbtn auto'; a.innerHTML = '<b>0</b>Autopilot<small>บินเอง</small>'; a.onclick = () => choose(null); pickBtns.appendChild(a);
-  const x = document.createElement('button'); x.className = 'pbtn x'; x.innerHTML = '<b>✕</b><small>Esc</small>'; x.onclick = () => choose('x'); pickBtns.appendChild(x);
+  const x = document.createElement('button'); x.className = 'pbtn x'; x.innerHTML = '<b>✕</b><small>Esc · cancel</small>'; x.onclick = () => choose('x'); pickBtns.appendChild(x);
   pickT.textContent = '';
   pickEl.classList.add('open');
 }
