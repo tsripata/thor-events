@@ -24,27 +24,100 @@
     background: rgba(10,14,32,.55); border: 1px solid rgba(255,255,255,.18); padding: 8px 14px; border-radius: 999px; backdrop-filter: blur(6px); }
   .fleet b { color: #ffd21a; }
   .back { position: fixed; left: 18px; bottom: 16px; z-index: 10; color: rgba(255,255,255,.55); font: 600 14px "Fredoka", sans-serif; text-decoration: none; }
-  .pop-card { position: fixed; z-index: 11; pointer-events: none; transform: translate(-50%, -100%); min-width: 200px; max-width: 260px;
-    background: rgba(6,12,30,.78); border: 1px solid rgba(140,200,255,.45); border-radius: 14px; padding: 10px 14px; color: #fff;
-    font: 500 14px "Fredoka", sans-serif; backdrop-filter: blur(6px); box-shadow: 0 0 24px rgba(80,160,255,.25);
-    animation: pin .45s cubic-bezier(.2,1.6,.4,1) both, pout .6s ease 4.2s forwards; }
-  .pop-card h4 { margin: 0 0 4px; font: 600 17px "Fredoka", sans-serif; }
-  .pop-card h4 span { color: #ffd21a; }
-  .pop-card p { margin: 2px 0 0; color: #bcd3f5; line-height: 1.35; }
-  @keyframes pin { from { opacity: 0; transform: translate(-50%, -80%) scale(.7); } }
-  @keyframes pout { to { opacity: 0; transform: translate(-50%, -115%); } }
+  .fleet span { color: rgba(255,255,255,.5); font-size: 15px; }
+  .pslots { position: fixed; left: 18px; top: 62px; z-index: 10; pointer-events: none; display: flex; flex-direction: column; gap: 6px; }
+  .pslot { display: flex; align-items: center; gap: 8px; font: 600 14px "Fredoka", sans-serif; color: rgba(255,255,255,.5);
+    background: rgba(10,14,32,.5); border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 4px 12px 4px 4px; width: max-content; transition: all .3s; }
+  .pslot i { font-style: normal; width: 26px; height: 26px; border-radius: 50%; background: var(--c); color: #10131f; display: grid; place-items: center; font-weight: 700; opacity: .45; }
+  .pslot small { color: rgba(255,255,255,.4); font-size: 12px; letter-spacing: .04em; }
+  .pslot.on { color: #fff; border-color: var(--c); box-shadow: 0 0 14px color-mix(in srgb, var(--c) 45%, transparent); }
+  .pslot.on i, .pslot.auto i { opacity: 1; }
+  .pslot.auto { color: rgba(255,255,255,.75); }
+  .sc2 { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 30; background: rgba(0,0,8,.55); }
+  .sc2.open { display: flex; }
+  .sc2-card { background: #fffaf0; border-radius: 24px; padding: 22px 24px; max-width: 94vw; box-shadow: 0 20px 60px rgba(0,0,0,.5); font-family: "Fredoka", system-ui, sans-serif; color: #33302e; }
+  .sc2-card h3 { margin: 0 0 4px; font-size: 24px; font-weight: 600; }
+  .sc2-card p { margin: 6px 0 0; color: #8a7f74; font-size: 15px; }
+  .pick-prev { display: block; margin: 4px auto 14px; max-width: 360px; max-height: 170px; background: #0b1026; border-radius: 16px; padding: 10px 18px; }
+  .pick-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .pbtn { font: 600 18px "Fredoka", sans-serif; border: 3px solid var(--c); background: #fff; color: #33302e; border-radius: 18px; padding: 10px 16px; cursor: pointer; min-width: 120px; }
+  .pbtn b { display: block; font-size: 26px; color: var(--c); -webkit-text-stroke: 1px rgba(0,0,0,.15); }
+  .pbtn small { display: block; font-size: 12px; color: #8a7f74; }
+  .pbtn:hover { background: var(--c); }
+  .pbtn.auto { --c: #9aa3b8; } .pbtn.x { --c: #e7d6c2; min-width: 0; }
+  .cfg label { display: block; margin: 16px 0 0; font-size: 16px; font-weight: 600; }
+  .cfg label b { float: right; color: #ff8c1a; }
+  .cfg input[type=range] { display: block; width: min(460px, 80vw); margin-top: 6px; accent-color: #ff8c1a; }
+  .cfg .row { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+  .cfg .row span { flex: 1; }
+  .cfg button { font: 600 15px "Fredoka", sans-serif; color: #33302e; background: #fff; border: 2px solid #f3d9b8; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+  .cfg button.big { background: #ff8c1a; border-color: #ff8c1a; color: #fff; }
+  .cfg .keys { font-size: 13px; line-height: 1.6; }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div class="hud">Planets explored · สำรวจแล้ว <b id="seen">0</b>/8<div class="chips" id="chips"></div></div>
-<div class="fleet">🚀 <b id="count">0</b> explorers · นักสำรวจ</div>
+<div class="fleet">🚀 <b id="count">0</b><span id="max">/20</span> explorers · นักสำรวจ</div>
+<div class="pslots" id="pslots"></div>
+<div class="sc2" id="pick"><div class="sc2-card" style="text-align:center">
+  <h3>Who will fly this ship? · ใครจะขับยานลำนี้?</h3>
+  <canvas class="pick-prev" id="pickPrev"></canvas>
+  <div class="pick-btns" id="pickBtns"></div>
+  <p>Press <b>1–4</b>, or any button on your controller · กด 1–4 หรือปุ่มบนจอยของหนู<br><span id="pickT"></span></p>
+</div></div>
+<div class="sc2 cfg" id="cfg"><div class="sc2-card">
+  <h3>⚙️ Settings · ตั้งค่า</h3>
+  <label>Max explorers · จำนวนยานสูงสุด <b data-v="maxShips"></b><input type="range" data-k="maxShips" min="1" max="40" step="1"></label>
+  <p>When full, the oldest ship leaves (first come, first served). · ยานลำแรกสุดจะออกไปก่อน</p>
+  <label>Planet size · ขนาดดาวเคราะห์ <b data-v="planetScale"></b><input type="range" data-k="planetScale" min="0.5" max="2" step="0.05"></label>
+  <label>Spaceship size · ขนาดยาน <b data-v="shipScale"></b><input type="range" data-k="shipScale" min="0.5" max="2.5" step="0.05"></label>
+  <label>Autopilot after no input · บินเองเมื่อไม่มีคนขับ <b data-v="idleSec"></b><input type="range" data-k="idleSec" min="5" max="120" step="5"></label>
+  <p class="keys">P1 <b>W A S D</b> · P2 <b>arrow keys</b> · P3 <b>I J K L</b> · P4 <b>numpad 8 4 5 6</b><br>USB controllers 1–4 fly P1–P4 (stick or D-pad).</p>
+  <div class="row"><button data-a="reset">Reset · ค่าเริ่มต้น</button><button data-a="clear">Remove all ships · ลบยานทั้งหมด</button><span></span><button class="big" data-a="close">Done · เสร็จ</button></div>
+</div></div>
 <a class="back" href="./">← Space Crayon</a>
 <script src="shared.js"></script>
 <script src="planets/planets.js"></script>
 <script>
 (() => {
 const S = SpaceCrayon, TAU = S.TAU, clamp = S.clamp;
+
+/* ---------- settings (saved in this browser) ---------- */
+const CFG_KEY = 'spaceCrayon.explore.v1';
+const DEF = { maxShips: 20, planetScale: 1, shipScale: 1, idleSec: 20 };
+const CFG = { ...DEF };
+try { Object.assign(CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (_) {}
+const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); } catch (_) {} };
+
+/* ---------- players: keyboard now, USB controllers later (gamepad 1-4 = P1-P4) ---------- */
+const PLAYERS = [
+  { n: 1, color: '#ff5a5a', hint: 'W A S D', up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'] },
+  { n: 2, color: '#3ea8ff', hint: '↑ ← ↓ →', up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'] },
+  { n: 3, color: '#4ee06c', hint: 'I J K L', up: ['KeyI'], down: ['KeyK'], left: ['KeyJ'], right: ['KeyL'] },
+  { n: 4, color: '#ffd21a', hint: 'Num 8 4 5 6', up: ['Numpad8'], down: ['Numpad5', 'Numpad2'], left: ['Numpad4'], right: ['Numpad6'] }
+];
+PLAYERS.forEach(pl => { pl.ship = null; pl.last = -1e9; pl.inp = { x: 0, y: 0, move: false, btn: false }; });
+const held = new Set(), FLY = new Set(PLAYERS.flatMap(p => [...p.up, ...p.down, ...p.left, ...p.right]));
+const typing = e => e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+addEventListener('keydown', e => { if (!typing(e) && FLY.has(e.code)) { held.add(e.code); e.preventDefault(); } });
+addEventListener('keyup', e => held.delete(e.code));
+addEventListener('blur', () => held.clear());
+function readInput(pl) {
+  const k = a => (a.some(c => held.has(c)) ? 1 : 0);
+  let x = k(pl.right) - k(pl.left), y = k(pl.down) - k(pl.up), btn = false;
+  const gp = navigator.getGamepads ? navigator.getGamepads()[pl.n - 1] : null;
+  if (gp && gp.connected) {
+    const b = i => !!(gp.buttons[i] && gp.buttons[i].pressed), ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+    if (Math.hypot(ax, ay) > 0.25) { x += ax; y += ay; }
+    x += b(15) - b(14); y += b(13) - b(12);
+    btn = [0, 1, 2, 3, 9].some(b);
+  }
+  const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
+  return { x, y, move: l > 0.05, btn };
+}
+/* unplugging a controller hands its ship to autopilot */
+addEventListener('gamepaddisconnected', e => { const pl = PLAYERS[e.gamepad.index]; if (pl) unbind(pl); });
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const PL = [
   { key: 'mercury', en: 'Mercury', th: 'ดาวพุธ', size: 0.022, f: 0, a: 0.55, c: '#b5aca2', fact: 'Closest to the Sun. A year is only 88 days!', tf: 'อยู่ใกล้ดวงอาทิตย์ที่สุด 1 ปีมีแค่ 88 วัน' },
@@ -124,7 +197,7 @@ function layout() {
   sun = new S.Sphere(sunTex, sunR, { res: 0.6, bilinear: true, emissive: true, crop: { x0: -sx - 2, x1: sunR, y0: -sunR, y1: sunR } }); sun.render(0);
   const dmin = sunR + H * 0.14, dmax = W - sx - H * 0.08 * Math.max(0.6, k) - 20;
   PL.forEach((p, i) => {
-    p.d = dmin + p.f * (dmax - dmin); p.r = Math.max(8, p.size * H * k * 1.05);
+    p.d = dmin + p.f * (dmax - dmin); p.r = Math.max(8, p.size * H * k * 1.05 * CFG.planetScale);
     p.th0 = Math.asin(clamp((p.a * H * 0.3) / p.d, -0.9, 0.9));
     place(p, 0);
     const L = [(sx - p.x) / p.d, (sy - p.y) / p.d, 0.55];
@@ -142,7 +215,7 @@ function layout() {
   ships.forEach(s => s.setHeight(shipH()));
 }
 function place(p, t) { const th = p.th0 + Math.sin(t * 0.03 + p.f * 9) * 0.015; p.x = sx + Math.cos(th) * p.d; p.y = sy + Math.sin(th) * p.d; }
-const shipH = () => clamp(H * 0.075, 34, 92);
+const shipH = () => clamp(H * 0.075, 34, 92) * CFG.shipScale;
 const orbitR = p => (p.ring ? p.r * 2.4 : p.r * 1.35) + shipH() * 0.7;
 let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(layout, 250); });
 layout();
@@ -153,27 +226,70 @@ function pickTarget(s) {
   opts.sort((a, b) => (PL[a].visits + Math.random() * 2.5) - (PL[b].visits + Math.random() * 2.5));
   return opts[0];
 }
-function addShip(img) {
+const live = () => ships.filter(s => s.leaving == null);
+function updateCount() { countEl.textContent = live().length; maxEl.textContent = '/' + CFG.maxShips; }
+function toAuto(s) { s.mode = 'travel'; s.behind = false; s.target = pickTarget(s); }
+function bind(pl, s) {
+  if (pl.ship && pl.ship !== s) unbind(pl);
+  pl.ship = s; s.player = pl; pl.last = time; s.mode = 'pilot'; s.behind = false;
+}
+function unbind(pl) {
+  const s = pl.ship; pl.ship = null;
+  if (s) { s.player = null; if (s.mode === 'pilot') toAuto(s); }
+}
+function puff(s, color, n) {
+  for (let k = 0; k < n; k++) { const a = Math.random() * TAU, sp = 30 + Math.random() * 140; parts.add({ x: s.x, y: s.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.6 + Math.random() * 0.5, size: 5 + Math.random() * 6, color, drag: 2, alpha: 0.8 }); }
+}
+/* first come, first served: the oldest ship leaves (one being flown right now is kept if possible) */
+function trim() {
+  let L = live();
+  while (L.length > CFG.maxShips) {
+    const v = L.find(s => !(s.player && s.mode === 'pilot')) || L[0];
+    if (v.player) unbind(v.player);
+    v.leaving = 1; puff(v, '#cfe3ff', 30); L = live();
+  }
+  updateCount();
+}
+const fx = [];
+function joinFx(x, y, color) {
+  fx.push({ x, y, t: 0, c: color, a: Math.random() * TAU });
+  for (let k = 0; k < 160; k++) {
+    const a = Math.random() * TAU, sp = 80 + Math.random() * 520;
+    parts.add({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.8 + Math.random() * 1.2, size: 3 + Math.random() * 6, color: k % 3 ? '#ffffff' : k % 2 ? color : '#ffe9a8', drag: 1.6, alpha: 1 });
+  }
+}
+function addShip(img, pl) {
   const e = PL[2], s = new S.Ship(img, { height: shipH(), x: e.x, y: e.y });
-  s.mode = 'travel'; s.at = 2; s.target = pickTarget(s); s.maxSp = 150 + Math.random() * 90;
-  const a = Math.random() * TAU; s.vx = Math.cos(a) * 160; s.vy = Math.sin(a) * 160;
-  ships.push(s); if (ships.length > 24) ships.shift();
-  countEl.textContent = ships.length;
-  ui.toast(`🚀 Explorer #${s.id} launched from Earth! · ยานลำที่ ${s.id} ออกเดินทางจากโลกแล้ว!`);
-  for (let k = 0; k < 40; k++) { const a2 = Math.random() * TAU, sp = 40 + Math.random() * 160; parts.add({ x: e.x, y: e.y, vx: Math.cos(a2) * sp, vy: Math.sin(a2) * sp, life: 0.7, size: 6, color: '#9fdcff', drag: 2 }); }
+  s.at = 2; s.maxSp = 150 + Math.random() * 90; s.pop = -0.6; s.hold = 0.9;
+  if (pl) bind(pl, s); else toAuto(s);
+  ships.push(s); trim();
+  joinFx(e.x, e.y, pl ? pl.color : '#bfe6ff');
 }
 function arrive(s, p) {
   p.visits++;
   if (p.visits === 1) { p.chip.classList.add('on', 'pop'); setTimeout(() => p.chip.classList.remove('pop'), 600); seenEl.textContent = PL.filter(q => q.visits).length; }
-  if (p.card) p.card.remove();
-  const c = document.createElement('div'); c.className = 'pop-card';
-  c.innerHTML = `<h4>🚀 #${s.id} reached <span>${p.en}</span> · ${p.th}</h4><p>${p.fact}</p><p>${p.tf}</p>`;
-  c.style.left = p.x + 'px'; c.style.top = Math.max(120, p.y - orbitR(p) * (p.ring ? 0.4 : 0.6) - 10) + 'px';
-  document.body.appendChild(c); p.card = c; setTimeout(() => { if (p.card === c) p.card = null; c.remove(); }, 5000);
 }
 function updateShip(s, dt) {
   s.update(dt);
+  if (s.hold > 0) { s.hold -= dt; s.vx = s.vy = 0; return; }  /* still inside the launch light */
+  if (s.leaving != null) { s.leaving -= dt * 1.8; }
   const p = PL[s.target];
+  if (s.mode === 'pilot') {
+    const inp = s.player ? s.player.inp : { x: 0, y: 0, move: false }, A = 1100, top = 380 * Math.sqrt(CFG.shipScale);
+    s.vx += inp.x * A * dt; s.vy += inp.y * A * dt;
+    const drag = Math.exp(-dt * (inp.move ? 1 : 2.4)); s.vx *= drag; s.vy *= drag;
+    const v = Math.hypot(s.vx, s.vy); if (v > top) { s.vx *= top / v; s.vy *= top / v; }
+    s.x += s.vx * dt; s.y += s.vy * dt;
+    const mx = s.w * 0.5, my = s.h * 0.6;
+    if (s.x < mx) { s.x = mx; s.vx = Math.abs(s.vx) * 0.3; } if (s.x > W - mx) { s.x = W - mx; s.vx = -Math.abs(s.vx) * 0.3; }
+    if (s.y < my) { s.y = my; s.vy = Math.abs(s.vy) * 0.3; } if (s.y > H - my) { s.y = H - my; s.vy = -Math.abs(s.vy) * 0.3; }
+    const k = Math.min(1, dt * 3); s.scale += (1 - s.scale) * k; s.dim *= 0.9; s.behind = false;
+    PL.forEach((q, i) => { if (i !== s.at && Math.hypot(s.x - q.x, s.y - q.y) < orbitR(q)) { s.at = i; arrive(s, q); } });
+    if (Math.abs(s.vx) > 25) s.face = s.vx >= 0 ? 1 : -1;
+    const aim = s.aimAt(s.vx, s.vy, 0.55); s.angle += (aim - s.angle) * Math.min(1, dt * 5);
+    s.exhaust(parts, inp.move ? 1.1 : 0.35);
+    return;
+  }
   if (s.mode === 'travel') {
     const R = orbitR(p), ex = (s.x - p.x) / R, ey = (s.y - p.y) / (R * 0.32), phi = Math.atan2(ey, ex);
     const tx = p.x + Math.cos(phi) * R, ty = p.y + Math.sin(phi) * R * 0.32, dx = tx - s.x, dy = ty - s.y, dist = Math.hypot(dx, dy);
@@ -224,6 +340,56 @@ function drawLabel(p) {
   ctx.restore();
 }
 
+function drawShip(s) {
+  if (s.leaving != null) { const k = Math.max(0, s.leaving), sc = s.scale; s.scale = sc * k; s.draw(ctx); s.scale = sc; return; }
+  if (s.player && s.pop > 0) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    S.drawGlow(ctx, s.player.color, s.x, s.y, s.h * (s.mode === 'pilot' ? 1.3 : 1), s.mode === 'pilot' ? 0.45 : 0.2);
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  s.draw(ctx);
+}
+function drawTag(s) {
+  const pl = s.player; if (!pl || s.pop < 0.5 || s.leaving != null) return;
+  const y = s.y - s.h * 0.55 * s.scale - 18, r = 13;
+  ctx.save(); ctx.globalAlpha = s.mode === 'pilot' ? 1 : 0.55;
+  ctx.fillStyle = pl.color; ctx.beginPath(); ctx.arc(s.x, y, r, 0, TAU); ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(s.x - 5, y + r - 1); ctx.lineTo(s.x + 5, y + r - 1); ctx.lineTo(s.x, y + r + 6); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#10131f'; ctx.font = '700 15px "Fredoka", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(pl.n, s.x, y + 1);
+  ctx.restore();
+}
+/* big white aura when a new ship joins */
+function drawFx() {
+  for (const f of fx) {
+    const t = f.t, u = t / 2.6, grow = 1 - Math.pow(1 - Math.min(1, t / 0.7), 3), fade = Math.pow(1 - u, 1.5);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    S.drawGlow(ctx, '#ffffff', f.x, f.y, H * 0.85 * grow + 40, 0.95 * fade);
+    S.drawGlow(ctx, f.c, f.x, f.y, H * 0.5 * grow + 30, 0.6 * fade);
+    S.drawGlow(ctx, '#ffffff', f.x, f.y, 110 + 30 * Math.sin(t * 14), fade);
+    ctx.globalAlpha = 1;
+    ctx.translate(f.x, f.y); ctx.rotate(f.a + t * 0.45);
+    const L = H * 1.1 * grow;
+    for (let i = 0; i < 16; i++) {
+      ctx.rotate(TAU / 16);
+      const len = L * (i % 2 ? 0.6 : 1), w = len * (i % 2 ? 0.03 : 0.05);
+      const g = ctx.createLinearGradient(0, 0, len, 0);
+      g.addColorStop(0, `rgba(255,255,255,${0.6 * fade})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(len, -w); ctx.lineTo(len, w); ctx.lineTo(0, 4); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    ctx.save();
+    for (let k = 0; k < 3; k++) {
+      const tt = t - k * 0.2; if (tt <= 0 || tt > 1.5) continue;
+      const q = tt / 1.5; ctx.strokeStyle = `rgba(255,255,255,${0.75 * (1 - q)})`; ctx.lineWidth = 10 * (1 - q) + 1;
+      ctx.beginPath(); ctx.arc(f.x, f.y, 30 + tt * H * 0.75, 0, TAU); ctx.stroke();
+    }
+    if (t < 0.4) { ctx.fillStyle = `rgba(255,255,255,${0.5 * (1 - t / 0.4)})`; ctx.fillRect(0, 0, W, H); }
+    ctx.restore();
+  }
+}
+
 /* ---------- main loop ---------- */
 let lastT = performance.now();
 function loop(now) {
@@ -236,7 +402,18 @@ function loop(now) {
     else if ((frame + i) % 2 === 0) { p.rot += (p.key === 'jupiter' || p.key === 'saturn' ? 1.2 : 0.6); p.sphere.render(p.rot); }
   });
   if (spr('moon') && !spr('moon').done) { spr('moon').render(0); spr('moon').done = true; }
+  PLAYERS.forEach(pl => {
+    const prevBtn = pl.inp.btn, inp = pl.inp = readInput(pl), s = pl.ship;
+    if (inp.btn && !prevBtn && picking && !(s && s.mode === 'pilot' && time - pl.last < 3)) choose(pl);
+    if (!s) return;
+    if (inp.move) { pl.last = time; if (s.mode !== 'pilot' && s.leaving == null) { s.mode = 'pilot'; s.behind = false; } }
+    else if (s.mode === 'pilot' && time - pl.last > CFG.idleSec) toAuto(s);
+  });
   ships.forEach(s => updateShip(s, dt));
+  for (let i = ships.length - 1; i >= 0; i--) if (ships[i].leaving != null && ships[i].leaving <= 0) ships.splice(i, 1);
+  for (let i = fx.length - 1; i >= 0; i--) if ((fx[i].t += dt) > 2.6) fx.splice(i, 1);
+  if (picking && (picking.left -= dt) <= 0) choose(null);
+  if (frame % 10 === 0) { renderSlots(); if (picking) pickT.textContent = `Autopilot in ${Math.ceil(picking.left)}s · บินเองใน ${Math.ceil(picking.left)} วินาที`; }
   for (const a of asteroids) { a.th += a.w * dt; if (a.th > a.lim) a.th = -a.lim; a.rot += dt * 0.5; }
   if ((nextComet -= dt) <= 0 && !comet) { comet = { x: W + 40, y: H * (0.08 + Math.random() * 0.3), vx: -(220 + Math.random() * 80), vy: 60 + Math.random() * 60 }; nextComet = 25 + Math.random() * 15; }
   if (comet) {
@@ -262,23 +439,92 @@ function loop(now) {
   parts.draw(ctx);
   if (comet) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; S.drawGlow(ctx, '#cfe8ff', comet.x, comet.y, 26, 1); S.drawGlow(ctx, '#ffffff', comet.x, comet.y, 8, 1); ctx.restore(); }
   PL.forEach(p => {
-    ships.forEach(s => { if (s.mode === 'orbit' && s.target === PL.indexOf(p) && s.behind) s.draw(ctx); });
+    ships.forEach(s => { if (s.mode === 'orbit' && s.target === PL.indexOf(p) && s.behind) drawShip(s); });
     if (p.key === 'earth') {
       const ma = time * 0.35, mx = p.x + Math.cos(ma) * p.r * 2.1, my = p.y + Math.sin(ma) * p.r * 0.5;
       if (Math.sin(ma) < 0) { drawMoon(mx, my); drawPlanet(p); } else { drawPlanet(p); drawMoon(mx, my); }
     } else drawPlanet(p);
-    ships.forEach(s => { if (s.mode === 'orbit' && s.target === PL.indexOf(p) && !s.behind) s.draw(ctx); });
+    ships.forEach(s => { if (s.mode === 'orbit' && s.target === PL.indexOf(p) && !s.behind) drawShip(s); });
     drawLabel(p);
   });
-  ships.forEach(s => { if (s.mode === 'travel') s.draw(ctx); });
-  PL.forEach(p => { if (p.card) { p.card.style.left = p.x + 'px'; } });
+  drawFx();
+  ships.forEach(s => { if (s.mode !== 'orbit') drawShip(s); });
+  ships.forEach(drawTag);
   requestAnimationFrame(loop);
 }
 
-const ui = S.setupShipInput(addShip);
+/* ---------- "who flies this ship?" ---------- */
+const pickEl = document.getElementById('pick'), pickBtns = document.getElementById('pickBtns'), pickT = document.getElementById('pickT'), pickPrev = document.getElementById('pickPrev');
+const maxEl = document.getElementById('max'), slotsEl = document.getElementById('pslots');
+const pickQ = []; let picking = null;
+function newShip(img) { pickQ.push({ img }); if (!picking) nextPick(); }
+function nextPick() {
+  picking = pickQ.shift() || null;
+  if (!picking) { pickEl.classList.remove('open'); return; }
+  picking.left = 25;
+  const im = picking.img, k = Math.min(320 / im.width, 150 / im.height);
+  pickPrev.width = im.width * k; pickPrev.height = im.height * k; pickPrev.getContext('2d').drawImage(im, 0, 0, pickPrev.width, pickPrev.height);
+  pickBtns.innerHTML = '';
+  PLAYERS.forEach(pl => {
+    const b = document.createElement('button'); b.className = 'pbtn'; b.style.setProperty('--c', pl.color);
+    b.innerHTML = `<b>${pl.n}</b>Player ${pl.n}<small>${pl.hint}${pl.ship ? ' · replaces #' + pl.ship.id : ''}</small>`;
+    b.onclick = () => choose(pl); pickBtns.appendChild(b);
+  });
+  const a = document.createElement('button'); a.className = 'pbtn auto'; a.innerHTML = '<b>0</b>Autopilot<small>บินเอง</small>'; a.onclick = () => choose(null); pickBtns.appendChild(a);
+  const x = document.createElement('button'); x.className = 'pbtn x'; x.innerHTML = '<b>✕</b><small>Esc</small>'; x.onclick = () => choose('x'); pickBtns.appendChild(x);
+  pickT.textContent = '';
+  pickEl.classList.add('open');
+}
+function choose(pl) {
+  if (!picking) return;
+  const img = picking.img; picking = null;
+  if (pl !== 'x') addShip(img, pl);
+  nextPick();
+}
+addEventListener('keydown', e => {
+  if (typing(e)) return;
+  if (picking) {
+    if (/^Digit[1-4]$/.test(e.code)) { choose(PLAYERS[+e.code.slice(5) - 1]); e.preventDefault(); }
+    else if (e.code === 'Digit0') choose(null);
+    else if (e.code === 'Escape') choose('x');
+  } else if (e.code === 'Escape') cfgEl.classList.remove('open');
+});
+let slotsHTML = '';
+function renderSlots() {
+  const h = PLAYERS.map(pl => {
+    const s = pl.ship, st = !s ? 'free · ว่าง' : s.mode === 'pilot' ? `✈️ #${s.id}` : `💤 #${s.id} autopilot`;
+    return `<div class="pslot ${s ? (s.mode === 'pilot' ? 'on' : 'auto') : ''}" style="--c:${pl.color}"><i>${pl.n}</i>${st} <small>${pl.hint}</small></div>`;
+  }).join('');
+  if (h !== slotsHTML) slotsEl.innerHTML = slotsHTML = h;
+}
+
+/* ---------- settings panel ---------- */
+const cfgEl = document.getElementById('cfg');
+const fmt = { maxShips: v => v, planetScale: v => Math.round(v * 100) + '%', shipScale: v => Math.round(v * 100) + '%', idleSec: v => v + ' s' };
+let lT;
+function applyCfg(key) {
+  cfgEl.querySelectorAll('input').forEach(i => { i.value = CFG[i.dataset.k]; });
+  cfgEl.querySelectorAll('[data-v]').forEach(b => { b.textContent = fmt[b.dataset.v](CFG[b.dataset.v]); });
+  if (!key || key === 'planetScale') { clearTimeout(lT); lT = setTimeout(layout, 120); }
+  if (!key || key === 'shipScale') ships.forEach(s => s.setHeight(shipH()));
+  trim();
+}
+cfgEl.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; CFG[k] = +e.target.value; saveCfg(); applyCfg(k); });
+cfgEl.addEventListener('click', e => {
+  const a = e.target.closest('[data-a]'); if (e.target === cfgEl) cfgEl.classList.remove('open'); if (!a) return;
+  if (a.dataset.a === 'close') cfgEl.classList.remove('open');
+  if (a.dataset.a === 'reset') { Object.assign(CFG, DEF); saveCfg(); applyCfg(); }
+  if (a.dataset.a === 'clear') { PLAYERS.forEach(unbind); ships.forEach(s => { if (s.leaving == null) { s.leaving = 1; puff(s, '#cfe3ff', 20); } }); updateCount(); }
+});
+
+const ui = S.setupShipInput(newShip, { letterKeys: false });
+const bCfg = document.createElement('button'); bCfg.className = 'sc-btn'; bCfg.textContent = '⚙️'; bCfg.title = 'Settings · ตั้งค่า';
+bCfg.onclick = () => { applyCfg('none'); cfgEl.classList.add('open'); };
+ui.bar.insertBefore(bCfg, ui.bar.lastChild);
+applyCfg('none'); renderSlots();
 if (new URLSearchParams(location.search).get('demo') !== '0') {
-  [300, 1500, 2700].forEach((t, i) => setTimeout(() => addShip(S.kidShip(301 + i * 13)), t));
-  let n = 0; const iv = setInterval(() => { if (++n > 3 || ships.length >= 7) return clearInterval(iv); addShip(S.kidShip(900 + n * 31)); }, 14000);
+  [300, 1500, 2700].forEach((t, i) => setTimeout(() => addShip(S.kidShip(301 + i * 13), null), t));
+  let n = 0; const iv = setInterval(() => { if (++n > 3 || ships.length >= 7) return clearInterval(iv); addShip(S.kidShip(900 + n * 31), null); }, 14000);
 }
 requestAnimationFrame(loop);
 })();

@@ -551,9 +551,13 @@ function setupShipInput(onShip, o = {}) {
 
   const params = new URLSearchParams(location.search);
   if (params.get('ui') === '0') bar.style.display = 'none';
+  /* drawing on screen is hidden unless ?draw=1; letter shortcuts are off when players fly with the keyboard */
+  const canDraw = o.draw != null ? o.draw : params.get('draw') === '1';
+  if (!canDraw) bDraw.style.display = 'none';
+  const letterKeys = o.letterKeys !== false;
   let idleT;
   const wake = () => { bar.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => bar.classList.add('idle'), 7000); };
-  ['mousemove', 'pointerdown', 'keydown', 'touchstart'].forEach(e => addEventListener(e, wake, { passive: true })); wake();
+  ['mousemove', 'pointerdown', 'touchstart'].concat(letterKeys ? ['keydown'] : []).forEach(e => addEventListener(e, wake, { passive: true })); wake();
 
   const deliver = (img, src) => { if (img) onShip(img, src); else toast('Hmm, no drawing found · ไม่เจอรูปวาด'); };
   function loadFile(f) {
@@ -600,13 +604,14 @@ function setupShipInput(onShip, o = {}) {
     }
     pg.globalAlpha = 1; last = p;
   });
-  bDraw.onclick = () => { clearPad(); modal.classList.add('open'); };
+  bDraw.onclick = () => { if (!canDraw) return; clearPad(); modal.classList.add('open'); };
   bClr.onclick = clearPad;
   bCancel.onclick = () => modal.classList.remove('open');
   bGo.onclick = () => { const img = extractDrawing(pad); if (!img) { toast('Draw something first · วาดก่อนนะ'); return; } modal.classList.remove('open'); onShip(img, 'draw'); };
 
   addEventListener('keydown', e => {
-    if (modal.classList.contains('open')) return;
+    if (modal.classList.contains('open') || !letterKeys) return;
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     if (e.key === 's' || e.key === 'S') bRnd.onclick();
     if (e.key === 'd' || e.key === 'D') bDraw.onclick();
     if (e.key === 'f' || e.key === 'F') bFs.onclick();
@@ -618,7 +623,7 @@ function setupShipInput(onShip, o = {}) {
     bc.onmessage = ev => { const im = new Image(); im.onload = () => deliver(extractDrawing(im), 'scan'); im.src = ev.data && ev.data.dataURL; };
   } catch (_) {}
 
-  return { toast };
+  return { toast, bar, fullscreen: bFs.onclick };
 }
 
 G.SpaceCrayon = { TAU, clamp, lerp, smooth, hex, mix, rng, Noise, glow, drawGlow, planetTexture, Sphere, makeSpaceBackground, makeTwinklers, drawTwinklers, Particles, kidShip, extractDrawing, cropAlpha, Ship, setupShipInput, KID_COLORS, canvas };
