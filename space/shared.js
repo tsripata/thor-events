@@ -534,7 +534,18 @@ function setupShipInput(onShip, o = {}) {
   @keyframes sc-in{from{transform:scale(.6);opacity:0}} @keyframes sc-out{to{opacity:0;transform:translateY(-10px)}}
   .sc-drop{position:fixed;inset:12px;border:4px dashed #ffd21a;border-radius:28px;display:none;align-items:center;justify-content:center;z-index:28;
     font:600 34px "Fredoka",system-ui,sans-serif;color:#ffd21a;background:rgba(0,0,10,.55)}
-  .sc-drop.on{display:flex}`;
+  .sc-drop.on{display:flex}
+  .sc-cam{position:fixed;left:16px;bottom:44px;width:min(280px,30vw);aspect-ratio:4/3;border-radius:16px;overflow:hidden;z-index:20;display:none;
+    background:#000;border:2px solid rgba(255,255,255,.3);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  .sc-cam.on{display:block}
+  .sc-cam video{width:100%;height:100%;object-fit:fill;display:block}
+  .sc-cam-guide{position:absolute;left:15%;right:15%;top:10%;bottom:10%;border:2px dashed rgba(255,210,26,.9);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+  .sc-cam-tip{position:absolute;left:0;right:0;bottom:0;padding:4px 6px;text-align:center;font:600 12px "Fredoka",system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.55)}
+  .sc-cam-tip b{color:#ffd21a}
+  .sc-cam-x{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font:600 14px system-ui;cursor:pointer}
+  .sc-cam-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+  .sc-cam.snap .sc-cam-flash{animation:sc-flash .45s ease-out}
+  @keyframes sc-flash{from{opacity:1}to{opacity:0}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
@@ -546,7 +557,9 @@ function setupShipInput(onShip, o = {}) {
   const bUp = el('button', 'sc-btn', '📷 Upload · อัปโหลด');
   const bRnd = el('button', 'sc-btn', '🎲 Surprise · สุ่ม');
   const bFs = el('button', 'sc-btn', '⛶');
-  bFs.title = 'Full screen'; bar.append(bDraw, bUp, bRnd, bFs); document.body.appendChild(bar);
+  const bCam = el('button', 'sc-btn', '📸 Camera · กล้อง');
+  bFs.title = 'Full screen'; bar.append(bDraw, bCam, bUp, bRnd, bFs); document.body.appendChild(bar);
+  bar.addEventListener('click', () => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
   const file = el('input'); file.type = 'file'; file.accept = 'image/*'; file.multiple = true; file.style.display = 'none'; document.body.appendChild(file);
 
   const params = new URLSearchParams(location.search);
@@ -570,6 +583,49 @@ function setupShipInput(onShip, o = {}) {
   file.onchange = () => { [...file.files].forEach(loadFile); file.value = ''; };
   bRnd.onclick = () => onShip(kidShip((Math.random() * 1e9) | 0), 'surprise');
   bFs.onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); };
+
+  /* webcam: hold the drawing up to the camera inside the yellow box and press Space */
+  const CAM_KEY = 'spaceCrayon.cam';
+  const camBox = el('div', 'sc-cam', '<video playsinline muted></video><div class="sc-cam-guide"></div><div class="sc-cam-flash"></div>' +
+    '<div class="sc-cam-tip">Fill the box with the paper · <b>Space</b> = photo</div><button class="sc-cam-x" title="Camera off · ปิดกล้อง">✕</button>');
+  document.body.appendChild(camBox);
+  const video = camBox.querySelector('video');
+  let stream = null, starting = false;
+  const remember = on => { try { localStorage.setItem(CAM_KEY, on ? '1' : '0'); } catch (_) {} };
+  async function camStart() {
+    if (stream) return true;
+    if (starting) return false;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('No camera here · ไม่พบกล้อง'); return false; }
+    starting = true;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      video.srcObject = stream; await video.play();
+      if (video.videoWidth) camBox.style.aspectRatio = video.videoWidth + '/' + video.videoHeight;
+      camBox.classList.add('on'); bCam.classList.add('big'); remember(true); return true;
+    } catch (e) { stream = null; toast('Camera blocked · กล้องถูกปิดกั้น'); return false; }
+    finally { starting = false; }
+  }
+  function camStop() {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null; video.srcObject = null; camBox.classList.remove('on'); bCam.classList.remove('big'); remember(false);
+  }
+  async function snap() {
+    if (!stream) { if (await camStart()) toast('Camera on · press Space to take the photo · กด Space เพื่อถ่าย'); return; }
+    const vw = video.videoWidth, vh = video.videoHeight; if (!vw) return;
+    const c = canvas(vw * 0.7, vh * 0.8);
+    c.getContext('2d').drawImage(video, vw * 0.15, vh * 0.1, vw * 0.7, vh * 0.8, 0, 0, c.width, c.height);
+    camBox.classList.remove('snap'); void camBox.offsetWidth; camBox.classList.add('snap');
+    if (G.SpaceSound && G.SpaceSound.shutter) G.SpaceSound.shutter();
+    deliver(extractDrawing(c), 'camera');
+  }
+  bCam.onclick = () => (stream ? camStop() : camStart());
+  camBox.querySelector('.sc-cam-x').onclick = camStop;
+  addEventListener('keydown', e => {
+    if (e.code !== 'Space' || e.repeat || modal.classList.contains('open')) return;
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    e.preventDefault(); snap();
+  });
+  try { if (localStorage.getItem(CAM_KEY) === '1') camStart(); } catch (_) {}
 
   const drop = el('div', 'sc-drop', 'Drop drawings here · วางรูปที่นี่'); document.body.appendChild(drop);
   addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('on'); });
@@ -623,7 +679,7 @@ function setupShipInput(onShip, o = {}) {
     bc.onmessage = ev => { const im = new Image(); im.onload = () => deliver(extractDrawing(im), 'scan'); im.src = ev.data && ev.data.dataURL; };
   } catch (_) {}
 
-  return { toast, bar, fullscreen: bFs.onclick };
+  return { toast, bar, fullscreen: bFs.onclick, snap, camStart, camStop };
 }
 
 G.SpaceCrayon = { TAU, clamp, lerp, smooth, hex, mix, rng, Noise, glow, drawGlow, planetTexture, Sphere, makeSpaceBackground, makeTwinklers, drawTwinklers, Particles, kidShip, extractDrawing, cropAlpha, Ship, setupShipInput, KID_COLORS, canvas };

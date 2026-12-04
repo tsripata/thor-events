@@ -96,6 +96,7 @@ const SpaceSound = {
   hole() { tone({ f: 42, a: 1.5, peak: 0.6, dur: 7.5, rel: 0.6 }); tone({ f: 63.5, type: 'triangle', a: 2, peak: 0.1, dur: 7, rel: 0.6 }); noise({ f: 120, to: 400, ft: 'lowpass', a: 2, peak: 0.25, dur: 6.5, rel: 0.8, slide: 8 }); },
   suck(pan) { tone({ f: 900, to: 60, a: 0.02, peak: 0.2, dur: 0.5, rel: 0.2, pan, slide: 0.7 }); },
   close() { tone({ f: 60, to: 200, peak: 0.5, dur: 0.2, rel: 0.3, slide: 0.3 }); noise({ f: 2000, to: 200, ft: 'lowpass', peak: 0.3, dur: 0.1, rel: 0.3, slide: 0.4 }); },
+  shutter() { noise({ f: 3000, ft: 'highpass', peak: 0.35, dur: 0.02, rel: 0.03 }); noise({ f: 1800, ft: 'highpass', t: 0.07, peak: 0.25, dur: 0.02, rel: 0.04 }); },
   chime() { tone({ f: 1046.5, peak: 0.12, dur: 0.08, rel: 0.3, echo: true }); tone({ f: 1567.98, t: 0.1, peak: 0.12, dur: 0.08, rel: 0.4, echo: true }); },
   ding(pan) { tone({ f: 1318.51, type: 'triangle', peak: 0.06, dur: 0.05, rel: 0.4, pan, echo: true }); },
   leave(pan) { tone({ f: 660, to: 220, peak: 0.1, dur: 0.3, rel: 0.2, pan, slide: 0.4 }); },
