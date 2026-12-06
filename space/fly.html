@@ -578,7 +578,7 @@ const shipGlow = glowSprite(0xff5a5a, 9, 0.35); shipGrp.add(shipGlow);
 const ship = { pos: new V3(), yaw: 0, pitch: 0, bank: 0, yawV: 0, pitchV: 0, speed: 0, turbo: 0, img: null, id: 0, shake: 0, q: new T.Quaternion(), fwd: new V3(0, 0, -1), up: new V3(0, 1, 0), right: new V3(1, 0, 0), bonkT: 0 };
 const euler = new T.Euler(0, 0, 0, 'YXZ');
 let view = 0;                 /* 0 cockpit, 1 side view */
-let auto = true, lastInput = -1e9, apTarget = null, apDest = null, apT0 = 0, time = 0;
+let auto = true, lastInput = -1e9, apTarget = null, apDest = null, apT0 = 0, apTour = false, time = 0;
 const SHIP_COLOR = '#ff5a5a';
 function placeAtEarth() {
   const out = EARTH.pos.clone().setY(0).normalize(), side = new V3(0, 1, 0).cross(out).normalize();
@@ -712,11 +712,13 @@ function arrive(p) {
 
 /* ---------- autopilot: P toggles it, 1-8 or a planet chip flies you there, 0 is the grand tour ---------- */
 function setAuto(on, dest = null) {
+  /* no planet chosen = the tour: still one planet at a time, orbit it, hear the guide, then on to the next */
+  apTour = on && !dest; if (apTour) dest = pickTarget();
   auto = on; apDest = on ? dest : null; apTarget = dest; apT0 = time;
   PL.forEach(p => p.chip.classList.toggle('dest', p === apDest));
 }
 function toggleAuto() {
-  if (park) { endPark(); setAuto(true); apTarget = pickTarget(); showCaption('🤖 AUTOPILOT ON', 'บินอัตโนมัติ · พาเที่ยวทุกดาว'); SND.chime(); return; }
+  if (park) { apTarget = park.p; endPark(); setAuto(true); showCaption('🤖 AUTOPILOT ON', 'บินอัตโนมัติ · พาเที่ยวทุกดาว'); SND.chime(); return; }
   if (auto) { setAuto(false); lastInput = time; showCaption('🕹️ YOU HAVE CONTROL', 'หนูบังคับยานเองแล้ว'); }
   else { setAuto(true); showCaption('🤖 AUTOPILOT ON', 'บินอัตโนมัติ · พาเที่ยวทุกดาว'); }
   SND.chime();
@@ -764,7 +766,7 @@ function parkFly(dt) {
   /* after the guide: the grand tour moves on; a player stays until they steer, or the idle autopilot takes over */
   if (P.talked && !guide) {
     if (!P.doneT) P.doneT = time;
-    if (P.tour || time - Math.max(P.doneT, lastInput) > CFG.idleSec) { const from = p; endPark(); setAuto(true); apTarget = from; apTarget = pickTarget(); showCaption('🤖 NEXT PLANET', 'ไปดาวดวงต่อไปกัน!'); }
+    if (P.tour || time - Math.max(P.doneT, lastInput) > CFG.idleSec) { apTarget = p; endPark(); setAuto(true); showCaption('🤖 NEXT PLANET', 'ไปดาวดวงต่อไปกัน!'); }
   }
 }
 
@@ -786,7 +788,7 @@ function autopilot() {
   const p = apTarget, toP = tmp.copy(p.pos).sub(ship.pos), dist = toP.length();
   if (apDest === p) {
     /* a chosen planet: head straight for it, ease off while turning, and glide into orbit once close (or after a while, so it can never circle forever) */
-    if (dist < p.r * 9 + 220 || time - apT0 > 25) { parkAt(p); return { x: 0, y: 0, turbo: 0, move: false }; }
+    if (dist < p.r * 9 + 220 || time - apT0 > 25) { parkAt(p, { tour: apTour }); return { x: 0, y: 0, turbo: 0, move: false }; }
     const inp = steerInput(p.pos), off = Math.min(1, Math.hypot(inp.x, inp.y));
     return { x: inp.x, y: inp.y, turbo: dist > 500 && off < 0.3 ? 1 : 0, slow: 1 - off * 0.7, move: false };
   }
