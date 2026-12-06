@@ -46,11 +46,7 @@
   </a>
   <a class="card" href="fly.html">
     <canvas id="p3"></canvas>
-    <div class="txt"><h2>🛸 Galaxy Flight · บินสำรวจอวกาศ (3D)</h2><p>One player, first-person 3D. Sit in the cockpit and fly your own ship past every planet with W A S D. Fly through golden hoops to collect stars!</p></div>
-  </a>
-  <a class="card" href="fly2.html">
-    <canvas id="p4"></canvas>
-    <div class="txt"><h2>🌍 Galaxy Flight 2 · บินสำรวจอวกาศ 2 (more realistic)</h2><p>A real 3D cockpit, a real photo of Earth with clouds and city lights at night, a boiling Sun with lens flare. Press <b>P</b> for autopilot, or tap a planet to fly there.</p></div>
+    <div class="txt"><h2>🛸 Galaxy Flight · บินสำรวจอวกาศ (3D)</h2><p>One player, first-person 3D. Fly past every planet with W A S D, or press <b>P</b> for autopilot. Reach a planet and the ship circles it while a Thai guide explains it out loud · ไกด์เล่าเรื่องดาวเป็นภาษาไทย</p></div>
   </a>
 
   <div class="how">
@@ -62,8 +58,7 @@
       <li>The white paper is removed automatically. In Explore, pick who flies it: <b>Player 1–4</b> (press <kbd>1</kbd>–<kbd>4</kbd> or a controller button) or <b>Autopilot</b>.</li>
       <li>Players fly with <kbd>W A S D</kbd>, the arrow keys, <kbd>I J K L</kbd>, or numpad <kbd>8 4 5 6</kbd>, or USB controllers 1–4. A ship nobody flies, or whose controller is unplugged, keeps exploring on autopilot.</li>
       <li>Press <b>⚙️</b> in Explore to set the max number of ships (oldest leaves first), planet size and ship size.</li>
-      <li><b>Galaxy Flight</b> is for one player: each new drawing becomes the new pilot's ship and starts a fresh trip from Earth. <kbd>W</kbd> up, <kbd>S</kbd> down, <kbd>A</kbd> <kbd>D</kbd> turn, <kbd>Shift</kbd> turbo, <kbd>C</kbd> cockpit or side view. It needs a computer with graphics (WebGL); press ⚙️ and turn off <b>Glow effects</b> if it runs slowly.</li>
-      <li><b>Galaxy Flight 2</b> is the more realistic version and needs a stronger computer. <kbd>P</kbd> turns autopilot on or off; <kbd>1</kbd>–<kbd>8</kbd> or clicking a planet at the top flies there and circles it; <kbd>0</kbd> is the grand tour. Open it from the website (not as a file) to see the real Earth.</li>
+      <li><b>Galaxy Flight</b> is for one player with its own crayon ship (no camera or upload). <kbd>W</kbd> up, <kbd>S</kbd> down, <kbd>A</kbd> <kbd>D</kbd> turn, <kbd>Shift</kbd> turbo, <kbd>C</kbd> cockpit or side view. <kbd>P</kbd> autopilot; <kbd>1</kbd>–<kbd>8</kbd> or a planet at the top flies there; <kbd>0</kbd> grand tour. At each new planet the ship slowly circles it while a Thai voice explains it; <kbd>L</kbd> circles the nearest planet, <kbd>I</kbd> plays the guide again. It needs a computer with graphics (WebGL); press ⚙️ and turn off <b>Glow effects</b> if it runs slowly.</li>
     </ol>
     <p style="color:var(--muted);margin:12px 0 0">Keys in Defend Earth: <kbd>S</kbd> surprise ship · <kbd>F</kbd> full screen. Add <kbd>?draw=1</kbd> to bring back the on-screen drawing pad. Add <kbd>?demo=0</kbd> to start with an empty sky, or <kbd>?ui=0</kbd> to hide the buttons.</p>
   </div>
@@ -73,7 +68,7 @@
 /* little animated previews */
 (() => {
   const S = SpaceCrayon;
-  [['p1', 1], ['p2', 2], ['p3', 3], ['p4', 4]].forEach(([id, k]) => {
+  [['p1', 1], ['p2', 2], ['p3', 3]].forEach(([id, k]) => {
     const cv = document.getElementById(id), w = cv.clientWidth, h = 180, dpr = Math.min(devicePixelRatio || 1, 2);
     cv.width = w * dpr; cv.height = h * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr);
     const bg = S.makeSpaceBackground(w, h, k * 7, { res: dpr, nebula: k === 1 ? ['#3a1a6e', '#0c4a7a', '#8a2f55'] : k === 2 ? ['#1d2a6b', '#4a1f5e', '#7a3a1a'] : k === 3 ? ['#0c3a6e', '#4a1f5e', '#1a6a6a'] : ['#1a2a5e', '#0c4a7a', '#5e2a6e'] });
