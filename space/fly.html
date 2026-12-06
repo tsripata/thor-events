@@ -72,9 +72,6 @@
   .loading { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #02030a;
     color: #cfe3ff; font: 600 22px "Fredoka", "Mitr", sans-serif; transition: opacity .8s; }
   .loading.done { opacity: 0; pointer-events: none; }
-  #launchFx { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 100; background: #000; }
-  .whiteFade { position: fixed; inset: 0; z-index: 99; background: #fff; pointer-events: none; transition: opacity 1.6s ease-out; }
-  .whiteFade.go { opacity: 0; }
   .loading .bar { width: min(320px, 70vw); height: 10px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; }
   .loading .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff5a5a, #ffd21a, #4ee06c, #3ea8ff); border-radius: 999px; transition: width .2s; }
   .loading small { font: 600 13px "Rajdhani", sans-serif; letter-spacing: .25em; color: rgba(207,227,255,.55); text-transform: uppercase; }
@@ -1330,21 +1327,6 @@ requestAnimationFrame(loop);
 /* for testing from the browser console */
 window.GalaxyFlight = { ship, PL, startEvent, setView, flyTo, toggleAuto, parkAt, openGuide, get auto() { return auto; }, get park() { return park; }, get guide() { return guide; }, get time() { return time; } };
 })();
-</script>
-<script>
-/* fly.html?launch: the rocket launch from the venue plays first, on top of the game (so full screen stays on), then fades into the flight */
-if (/[?&]launch\b/.test(location.search)) {
-  const f = document.createElement('iframe'); f.id = 'launchFx'; f.src = 'launch.html'; f.allow = 'autoplay; fullscreen';
-  f.onload = () => { try { f.contentWindow.focus(); } catch (_) {} };
-  document.body.appendChild(f);
-  addEventListener('message', e => {
-    if (e.data !== 'launch-done' || !f.isConnected) return;
-    const w = document.createElement('div'); w.className = 'whiteFade'; document.body.appendChild(w);
-    f.remove(); window.focus();
-    requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add('go')));
-    setTimeout(() => w.remove(), 1800);
-  });
-}
 </script>
 </body>
 </html>
