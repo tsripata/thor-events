@@ -149,7 +149,7 @@
     Autopilot: <b>P</b> on/off · <b>1–8</b> or click a planet at the top to fly there · <b>0</b> grand tour<br>
     Planets: <b>L</b> or <b>Enter</b> near a planet to circle it · <b>I</b> hear the Thai guide again · <b>X</b> close the guide<br>
     A USB controller works too: stick or D-pad to steer, <b>A</b> or right trigger for turbo, <b>Y</b> autopilot.</p>
-  <p>Earth picture: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener" style="color:inherit">Solar System Scope</a>, CC BY 4.0.</p>
+  <p>Planet pictures · ภาพดาวเคราะห์: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener" style="color:inherit">Solar System Scope</a>, CC BY 4.0.</p>
   <div class="row"><button data-a="reset">Reset · ค่าเริ่มต้น</button><button data-a="progress">Start over · เริ่มใหม่</button><span></span><button class="big" data-a="close">Done · เสร็จ</button></div>
 </div></div>
 <a class="back" href="./">← Space Crayon</a>
@@ -417,7 +417,7 @@ function ringTexture() {
 }
 /* Jupiter with its real bands (bright equator, two dark rust belts, pale zones, darker poles)
    and a big Great Red Spot south of the equator, at longitude JUP_SPOT_U */
-const JUP_SPOT_U = 0.5, JUP_SPOT_LAT = -22;
+let JUP_SPOT_U = 0.5; const JUP_SPOT_LAT = -22;
 function jupiterTex(w, h) {
   const c = S.canvas(w, h), g = c.getContext('2d'), im = g.createImageData(w, h), N = S.Noise(77), P = 8;
   const B = [[90, '#8f7b66'], [52, '#a99178'], [46, '#dcc7a5'], [37, '#e3cfac'], [35, '#a8714c'], [29, '#b47c56'], [27, '#ecdec2'], [19, '#e8d6b4'],
@@ -458,27 +458,42 @@ for (let i = 0; i < PL.length; i++) {
     const gr = new T.RingGeometry(p.r * 1.25, p.r * 2.3, 160, 1), pa = gr.attributes.position, uv = gr.attributes.uv;
     for (let k = 0; k < pa.count; k++) { const rad = Math.hypot(pa.getX(k), pa.getY(k)); uv.setXY(k, (rad - p.r * 1.25) / (p.r * 1.05), 0.5); }
     const ring = new T.Mesh(gr, new T.MeshBasicMaterial({ map: ringTexture(), side: T.DoubleSide, transparent: true, depthWrite: false, color: 0xd8d0c0 }));
-    ring.rotation.x = -Math.PI / 2; tiltG.add(ring);
+    ring.rotation.x = -Math.PI / 2; tiltG.add(ring); p.ringMesh = ring;
   }
   /* faint orbit line, like the 2D game */
   const pts = []; for (let k = 0; k <= 256; k++) { const a = k / 256 * TAU; pts.push(new V3(Math.cos(a) * p.d, p.y, Math.sin(a) * p.d)); }
   scene.add(new T.Line(new T.BufferGeometry().setFromPoints(pts), orbitMat));
   await loaded();
 }
-/* Earth gets a real photo map (4096 px) and a cloud layer; the crayon one stays as the fallback (and when opened as a file) */
+/* real photo maps (Solar System Scope, CC BY 4.0): Earth at 4096 px with a cloud layer, the others at 2048 px.
+   The crayon textures stay as the fallback (and when the page is opened as a file) */
 let earthClouds = null;
-if (location.protocol !== 'file:') {
-  const L = new T.TextureLoader(), aniso = renderer.capabilities.getMaxAnisotropy();
-  L.load('textures/earth_day_4096.jpg', t => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = aniso; const m = EARTH.mesh.material; m.map.dispose(); m.map = t; m.roughness = 0.85; m.needsUpdate = true; });
-  L.load('textures/earth_clouds_2048.jpg', t => {
-    t.anisotropy = aniso;
-    earthClouds = new T.Mesh(new T.SphereGeometry(EARTH.r * 1.012, 64, 32), new T.MeshStandardMaterial({ color: 0xffffff, alphaMap: t, transparent: true, depthWrite: false, roughness: 1 }));
-    EARTH.mesh.parent.add(earthClouds);
+const photoLoader = new T.TextureLoader(), aniso = renderer.capabilities.getMaxAnisotropy();
+function photoMap(mesh, url, done) {
+  if (location.protocol === 'file:') return;
+  photoLoader.load(url, t => {
+    t.colorSpace = T.SRGBColorSpace; t.anisotropy = aniso;
+    const m = mesh.material; if (m.map) m.map.dispose(); m.map = t; m.color.set(0xffffff); m.needsUpdate = true;
+    if (done) done(t, m);
   });
 }
+const PHOTO = { mercury: 'mercury_2048.jpg', venus: 'venus_2048.jpg', earth: 'earth_day_4096.jpg', mars: 'mars_2048.jpg', jupiter: 'jupiter_2048.jpg', saturn: 'saturn_2048.jpg', uranus: 'uranus_2048.jpg', neptune: 'neptune_2048.jpg' };
+PL.forEach(p => photoMap(p.mesh, 'textures/' + PHOTO[p.key], (t, m) => {
+  m.roughness = p.key === 'earth' ? 0.85 : 0.95;
+  if (p.key === 'jupiter') JUP_SPOT_U = 0.366;
+  if (p.key === 'uranus') m.color.setRGB(0.5, 0.8, 0.86);     /* the photo is very pale; this keeps its blue-green under the glow */               /* where the Great Red Spot sits in this photo */
+}));
+const SATURN = PL.find(p => p.key === 'saturn');
+if (SATURN.ringMesh) photoMap(SATURN.ringMesh, 'textures/saturn_ring_2048.png', (t, m) => { m.color.setRGB(1.5, 1.45, 1.35); });
+if (location.protocol !== 'file:') photoLoader.load('textures/earth_clouds_2048.jpg', t => {
+  t.anisotropy = aniso;
+  earthClouds = new T.Mesh(new T.SphereGeometry(EARTH.r * 1.012, 64, 32), new T.MeshStandardMaterial({ color: 0xffffff, alphaMap: t, transparent: true, depthWrite: false, roughness: 1 }));
+  EARTH.mesh.parent.add(earthClouds);
+});
 const moonGrp = new T.Group(); EARTH.grp.add(moonGrp);
 const MOON = { r: 3, mesh: new T.Mesh(new T.SphereGeometry(3, 32, 16), new T.MeshStandardMaterial({ map: planetTex('moon', 512, 256, 4), roughness: 1 })) };
 MOON.mesh.position.set(EARTH.r * 3.2, 2, 0); moonGrp.add(MOON.mesh);
+photoMap(MOON.mesh, 'textures/moon_2048.jpg');
 
 /* asteroid belt between Mars and Jupiter */
 const belt = new T.Group(); scene.add(belt);
@@ -849,7 +864,7 @@ function fly(dt) {
   PL.forEach(p => {
     const d = ship.pos.distanceTo(p.pos);
     if (d > p.r * 6 + 90) p.armed = true;
-    if (d >= p.r * 3 + 25) return;
+    if (d >= p.r * 3 + 25 || auto) return;            /* on autopilot, flying past a planet is not a visit: it parks only where it is going */
     const first = !p.visits; arrive(p);
     if (!auto && !park && CFG.guideStop && p.armed !== false && !first) parkAt(p);
   });
