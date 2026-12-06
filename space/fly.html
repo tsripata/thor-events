@@ -110,7 +110,6 @@
 <canvas id="hud2d" class="full"></canvas>
 <div class="hud">Planets explored · สำรวจแล้ว <b id="seen">0</b>/8<div class="chips" id="chips"></div></div>
 <div class="topbar">
-  <div class="pill" id="starPill">⭐ <b id="stars">0</b> <span>stars · ดาว</span></div>
   <button class="pill auto" id="modePill" title="Autopilot on/off (P)">🤖 Autopilot · บินอัตโนมัติ</button>
 </div>
 <div class="guide" id="guide">
@@ -163,10 +162,14 @@ const V3 = T.Vector3, tmp = new V3(), tmp2 = new V3();
 const frame = () => new Promise(r => requestAnimationFrame(r));
 
 /* ---------- settings (saved in this browser) ---------- */
-const CFG_KEY = 'spaceCrayon.fly.v1';
-const DEF = { turn: 1, speed: 1, idleSec: 20, invert: 0, cockpit: 1, bloom: 1, soundOn: 1, soundVol: 0.7, musicOn: 1, voiceOn: 1, guideStop: 1, meteorOn: 1, meteorEvery: 90, holeOn: 1, holeEvery: 150 };
+const CFG_KEY = 'spaceCrayon.fly.v2';
+const DEF = { turn: 1, speed: 1, idleSec: 20, invert: 0, cockpit: 1, bloom: 1, soundOn: 1, soundVol: 0.7, musicOn: 1, voiceOn: 1, guideStop: 1, meteorOn: 0, meteorEvery: 90, holeOn: 0, holeEvery: 150 };
 const CFG = { ...DEF };
-try { Object.assign(CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (_) {}
+try {
+  const old = localStorage.getItem(CFG_KEY) ? null : JSON.parse(localStorage.getItem('spaceCrayon.fly.v1') || 'null');
+  if (old) Object.assign(CFG, old, { meteorOn: 0, holeOn: 0 });          /* keep old settings, but the events now start off */
+  Object.assign(CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}'));
+} catch (_) {}
 const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); } catch (_) {} };
 
 /* ---------- input: W A S D / arrows, Shift = turbo, USB controller 1 ---------- */
@@ -517,36 +520,6 @@ dustGeo.setAttribute('color', new T.BufferAttribute(dustCol, 3).setUsage(T.Dynam
 const dustLines = new T.LineSegments(dustGeo, new T.LineBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
 dustLines.frustumCulled = false; scene.add(dustLines);
 
-/* golden star hoops: fly through them to collect stars */
-const starIcon = (() => {
-  const s = 128, c = S.canvas(s, s), g = c.getContext('2d');
-  g.translate(s / 2, s / 2); g.beginPath();
-  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 22 : 54; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
-  g.closePath(); g.fillStyle = '#ffd21a'; g.fill(); g.lineWidth = 7; g.lineJoin = 'round'; g.strokeStyle = '#ff8c1a'; g.stroke();
-  return canvasTex(c);
-})();
-const hoopGeo = new T.TorusGeometry(5, 0.45, 12, 48);
-const hoopMat = new T.MeshBasicMaterial({ color: new T.Color(1.5, 1.05, 0.25) });
-const hoops = [];
-function hoopPath(a, b, n, seed) {
-  const r = S.rng(seed), A = a.pos.clone(), B = b.pos.clone(), dir = B.clone().sub(A), len = dir.length(); dir.normalize();
-  const side = new V3(0, 1, 0).cross(dir).normalize(), up = dir.clone().cross(side).normalize();
-  const t0 = (a.r * 4 + 30) / len, t1 = 1 - (b.r * 4 + 30) / len, wob = 25 + r() * 35, ph = r() * TAU;
-  const pts = [];
-  for (let i = 0; i < n; i++) {
-    const t = lerp(t0, t1, i / (n - 1));
-    pts.push(A.clone().lerp(B, t).addScaledVector(side, Math.sin(t * 7 + ph) * wob).addScaledVector(up, Math.cos(t * 5 + ph) * wob * 0.6));
-  }
-  pts.forEach((p, i) => {
-    const m = new T.Mesh(hoopGeo, hoopMat); m.position.copy(p); m.lookAt(i < n - 1 ? pts[i + 1] : p.clone().add(dir));
-    const st = new T.Sprite(new T.SpriteMaterial({ map: starIcon, transparent: true, depthWrite: false })); st.scale.setScalar(4.2); m.add(st);
-    m.add(glowSprite(0xffc040, 16, 0.14));
-    scene.add(m); hoops.push({ m, st, p, alive: true, back: 0 });
-  });
-}
-const order = ['earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'].map(k => PL.find(p => p.key === k));
-for (let i = 0; i < order.length - 1; i++) hoopPath(order[i], order[i + 1], 6 + (i > 1 ? 3 : 0), i * 11 + 3);
-hoopPath(EARTH, PL[1], 5, 91); hoopPath(PL[1], PL[0], 5, 92);
 await loaded();
 
 /* the kid's drawing as a flat 3D ship, seen in the side view */
@@ -559,7 +532,7 @@ const shipGlow = glowSprite(0xff5a5a, 9, 0.35); shipGrp.add(shipGlow);
 const ship = { pos: new V3(), yaw: 0, pitch: 0, bank: 0, yawV: 0, pitchV: 0, speed: 0, turbo: 0, img: null, id: 0, shake: 0, q: new T.Quaternion(), fwd: new V3(0, 0, -1), up: new V3(0, 1, 0), right: new V3(1, 0, 0), bonkT: 0 };
 const euler = new T.Euler(0, 0, 0, 'YXZ');
 let view = 0;                 /* 0 cockpit, 1 side view */
-let auto = true, lastInput = -1e9, apTarget = null, apDest = null, stars = 0, time = 0;
+let auto = true, lastInput = -1e9, apTarget = null, apDest = null, time = 0;
 const SHIP_COLOR = '#ff5a5a';
 function placeAtEarth() {
   const out = EARTH.pos.clone().setY(0).normalize(), side = new V3(0, 1, 0).cross(out).normalize();
@@ -576,7 +549,7 @@ function setShipImage(img) {
 }
 
 /* ---------- HUD bits ---------- */
-const chipsEl = document.getElementById('chips'), seenEl = document.getElementById('seen'), starsEl = document.getElementById('stars'), starPill = document.getElementById('starPill');
+const chipsEl = document.getElementById('chips'), seenEl = document.getElementById('seen');
 const modePill = document.getElementById('modePill'), guideEl = document.getElementById('guide');
 PL.forEach((p, i) => {
   const c = document.createElement('div'); c.className = 'chip'; c.style.setProperty('--c', p.c); c.title = `Autopilot to ${p.en} (${i + 1})`;
@@ -679,17 +652,16 @@ const fx = [];
 const flash = (c, k = 1) => fx.push({ t: 0, c, k, a: Math.random() * TAU });
 function resetProgress() {
   PL.forEach(p => { p.visits = 0; p.chip.classList.remove('on'); }); seenEl.textContent = 0;
-  stars = 0; starsEl.textContent = 0; hoops.forEach(h => { h.alive = true; h.m.visible = true; h.m.scale.setScalar(1); });
 }
 function arrive(p) {
   if (p.visits++) return;
   p.chip.classList.add('on', 'pop'); setTimeout(() => p.chip.classList.remove('pop'), 600);
   const n = PL.filter(q => q.visits).length; seenEl.textContent = n;
   SND.ding(0); SND.chime();
+  if (n === PL.length) { setTimeout(() => { showCaption('🏆 ALL PLANETS EXPLORED!', 'สำรวจครบทุกดวงแล้ว เก่งมาก!'); flash('#ffd21a', 1); SND.join(); }, 1500); }
   if (park || (auto && apDest === p)) return;
   if (CFG.guideStop) parkAt(p, { tour: auto });
   else openGuide(p);
-  if (n === PL.length) { setTimeout(() => { showCaption('🏆 ALL PLANETS EXPLORED!', 'สำรวจครบทุกดวงแล้ว เก่งมาก!'); flash('#ffd21a', 1); SND.join(); }, 1500); }
 }
 
 /* ---------- autopilot: P toggles it, 1-8 or a planet chip flies you there, 0 is the grand tour ---------- */
@@ -714,6 +686,7 @@ let park = null;
 const nearestPlanet = () => PL.slice().sort((a, b) => a.pos.distanceTo(ship.pos) / a.r - b.pos.distanceTo(ship.pos) / b.r)[0];
 const canLand = p => p.pos.distanceTo(ship.pos) < p.r * 9 + 220;
 function parkAt(p, o = {}) {
+  p.armed = false;
   /* look from the sunny side, a little above, so the planet is lit and the rings show */
   const dir = tmp.copy(ship.pos).sub(p.pos).normalize().add(tmp2.copy(sun.position).sub(p.pos).normalize().multiplyScalar(1.3));
   dir.y = clamp(dir.y / Math.max(dir.length(), 1e-3), -0.2, 0.3) + (p.ring ? 0.2 : 0.12); dir.normalize();
@@ -818,16 +791,15 @@ function fly(dt) {
     tmp.copy(ship.pos); belt.worldToLocal(tmp);
     for (const r of rocks) { const d = r.p.distanceTo(tmp); if (d < r.r + 1.4) { bonk(1); const push = tmp2.copy(tmp).sub(r.p).normalize(); ship.pos.addScaledVector(push.applyAxisAngle(new V3(0, 1, 0), belt.rotation.y), (r.r + 1.4 - d)); } }
   }
-  /* exploring and hoops */
-  PL.forEach(p => { if (ship.pos.distanceTo(p.pos) < p.r * 3 + 25) arrive(p); });
-  for (const h of hoops) {
-    if (!h.alive) { if ((h.back -= dt) <= 0) { h.alive = true; h.m.visible = true; } continue; }
-    if (ship.pos.distanceTo(h.p) < 6.5) {
-      h.alive = false; h.back = 45; h.m.visible = false; stars++; starsEl.textContent = stars;
-      starPill.classList.add('pop'); setTimeout(() => starPill.classList.remove('pop'), 300);
-      SND.pop(0); burst(h.p, 90, ['#ffd21a', '#ffffff', '#ff8c1a'], 26, 1.3, 1.1);
-    }
-  }
+  /* exploring: when you fly into a planet yourself, the ship circles it and the guide plays, every visit.
+     It plays again only after you have flown well away from that planet. */
+  PL.forEach(p => {
+    const d = ship.pos.distanceTo(p.pos);
+    if (d > p.r * 6 + 90) p.armed = true;
+    if (d >= p.r * 3 + 25) return;
+    const first = !p.visits; arrive(p);
+    if (!auto && !park && CFG.guideStop && p.armed !== false && !first) parkAt(p);
+  });
   ship.shake = Math.max(0, ship.shake - dt);
 }
 function placeCamera() {
@@ -1187,7 +1159,6 @@ function loop(now) {
   PL.forEach(p => { p.mesh.rotation.y += dt * p.spin; });
   moonGrp.rotation.y = time * 0.15; MOON.mesh.rotation.y = -time * 0.15;
   belt.rotation.y = time * 0.004;
-  hoops.forEach((h, i) => { if (h.alive) { h.st.material.rotation = Math.sin(time * 2 + i) * 0.4; const s = 1 + Math.sin(time * 3 + i) * 0.06; h.m.scale.setScalar(s); } });
   parts.update(dt); updateDust(); updateGuide(dt);
   { const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [], y = pads.some(gp => gp.buttons[3] && gp.buttons[3].pressed);
     if (y && !padY) toggleAuto(); padY = y; }
