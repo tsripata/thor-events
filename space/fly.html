@@ -110,7 +110,6 @@
 <canvas id="hud2d" class="full"></canvas>
 <div class="hud">Planets explored · สำรวจแล้ว <b id="seen">0</b>/8<div class="chips" id="chips"></div></div>
 <div class="topbar">
-  <div class="pill" id="starPill">⭐ <b id="stars">0</b> <span>stars · ดาว</span></div>
   <button class="pill auto" id="modePill" title="Autopilot on/off (P)">🤖 Autopilot · บินอัตโนมัติ</button>
 </div>
 <div class="guide" id="guide">
@@ -150,6 +149,7 @@
     Autopilot: <b>P</b> on/off · <b>1–8</b> or click a planet at the top to fly there · <b>0</b> grand tour<br>
     Planets: <b>L</b> or <b>Enter</b> near a planet to circle it · <b>I</b> hear the Thai guide again · <b>X</b> close the guide<br>
     A USB controller works too: stick or D-pad to steer, <b>A</b> or right trigger for turbo, <b>Y</b> autopilot.</p>
+  <p>Earth picture: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener" style="color:inherit">Solar System Scope</a>, CC BY 4.0.</p>
   <div class="row"><button data-a="reset">Reset · ค่าเริ่มต้น</button><button data-a="progress">Start over · เริ่มใหม่</button><span></span><button class="big" data-a="close">Done · เสร็จ</button></div>
 </div></div>
 <a class="back" href="./">← Space Crayon</a>
@@ -163,19 +163,27 @@ const V3 = T.Vector3, tmp = new V3(), tmp2 = new V3();
 const frame = () => new Promise(r => requestAnimationFrame(r));
 
 /* ---------- settings (saved in this browser) ---------- */
-const CFG_KEY = 'spaceCrayon.fly.v1';
-const DEF = { turn: 1, speed: 1, idleSec: 20, invert: 0, cockpit: 1, bloom: 1, soundOn: 1, soundVol: 0.7, musicOn: 1, voiceOn: 1, guideStop: 1, meteorOn: 1, meteorEvery: 90, holeOn: 1, holeEvery: 150 };
+const CFG_KEY = 'spaceCrayon.fly.v3';
+const DEF = { turn: 1, speed: 1, idleSec: 60, invert: 0, cockpit: 1, bloom: 1, soundOn: 1, soundVol: 0.7, musicOn: 1, voiceOn: 1, guideStop: 1, meteorOn: 0, meteorEvery: 90, holeOn: 0, holeEvery: 150 };
 const CFG = { ...DEF };
-try { Object.assign(CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (_) {}
+try {
+  const old = localStorage.getItem(CFG_KEY) ? null : JSON.parse(localStorage.getItem('spaceCrayon.fly.v2') || localStorage.getItem('spaceCrayon.fly.v1') || 'null');
+  if (old) Object.assign(CFG, old, { meteorOn: 0, holeOn: 0, idleSec: 60 });   /* keep old settings, but meteors and black hole start off and autopilot waits a minute */
+  Object.assign(CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}'));
+} catch (_) {}
 const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); } catch (_) {} };
 
 /* ---------- input: W A S D / arrows, Shift = turbo, USB controller 1 ---------- */
 const KEYS = { up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], turbo: ['ShiftLeft', 'ShiftRight'] };
 const held = new Set(), FLY = new Set(Object.values(KEYS).flat());
 const typing = e => e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
-addEventListener('keydown', e => { if (!typing(e) && FLY.has(e.code)) { held.add(e.code); e.preventDefault(); } });
-addEventListener('keyup', e => held.delete(e.code));
+/* a shortcut (Cmd/Ctrl/Alt + key, e.g. Cmd+Shift+4 for a Mac screenshot) is not flying: drop every held key, because the
+   system may swallow the key-up and leave turbo or a turn stuck on */
+const combo = e => e.metaKey || e.ctrlKey || e.altKey || /^(Meta|OS|Control|Alt)/.test(e.code);
+addEventListener('keydown', e => { if (combo(e)) { held.clear(); return; } if (!typing(e) && FLY.has(e.code)) { held.add(e.code); e.preventDefault(); } });
+addEventListener('keyup', e => { held.delete(e.code); if (/^(Meta|OS)/.test(e.code)) held.clear(); });
 addEventListener('blur', () => held.clear());
+document.addEventListener('visibilitychange', () => held.clear());
 function readInput() {
   const k = a => (a.some(c => held.has(c)) ? 1 : 0);
   let x = k(KEYS.right) - k(KEYS.left), y = k(KEYS.up) - k(KEYS.down), turbo = k(KEYS.turbo);
@@ -407,10 +415,40 @@ function ringTexture() {
   }
   return canvasTex(c);
 }
+/* Jupiter with its real bands (bright equator, two dark rust belts, pale zones, darker poles)
+   and a big Great Red Spot south of the equator, at longitude JUP_SPOT_U */
+const JUP_SPOT_U = 0.5, JUP_SPOT_LAT = -22;
+function jupiterTex(w, h) {
+  const c = S.canvas(w, h), g = c.getContext('2d'), im = g.createImageData(w, h), N = S.Noise(77), P = 8;
+  const B = [[90, '#8f7b66'], [52, '#a99178'], [46, '#dcc7a5'], [37, '#e3cfac'], [35, '#a8714c'], [29, '#b47c56'], [27, '#ecdec2'], [19, '#e8d6b4'],
+    [17, '#9a5636'], [9, '#a3603c'], [7, '#f1e4c8'], [-6, '#ead6ae'], [-8, '#a5633d'], [-18, '#ad6c45'], [-20, '#efe2c6'], [-28, '#eadabb'],
+    [-30, '#b07955'], [-35, '#b78563'], [-37, '#dcc6a4'], [-50, '#d3bc9a'], [-54, '#a48c73'], [-90, '#8c7864']].map(([l, col]) => [l, S.hex(col)]);
+  const band = lat => { for (let i = 1; i < B.length; i++) if (lat >= B[i][0]) { const [l0, c0] = B[i - 1], [l1, c1] = B[i], t = S.smooth(0, 1, (lat - l1) / (l0 - l1)); return S.mix(c1, c0, t); } return B[B.length - 1][1]; };
+  for (let y = 0; y < h; y++) {
+    const lat0 = 90 - y / h * 180, v = y / h * P * 0.5;
+    for (let x = 0; x < w; x++) {
+      const u = x / w * P;
+      const wob = (N.fbm(u * 0.8, v * 2.5, 4, P * 0.8) - 0.5) * 5 + Math.sin(u * 3 + lat0 * 0.3) * 0.8;    /* wavy belt edges */
+      let col = band(lat0 + wob);
+      const streak = N.fbm(u * 0.6, v * 9, 4, P * 0.6);                                                       /* thin cloud streaks along the bands */
+      col = S.mix(col, streak > 0.5 ? [250, 244, 230] : [120, 72, 46], Math.abs(streak - 0.5) * 0.5);
+      /* the Great Red Spot and the pale hollow around it */
+      let du = x / w - JUP_SPOT_U; du -= Math.round(du);
+      const ex = du / 0.06, ey = (lat0 - JUP_SPOT_LAT) / 6.5, e = Math.sqrt(ex * ex + ey * ey);
+      if (e < 1.45) {
+        col = S.mix(col, [244, 234, 214], S.smooth(1.45, 1.1, e) * 0.85);
+        const sw = 0.5 + 0.5 * Math.sin(e * 14 - Math.atan2(ey, ex) * 2 + streak * 4);                     /* swirl inside the storm */
+        col = S.mix(col, S.mix([196, 78, 44], [226, 128, 84], sw * (0.4 + e * 0.5)), S.smooth(1.05, 0.85, e));
+      }
+      const k = (y * w + x) * 4; im.data[k] = col[0]; im.data[k + 1] = col[1]; im.data[k + 2] = col[2]; im.data[k + 3] = 255;
+    }
+  }
+  g.putImageData(im, 0, 0); return canvasTex(c);
+}
 const orbitMat = new T.LineBasicMaterial({ color: 0x96b9ff, transparent: true, opacity: 0.13, depthWrite: false });
 for (let i = 0; i < PL.length; i++) {
   const p = PL[i], big = p.r > 15 || p.key === 'earth';
-  const tex = planetTex(p.key, big ? 1024 : 512, big ? 512 : 256, 20 + i * 7);
+  const tex = p.key === 'jupiter' ? jupiterTex(1024, 512) : planetTex(p.key, big ? 1024 : 512, big ? 512 : 256, 20 + i * 7);
   const grp = new T.Group(); grp.position.copy(p.pos); scene.add(grp); p.grp = grp;
   const tiltG = new T.Group(); tiltG.rotation.z = p.tilt; grp.add(tiltG);
   p.mesh = new T.Mesh(new T.SphereGeometry(p.r, 64, 32), new T.MeshStandardMaterial({ map: tex, roughness: 0.95, metalness: 0 }));
@@ -426,6 +464,17 @@ for (let i = 0; i < PL.length; i++) {
   const pts = []; for (let k = 0; k <= 256; k++) { const a = k / 256 * TAU; pts.push(new V3(Math.cos(a) * p.d, p.y, Math.sin(a) * p.d)); }
   scene.add(new T.Line(new T.BufferGeometry().setFromPoints(pts), orbitMat));
   await loaded();
+}
+/* Earth gets a real photo map (4096 px) and a cloud layer; the crayon one stays as the fallback (and when opened as a file) */
+let earthClouds = null;
+if (location.protocol !== 'file:') {
+  const L = new T.TextureLoader(), aniso = renderer.capabilities.getMaxAnisotropy();
+  L.load('textures/earth_day_4096.jpg', t => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = aniso; const m = EARTH.mesh.material; m.map.dispose(); m.map = t; m.roughness = 0.85; m.needsUpdate = true; });
+  L.load('textures/earth_clouds_2048.jpg', t => {
+    t.anisotropy = aniso;
+    earthClouds = new T.Mesh(new T.SphereGeometry(EARTH.r * 1.012, 64, 32), new T.MeshStandardMaterial({ color: 0xffffff, alphaMap: t, transparent: true, depthWrite: false, roughness: 1 }));
+    EARTH.mesh.parent.add(earthClouds);
+  });
 }
 const moonGrp = new T.Group(); EARTH.grp.add(moonGrp);
 const MOON = { r: 3, mesh: new T.Mesh(new T.SphereGeometry(3, 32, 16), new T.MeshStandardMaterial({ map: planetTex('moon', 512, 256, 4), roughness: 1 })) };
@@ -517,36 +566,6 @@ dustGeo.setAttribute('color', new T.BufferAttribute(dustCol, 3).setUsage(T.Dynam
 const dustLines = new T.LineSegments(dustGeo, new T.LineBasicMaterial({ vertexColors: true, transparent: true, blending: T.AdditiveBlending, depthWrite: false }));
 dustLines.frustumCulled = false; scene.add(dustLines);
 
-/* golden star hoops: fly through them to collect stars */
-const starIcon = (() => {
-  const s = 128, c = S.canvas(s, s), g = c.getContext('2d');
-  g.translate(s / 2, s / 2); g.beginPath();
-  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 22 : 54; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
-  g.closePath(); g.fillStyle = '#ffd21a'; g.fill(); g.lineWidth = 7; g.lineJoin = 'round'; g.strokeStyle = '#ff8c1a'; g.stroke();
-  return canvasTex(c);
-})();
-const hoopGeo = new T.TorusGeometry(5, 0.45, 12, 48);
-const hoopMat = new T.MeshBasicMaterial({ color: new T.Color(1.5, 1.05, 0.25) });
-const hoops = [];
-function hoopPath(a, b, n, seed) {
-  const r = S.rng(seed), A = a.pos.clone(), B = b.pos.clone(), dir = B.clone().sub(A), len = dir.length(); dir.normalize();
-  const side = new V3(0, 1, 0).cross(dir).normalize(), up = dir.clone().cross(side).normalize();
-  const t0 = (a.r * 4 + 30) / len, t1 = 1 - (b.r * 4 + 30) / len, wob = 25 + r() * 35, ph = r() * TAU;
-  const pts = [];
-  for (let i = 0; i < n; i++) {
-    const t = lerp(t0, t1, i / (n - 1));
-    pts.push(A.clone().lerp(B, t).addScaledVector(side, Math.sin(t * 7 + ph) * wob).addScaledVector(up, Math.cos(t * 5 + ph) * wob * 0.6));
-  }
-  pts.forEach((p, i) => {
-    const m = new T.Mesh(hoopGeo, hoopMat); m.position.copy(p); m.lookAt(i < n - 1 ? pts[i + 1] : p.clone().add(dir));
-    const st = new T.Sprite(new T.SpriteMaterial({ map: starIcon, transparent: true, depthWrite: false })); st.scale.setScalar(4.2); m.add(st);
-    m.add(glowSprite(0xffc040, 16, 0.14));
-    scene.add(m); hoops.push({ m, st, p, alive: true, back: 0 });
-  });
-}
-const order = ['earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'].map(k => PL.find(p => p.key === k));
-for (let i = 0; i < order.length - 1; i++) hoopPath(order[i], order[i + 1], 6 + (i > 1 ? 3 : 0), i * 11 + 3);
-hoopPath(EARTH, PL[1], 5, 91); hoopPath(PL[1], PL[0], 5, 92);
 await loaded();
 
 /* the kid's drawing as a flat 3D ship, seen in the side view */
@@ -559,7 +578,7 @@ const shipGlow = glowSprite(0xff5a5a, 9, 0.35); shipGrp.add(shipGlow);
 const ship = { pos: new V3(), yaw: 0, pitch: 0, bank: 0, yawV: 0, pitchV: 0, speed: 0, turbo: 0, img: null, id: 0, shake: 0, q: new T.Quaternion(), fwd: new V3(0, 0, -1), up: new V3(0, 1, 0), right: new V3(1, 0, 0), bonkT: 0 };
 const euler = new T.Euler(0, 0, 0, 'YXZ');
 let view = 0;                 /* 0 cockpit, 1 side view */
-let auto = true, lastInput = -1e9, apTarget = null, apDest = null, stars = 0, time = 0;
+let auto = true, lastInput = -1e9, apTarget = null, apDest = null, apT0 = 0, apTour = false, time = 0;
 const SHIP_COLOR = '#ff5a5a';
 function placeAtEarth() {
   const out = EARTH.pos.clone().setY(0).normalize(), side = new V3(0, 1, 0).cross(out).normalize();
@@ -576,7 +595,7 @@ function setShipImage(img) {
 }
 
 /* ---------- HUD bits ---------- */
-const chipsEl = document.getElementById('chips'), seenEl = document.getElementById('seen'), starsEl = document.getElementById('stars'), starPill = document.getElementById('starPill');
+const chipsEl = document.getElementById('chips'), seenEl = document.getElementById('seen');
 const modePill = document.getElementById('modePill'), guideEl = document.getElementById('guide');
 PL.forEach((p, i) => {
   const c = document.createElement('div'); c.className = 'chip'; c.style.setProperty('--c', p.c); c.title = `Autopilot to ${p.en} (${i + 1})`;
@@ -679,26 +698,27 @@ const fx = [];
 const flash = (c, k = 1) => fx.push({ t: 0, c, k, a: Math.random() * TAU });
 function resetProgress() {
   PL.forEach(p => { p.visits = 0; p.chip.classList.remove('on'); }); seenEl.textContent = 0;
-  stars = 0; starsEl.textContent = 0; hoops.forEach(h => { h.alive = true; h.m.visible = true; h.m.scale.setScalar(1); });
 }
 function arrive(p) {
   if (p.visits++) return;
   p.chip.classList.add('on', 'pop'); setTimeout(() => p.chip.classList.remove('pop'), 600);
   const n = PL.filter(q => q.visits).length; seenEl.textContent = n;
   SND.ding(0); SND.chime();
+  if (n === PL.length) { setTimeout(() => { showCaption('🏆 ALL PLANETS EXPLORED!', 'สำรวจครบทุกดวงแล้ว เก่งมาก!'); flash('#ffd21a', 1); SND.join(); }, 1500); }
   if (park || (auto && apDest === p)) return;
   if (CFG.guideStop) parkAt(p, { tour: auto });
   else openGuide(p);
-  if (n === PL.length) { setTimeout(() => { showCaption('🏆 ALL PLANETS EXPLORED!', 'สำรวจครบทุกดวงแล้ว เก่งมาก!'); flash('#ffd21a', 1); SND.join(); }, 1500); }
 }
 
 /* ---------- autopilot: P toggles it, 1-8 or a planet chip flies you there, 0 is the grand tour ---------- */
 function setAuto(on, dest = null) {
-  auto = on; apDest = on ? dest : null; apTarget = dest;
+  /* no planet chosen = the tour: still one planet at a time, orbit it, hear the guide, then on to the next */
+  apTour = on && !dest; if (apTour) dest = pickTarget();
+  auto = on; apDest = on ? dest : null; apTarget = dest; apT0 = time;
   PL.forEach(p => p.chip.classList.toggle('dest', p === apDest));
 }
 function toggleAuto() {
-  if (park) { endPark(); setAuto(true); apTarget = pickTarget(); showCaption('🤖 AUTOPILOT ON', 'บินอัตโนมัติ · พาเที่ยวทุกดาว'); SND.chime(); return; }
+  if (park) { apTarget = park.p; endPark(); setAuto(true); showCaption('🤖 AUTOPILOT ON', 'บินอัตโนมัติ · พาเที่ยวทุกดาว'); SND.chime(); return; }
   if (auto) { setAuto(false); lastInput = time; showCaption('🕹️ YOU HAVE CONTROL', 'หนูบังคับยานเองแล้ว'); }
   else { setAuto(true); showCaption('🤖 AUTOPILOT ON', 'บินอัตโนมัติ · พาเที่ยวทุกดาว'); }
   SND.chime();
@@ -714,6 +734,7 @@ let park = null;
 const nearestPlanet = () => PL.slice().sort((a, b) => a.pos.distanceTo(ship.pos) / a.r - b.pos.distanceTo(ship.pos) / b.r)[0];
 const canLand = p => p.pos.distanceTo(ship.pos) < p.r * 9 + 220;
 function parkAt(p, o = {}) {
+  p.armed = false;
   /* look from the sunny side, a little above, so the planet is lit and the rings show */
   const dir = tmp.copy(ship.pos).sub(p.pos).normalize().add(tmp2.copy(sun.position).sub(p.pos).normalize().multiplyScalar(1.3));
   dir.y = clamp(dir.y / Math.max(dir.length(), 1e-3), -0.2, 0.3) + (p.ring ? 0.2 : 0.12); dir.normalize();
@@ -730,7 +751,7 @@ function parkFly(dt) {
   P.t += dt;
   P.dir.applyAxisAngle(new V3(0, 1, 0), dt * 0.012);              /* drift around it very slowly */
   const want = tmp.copy(p.pos).addScaledVector(P.dir, P.D), k = 1 - Math.exp(-dt * 1.1);
-  const step = tmp2.copy(want).sub(ship.pos).multiplyScalar(k);
+  const step = tmp2.copy(want).sub(ship.pos).multiplyScalar(k); if (step.length() > 400 * dt) step.setLength(400 * dt);   /* a far glide-in stays a fly-in, not a jump */
   ship.pos.add(step); ship.speed = step.length() / Math.max(dt, 1e-3); ship.turbo *= Math.exp(-dt * 3);
   /* nose on the planet, a touch low so it sits above the dashboard */
   const look = tmp.copy(p.pos).addScaledVector(new V3(0, 1, 0), -p.r * 0.14).sub(ship.pos).normalize();
@@ -745,7 +766,7 @@ function parkFly(dt) {
   /* after the guide: the grand tour moves on; a player stays until they steer, or the idle autopilot takes over */
   if (P.talked && !guide) {
     if (!P.doneT) P.doneT = time;
-    if (P.tour || time - Math.max(P.doneT, lastInput) > CFG.idleSec) { const from = p; endPark(); setAuto(true); apTarget = from; apTarget = pickTarget(); showCaption('🤖 NEXT PLANET', 'ไปดาวดวงต่อไปกัน!'); }
+    if (P.tour || time - Math.max(P.doneT, lastInput) > CFG.idleSec) { apTarget = p; endPark(); setAuto(true); showCaption('🤖 NEXT PLANET', 'ไปดาวดวงต่อไปกัน!'); }
   }
 }
 
@@ -765,12 +786,17 @@ function pickTarget() {
 function autopilot() {
   if (!apTarget) apTarget = pickTarget();
   const p = apTarget, toP = tmp.copy(p.pos).sub(ship.pos), dist = toP.length();
-  /* fly a close pass beside the planet, not into it */
-  if (apDest === p && dist < p.r * 5 + 75) { parkAt(p); return { x: 0, y: 0, turbo: 0, move: false }; }
+  if (apDest === p) {
+    /* a chosen planet: head straight for it, ease off while turning, and glide into orbit once close (or after a while, so it can never circle forever) */
+    if (dist < p.r * 9 + 220 || time - apT0 > 25) { parkAt(p, { tour: apTour }); return { x: 0, y: 0, turbo: 0, move: false }; }
+    const inp = steerInput(p.pos), off = Math.min(1, Math.hypot(inp.x, inp.y));
+    return { x: inp.x, y: inp.y, turbo: dist > 500 && off < 0.3 ? 1 : 0, slow: 1 - off * 0.7, move: false };
+  }
+  /* sightseeing: fly a close pass beside the planet, not into it */
   const side = new V3(0, 1, 0).cross(toP).normalize(), aim = p.pos.clone().addScaledVector(side, p.r * (p.ring ? 3.2 : 2.4)).add(new V3(0, p.r * 0.5, 0));
-  const inp = steerInput(aim);
-  if (!apDest && dist < p.r * 3 + 25) apTarget = pickTarget();
-  return { x: inp.x * 0.8, y: inp.y * 0.8, turbo: dist > 380 ? 1 : 0, move: false };
+  const inp = steerInput(aim), off = Math.min(1, Math.hypot(inp.x, inp.y));
+  if (dist < p.r * 3 + 25) apTarget = pickTarget();
+  return { x: inp.x * 0.8, y: inp.y * 0.8, turbo: dist > 380 && off < 0.4 ? 1 : 0, slow: 1 - off * 0.6, move: false };
 }
 const bodies = () => [{ pos: sun.position, r: SUN_R, sun: true }, ...PL.map(p => ({ pos: p.pos, r: p.r, ring: p.ring })), { pos: MOON.mesh.getWorldPosition(new V3()), r: MOON.r }];
 function bonk(strength = 1) {
@@ -801,7 +827,7 @@ function fly(dt) {
   if (Math.abs(inp.y) < 0.05) ship.pitch *= Math.exp(-dt * 0.35);     /* gently levels out */
   ship.bank += (ship.yawV * 0.6 - ship.bank) * Math.min(1, dt * 3);
   ship.turbo += (inp.turbo - ship.turbo) * Math.min(1, dt * 2.2);
-  const want = (38 + ship.turbo * 150) * CFG.speed * (hole && hole.pull > 0.5 ? 1.6 : 1);
+  const want = (38 + ship.turbo * 150) * CFG.speed * (inp.slow ?? 1) * (hole && hole.pull > 0.5 ? 1.6 : 1);
   ship.speed += (want - ship.speed) * Math.min(1, dt * 1.4);
   euler.set(ship.pitch, ship.yaw, ship.bank); ship.q.setFromEuler(euler);
   ship.fwd.set(0, 0, -1).applyQuaternion(ship.q); ship.up.set(0, 1, 0).applyQuaternion(ship.q); ship.right.set(1, 0, 0).applyQuaternion(ship.q);
@@ -818,16 +844,15 @@ function fly(dt) {
     tmp.copy(ship.pos); belt.worldToLocal(tmp);
     for (const r of rocks) { const d = r.p.distanceTo(tmp); if (d < r.r + 1.4) { bonk(1); const push = tmp2.copy(tmp).sub(r.p).normalize(); ship.pos.addScaledVector(push.applyAxisAngle(new V3(0, 1, 0), belt.rotation.y), (r.r + 1.4 - d)); } }
   }
-  /* exploring and hoops */
-  PL.forEach(p => { if (ship.pos.distanceTo(p.pos) < p.r * 3 + 25) arrive(p); });
-  for (const h of hoops) {
-    if (!h.alive) { if ((h.back -= dt) <= 0) { h.alive = true; h.m.visible = true; } continue; }
-    if (ship.pos.distanceTo(h.p) < 6.5) {
-      h.alive = false; h.back = 45; h.m.visible = false; stars++; starsEl.textContent = stars;
-      starPill.classList.add('pop'); setTimeout(() => starPill.classList.remove('pop'), 300);
-      SND.pop(0); burst(h.p, 90, ['#ffd21a', '#ffffff', '#ff8c1a'], 26, 1.3, 1.1);
-    }
-  }
+  /* exploring: when you fly into a planet yourself, the ship circles it and the guide plays, every visit.
+     It plays again only after you have flown well away from that planet. */
+  PL.forEach(p => {
+    const d = ship.pos.distanceTo(p.pos);
+    if (d > p.r * 6 + 90) p.armed = true;
+    if (d >= p.r * 3 + 25) return;
+    const first = !p.visits; arrive(p);
+    if (!auto && !park && CFG.guideStop && p.armed !== false && !first) parkAt(p);
+  });
   ship.shake = Math.max(0, ship.shake - dt);
 }
 function placeCamera() {
@@ -1185,9 +1210,15 @@ function loop(now) {
   corona[0].scale.setScalar(SUN_R * 9 * fl); corona[1].scale.setScalar(SUN_R * 4.2 * (2 - fl));
   rays.forEach((r, i) => { r.material.rotation = i / 12 * TAU + time * (i % 2 ? 0.03 : -0.02); r.material.opacity = 0.25 + 0.12 * Math.sin(time * 1.3 + i); });
   PL.forEach(p => { p.mesh.rotation.y += dt * p.spin; });
+  if (earthClouds) earthClouds.rotation.y = EARTH.mesh.rotation.y + time * 0.01;
+  /* circling Jupiter: turn it so the Great Red Spot faces the ship while the guide talks about it */
+  if (park && park.p.key === 'jupiter') {
+    const p = park.p, a0 = Math.atan2(Math.sin(TAU * JUP_SPOT_U), -Math.cos(TAU * JUP_SPOT_U));
+    const aShip = Math.atan2(ship.pos.z - p.pos.z, ship.pos.x - p.pos.x), want = a0 - aShip - 0.25;
+    p.mesh.rotation.y += wrapA(want - p.mesh.rotation.y) * Math.min(1, dt * 0.8);
+  }
   moonGrp.rotation.y = time * 0.15; MOON.mesh.rotation.y = -time * 0.15;
   belt.rotation.y = time * 0.004;
-  hoops.forEach((h, i) => { if (h.alive) { h.st.material.rotation = Math.sin(time * 2 + i) * 0.4; const s = 1 + Math.sin(time * 3 + i) * 0.06; h.m.scale.setScalar(s); } });
   parts.update(dt); updateDust(); updateGuide(dt);
   { const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [], y = pads.some(gp => gp.buttons[3] && gp.buttons[3].pressed);
     if (y && !padY) toggleAuto(); padY = y; }
@@ -1259,7 +1290,7 @@ const bAuto = document.createElement('button'); bAuto.className = 'sc-btn'; bAut
 bAuto.onclick = toggleAuto; ui.bar.insertBefore(bAuto, bView);
 modePill.onclick = toggleAuto;
 addEventListener('keydown', e => {
-  if (typing(e) || e.repeat) return;
+  if (typing(e) || e.repeat || combo(e)) return;
   if (e.code === 'KeyC') bView.onclick();
   if (e.code === 'KeyF') ui.fullscreen();
   if (e.code === 'KeyP') toggleAuto();
