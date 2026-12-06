@@ -6,7 +6,7 @@
 <title>Galaxy Flight · บินสำรวจอวกาศ — Space Crayon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Mitr:wght@400;500;600&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   canvas.full { position: fixed; inset: 0; display: block; width: 100vw; height: 100vh; }
@@ -15,37 +15,69 @@
     color: #cfe3ff; font: 600 13px "Rajdhani", sans-serif; letter-spacing: .22em; text-transform: uppercase; }
   .hud b { color: #ffd21a; font-size: 16px; }
   .chips { display: flex; gap: 6px; margin-top: 6px; justify-content: center; }
-  .chip { font: 600 13px "Fredoka", sans-serif; letter-spacing: 0; text-transform: none; color: rgba(255,255,255,.45); padding: 4px 10px; border-radius: 999px;
-    border: 1px solid rgba(255,255,255,.15); background: rgba(8,12,28,.5); display: flex; align-items: center; gap: 6px; transition: all .4s; }
+  .chip { font: 600 13px "Fredoka", "Mitr", sans-serif; letter-spacing: 0; text-transform: none; color: rgba(255,255,255,.45); padding: 4px 10px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.15); background: rgba(8,12,28,.5); display: flex; align-items: center; gap: 6px; transition: all .4s; pointer-events: auto; cursor: pointer; }
+  .chip:hover { border-color: rgba(255,255,255,.6); color: #fff; }
+  .chip kbd { font: 600 10px "Rajdhani", sans-serif; color: rgba(255,255,255,.4); }
+  .chip.dest { border-color: var(--c); box-shadow: 0 0 12px var(--c); color: #fff; }
   .chip i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); opacity: .35; }
   .chip.on { color: #fff; border-color: rgba(255,255,255,.4); background: rgba(30,40,80,.7); }
   .chip.on i { opacity: 1; box-shadow: 0 0 8px var(--c); }
   .chip.pop { transform: scale(1.25); }
   .topbar { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); z-index: 10; pointer-events: none; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
-  .pill { color: #fff; font: 600 16px "Fredoka", sans-serif; background: rgba(10,14,32,.55); border: 1px solid rgba(255,255,255,.18); padding: 6px 14px; border-radius: 999px; backdrop-filter: blur(6px); transition: transform .3s; }
+  .pill { color: #fff; font: 600 16px "Fredoka", "Mitr", sans-serif; background: rgba(10,14,32,.55); border: 1px solid rgba(255,255,255,.18); padding: 6px 14px; border-radius: 999px; backdrop-filter: blur(6px); transition: transform .3s; }
   .pill b { color: #ffd21a; }
   .pill span { color: rgba(255,255,255,.5); font-size: 14px; }
   .pill.pop { transform: scale(1.18); }
-  .pill.auto { color: #9fd3ff; border-color: rgba(120,190,255,.45); }
+  button.pill { pointer-events: auto; cursor: pointer; }
+  button.pill:hover { background: rgba(30,40,80,.8); }
+  .pill small { font: 600 11px "Rajdhani", sans-serif; letter-spacing: .12em; color: rgba(255,255,255,.5); margin-left: 4px; }
+  .pill.auto { color: #9fd3ff; border-color: rgba(120,190,255,.6); box-shadow: 0 0 14px rgba(120,190,255,.35); }
+  .pill.park { color: #ffe9a8; border-color: rgba(255,210,26,.7); box-shadow: 0 0 14px rgba(255,210,26,.4); }
   .pill.manual { color: #fff; border-color: #ff5a5a; box-shadow: 0 0 14px rgba(255,90,90,.45); }
-  .back { position: fixed; left: 18px; bottom: 16px; z-index: 10; color: rgba(255,255,255,.55); font: 600 14px "Fredoka", sans-serif; text-decoration: none; }
-  .fact { position: fixed; left: 50%; bottom: 24%; transform: translate(-50%, 20px); z-index: 9; pointer-events: none; opacity: 0; transition: all .6s cubic-bezier(.2,1.4,.4,1);
-    background: rgba(10,14,32,.72); border: 1px solid rgba(255,255,255,.22); border-radius: 22px; padding: 12px 22px 14px; text-align: center; color: #fff; max-width: min(620px, 86vw);
-    backdrop-filter: blur(8px); box-shadow: 0 10px 40px rgba(0,0,0,.45); }
-  .fact.on { opacity: 1; transform: translate(-50%, 0); }
-  .fact h4 { margin: 0; font: 700 26px "Fredoka", sans-serif; color: var(--c, #ffd21a); }
-  .fact h4 small { font-size: 18px; color: #fff; font-weight: 600; }
-  .fact p { margin: 4px 0 0; font: 500 17px "Fredoka", sans-serif; color: #dbe6ff; }
-  .fact p + p { color: #ffd9a0; }
+  .back { position: fixed; left: 18px; bottom: 16px; z-index: 10; color: rgba(255,255,255,.55); font: 600 14px "Fredoka", "Mitr", sans-serif; text-decoration: none; }
+  .guide { position: fixed; right: 18px; top: 128px; width: min(360px, 38vw); max-height: calc(100vh - 128px - 130px); overflow-y: auto; scrollbar-width: none; z-index: 9; pointer-events: none; opacity: 0; transform: translateX(30px); transition: all .6s cubic-bezier(.2,1.3,.4,1);
+    background: linear-gradient(160deg, rgba(14,20,44,.82), rgba(6,9,22,.78)); border: 1px solid rgba(255,255,255,.2); border-top: 3px solid var(--c, #ffd21a); border-radius: 22px;
+    padding: 14px 18px 12px; color: #fff; backdrop-filter: blur(10px); box-shadow: 0 14px 50px rgba(0,0,0,.5), 0 0 30px color-mix(in srgb, var(--c) 25%, transparent); font-family: "Fredoka", "Mitr", sans-serif; }
+  .guide.on { opacity: 1; transform: none; pointer-events: auto; }
+  .gtop { display: flex; align-items: center; gap: 12px; }
+  .gtop .gdot { width: 44px; height: 44px; border-radius: 50%; flex: none; background: radial-gradient(circle at 35% 30%, #fff8, var(--c) 45%, #000a 100%); box-shadow: 0 0 18px var(--c); }
+  .gtop h3 { margin: 0; font: 600 30px "Fredoka", "Mitr", sans-serif; line-height: 1.1; color: var(--c); }
+  .gtop small { display: block; font: 600 12px "Rajdhani", sans-serif; letter-spacing: .25em; color: rgba(255,255,255,.55); text-transform: uppercase; }
+  .gtop button { margin-left: auto; align-self: flex-start; background: none; border: 0; color: rgba(255,255,255,.5); font-size: 18px; cursor: pointer; padding: 2px 4px; }
+  .gtop button:hover { color: #fff; }
+  .ghi { margin: 8px 0 0; font: 500 18px "Fredoka", "Mitr", sans-serif; color: #ffd9a0; }
+  .gstats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .gstats div { background: rgba(255,255,255,.07); border-radius: 12px; padding: 6px 9px; font: 500 15px "Fredoka", "Mitr", sans-serif; line-height: 1.25; }
+  .gstats div small { display: block; font: 600 11px "Rajdhani", sans-serif; letter-spacing: .08em; color: rgba(255,255,255,.45); text-transform: uppercase; }
+  .glines { list-style: none; margin: 10px 0 0; padding: 0; }
+  .glines li { position: relative; padding: 6px 8px 6px 30px; border-radius: 12px; font: 400 17px "Mitr", "Fredoka", sans-serif; line-height: 1.4; color: rgba(255,255,255,.38); transition: all .4s; }
+  .glines li::before { content: '✦'; position: absolute; left: 9px; top: 7px; color: var(--c); opacity: .4; }
+  .glines li small { display: block; font: 500 12.5px "Fredoka", sans-serif; color: rgba(200,215,240,.4); margin-top: 1px; }
+  .glines li.done { color: rgba(255,255,255,.78); }
+  .glines li.done small { color: rgba(200,215,240,.6); }
+  .glines li.now { color: #fff; background: rgba(255,255,255,.1); box-shadow: inset 3px 0 0 var(--c); }
+  .glines li.now::before, .glines li.done::before { opacity: 1; }
+  .glines li.now small { color: #bcd3f5; }
+  .gfoot { display: flex; align-items: center; gap: 8px; margin-top: 8px; font: 500 13px "Fredoka", "Mitr", sans-serif; color: rgba(255,255,255,.5); }
+  .gfoot button { pointer-events: auto; font: 600 13px "Fredoka", "Mitr", sans-serif; color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+  .gfoot button:hover { background: rgba(255,255,255,.2); }
+  .gfoot .wave { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; margin-left: auto; }
+  .gfoot .wave i { width: 3px; background: var(--c); border-radius: 2px; height: 3px; }
+  .guide.talking .wave i { animation: wv .9s ease-in-out infinite; }
+  .guide.talking .wave i:nth-child(2) { animation-delay: .15s; } .guide.talking .wave i:nth-child(3) { animation-delay: .3s; } .guide.talking .wave i:nth-child(4) { animation-delay: .45s; }
+  @keyframes wv { 0%, 100% { height: 3px; } 50% { height: 14px; } }
+  @media (max-width: 760px) { .guide { right: 50%; top: auto; bottom: 64px; width: 92vw; transform: translate(50%, 30px); max-height: 52vh; overflow-y: auto; padding: 10px 14px; }
+    .guide.on { transform: translate(50%, 0); } .gstats { grid-template-columns: 1fr 1fr; } .gtop h3 { font-size: 24px; } .glines li { font-size: 15px; } }
   .loading { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: #02030a;
-    color: #cfe3ff; font: 600 22px "Fredoka", sans-serif; transition: opacity .8s; }
+    color: #cfe3ff; font: 600 22px "Fredoka", "Mitr", sans-serif; transition: opacity .8s; }
   .loading.done { opacity: 0; pointer-events: none; }
   .loading .bar { width: min(320px, 70vw); height: 10px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; }
   .loading .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff5a5a, #ffd21a, #4ee06c, #3ea8ff); border-radius: 999px; transition: width .2s; }
   .loading small { font: 600 13px "Rajdhani", sans-serif; letter-spacing: .25em; color: rgba(207,227,255,.55); text-transform: uppercase; }
   .sc2 { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 30; background: rgba(0,0,8,.55); }
   .sc2.open { display: flex; }
-  .sc2-card { background: #fffaf0; border-radius: 24px; padding: 22px 24px; max-width: 94vw; box-shadow: 0 20px 60px rgba(0,0,0,.5); font-family: "Fredoka", system-ui, sans-serif; color: #33302e; }
+  .sc2-card { background: #fffaf0; border-radius: 24px; padding: 22px 24px; max-width: 94vw; box-shadow: 0 20px 60px rgba(0,0,0,.5); font-family: "Fredoka", "Mitr", system-ui, sans-serif; color: #33302e; }
   .sc2-card h3 { margin: 0 0 4px; font-size: 24px; font-weight: 600; }
   .sc2-card p { margin: 6px 0 0; color: #8a7f74; font-size: 15px; }
   .cfg label { display: block; margin: 16px 0 0; font-size: 16px; font-weight: 600; }
@@ -53,7 +85,7 @@
   .cfg input[type=range] { display: block; width: min(460px, 80vw); margin-top: 6px; accent-color: #ff8c1a; }
   .cfg .row { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
   .cfg .row span { flex: 1; }
-  .cfg button { font: 600 15px "Fredoka", sans-serif; color: #33302e; background: #fff; border: 2px solid #f3d9b8; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+  .cfg button { font: 600 15px "Fredoka", "Mitr", sans-serif; color: #33302e; background: #fff; border: 2px solid #f3d9b8; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
   .cfg button.big { background: #ff8c1a; border-color: #ff8c1a; color: #fff; }
   .cfg .keys { font-size: 13px; line-height: 1.6; }
   .cfg .ev { margin-top: 14px; }
@@ -79,9 +111,16 @@
 <div class="hud">Planets explored · สำรวจแล้ว <b id="seen">0</b>/8<div class="chips" id="chips"></div></div>
 <div class="topbar">
   <div class="pill" id="starPill">⭐ <b id="stars">0</b> <span>stars · ดาว</span></div>
-  <div class="pill auto" id="modePill">🤖 Autopilot · บินอัตโนมัติ</div>
+  <button class="pill auto" id="modePill" title="Autopilot on/off (P)">🤖 Autopilot · บินอัตโนมัติ</button>
 </div>
-<div class="fact" id="fact"><h4></h4><p></p><p></p></div>
+<div class="guide" id="guide">
+  <div class="gtop"><span class="gdot"></span><div><h3></h3><small></small></div><button id="gClose" title="Close · ปิด (X)">✕</button></div>
+  <p class="ghi"></p>
+  <div class="gstats"></div>
+  <ol class="glines"></ol>
+  <div class="gfoot"><button id="gAgain">🔁 ฟังอีกครั้ง <small>I</small></button><span id="gNote"></span><span class="wave"><i></i><i></i><i></i><i></i></span></div>
+</div>
+
 <div class="loading" id="loading">🚀 Getting the rocket ready… · กำลังเตรียมยาน<div class="bar"><i id="loadBar"></i></div><small>Galaxy Flight</small></div>
 <div class="sc2 cfg" id="cfg"><div class="sc2-card">
   <h3>⚙️ Settings · ตั้งค่า</h3>
@@ -98,6 +137,8 @@
   <div class="ev" data-ev="sound"><span class="evhead"><label class="sw"><input type="checkbox" data-on="soundOn"><i></i></label>🔊 All sound · เสียงทั้งหมด<b data-v="soundVol"></b></span>
     <label class="evrow">volume · ความดัง<input type="range" data-k="soundVol" min="0.05" max="1" step="0.05"></label></div>
   <div class="ev" id="musicRow"><span class="evhead"><label class="sw"><input type="checkbox" data-on="musicOn"><i></i></label>🎵 Background music · เพลงพื้นหลัง</span></div>
+  <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="voiceOn"><i></i></label>🗣️ Thai planet guide voice · เสียงไกด์ภาษาไทย</span></div>
+  <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="guideStop"><i></i></label>🛰️ Circle each new planet while the guide talks · บินวนรอบดาวตอนฟังไกด์</span></div>
   <p>Sound starts after the first click or key press (a browser rule). · เสียงจะเริ่มหลังคลิกหรือกดปุ่มครั้งแรก</p>
   <h4>Space events · เหตุการณ์ในอวกาศ</h4>
   <div class="ev" data-ev="meteor"><span class="evhead"><label class="sw"><input type="checkbox" data-on="meteorOn"><i></i></label>☄️ Meteor shower · ฝนดาวตก<b data-v="meteorEvery"></b></span>
@@ -105,7 +146,10 @@
   <div class="ev" data-ev="hole"><span class="evhead"><label class="sw"><input type="checkbox" data-on="holeOn"><i></i></label>🕳️ Black hole · หลุมดำ<b data-v="holeEvery"></b></span>
     <label class="evrow">every · ทุก<input type="range" data-k="holeEvery" min="15" max="300" step="15"></label></div>
   <div class="row"><button data-a="try-meteor">☄️ Try now</button><button data-a="try-hole">🕳️ Try now</button></div>
-  <p class="keys">Fly: <b>W A S D</b> or arrow keys · <b>Shift</b> turbo · <b>C</b> change view · <b>F</b> full screen<br>A USB controller works too: stick or D-pad to steer, <b>A</b> or right trigger for turbo.</p>
+  <p class="keys">Fly: <b>W A S D</b> or arrow keys · <b>Shift</b> turbo · <b>C</b> change view · <b>F</b> full screen<br>
+    Autopilot: <b>P</b> on/off · <b>1–8</b> or click a planet at the top to fly there · <b>0</b> grand tour<br>
+    Planets: <b>L</b> or <b>Enter</b> near a planet to circle it · <b>I</b> hear the Thai guide again · <b>X</b> close the guide<br>
+    A USB controller works too: stick or D-pad to steer, <b>A</b> or right trigger for turbo, <b>Y</b> autopilot.</p>
   <div class="row"><button data-a="reset">Reset · ค่าเริ่มต้น</button><button data-a="progress">Start over · เริ่มใหม่</button><span></span><button class="big" data-a="close">Done · เสร็จ</button></div>
 </div></div>
 <a class="back" href="./">← Space Crayon</a>
@@ -120,7 +164,7 @@ const frame = () => new Promise(r => requestAnimationFrame(r));
 
 /* ---------- settings (saved in this browser) ---------- */
 const CFG_KEY = 'spaceCrayon.fly.v1';
-const DEF = { turn: 1, speed: 1, idleSec: 20, invert: 0, cockpit: 1, bloom: 1, soundOn: 1, soundVol: 0.7, musicOn: 1, meteorOn: 1, meteorEvery: 90, holeOn: 1, holeEvery: 150 };
+const DEF = { turn: 1, speed: 1, idleSec: 20, invert: 0, cockpit: 1, bloom: 1, soundOn: 1, soundVol: 0.7, musicOn: 1, voiceOn: 1, guideStop: 1, meteorOn: 1, meteorEvery: 90, holeOn: 1, holeEvery: 150 };
 const CFG = { ...DEF };
 try { Object.assign(CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (_) {}
 const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); } catch (_) {} };
@@ -225,6 +269,58 @@ const PL = [
 ];
 PL.forEach(p => { p.pos = new V3(Math.cos(p.a) * p.d, p.y, Math.sin(p.a) * p.d); p.visits = 0; });
 const EARTH = PL[2];
+
+/* ---------- Thai planet guide: a card and a voice that explain each planet when you get there ---------- */
+const GUIDE = {
+  mercury: { hi: 'ยินดีต้อนรับสู่ดาวพุธ!',
+    stats: [['📏', 'เล็กที่สุด', 'smallest'], ['🌙', 'ไม่มีดวงจันทร์', 'no moons'], ['🌡️', '430° / −180°C', 'day / night'], ['📅', '1 ปี = 88 วัน', '1 year = 88 days']],
+    lines: [['ดาวพุธเป็นดาวเคราะห์ที่เล็กที่สุด และอยู่ใกล้ดวงอาทิตย์ที่สุด', 'The smallest planet, and the closest to the Sun.'],
+      ['ดาวพุธวิ่งรอบดวงอาทิตย์เร็วมาก หนึ่งปีมีแค่ 88 วันเท่านั้น', 'It races around the Sun: one year is only 88 days.'],
+      ['กลางวันร้อนจัด แต่กลางคืนหนาวจัด เพราะไม่มีอากาศห่มตัวไว้', 'Days are burning hot and nights are freezing, because there is no air to keep it warm.'],
+      ['พื้นผิวเต็มไปด้วยหลุมอุกกาบาต ดูคล้ายดวงจันทร์ของเรา', 'It is covered in craters, a lot like our Moon.']] },
+  venus: { hi: 'ยินดีต้อนรับสู่ดาวศุกร์!',
+    stats: [['📏', 'ขนาดพอๆ กับโลก', 'about Earth size'], ['🌙', 'ไม่มีดวงจันทร์', 'no moons'], ['🌡️', '465°C', 'hottest planet'], ['📅', '1 ปี = 225 วัน', '1 year = 225 days']],
+    lines: [['ดาวศุกร์มีขนาดพอๆ กับโลก เหมือนเป็นพี่น้องกัน', 'Venus is about the same size as Earth, like a twin.'],
+      ['แต่เป็นดาวที่ร้อนที่สุด ร้อนกว่าเตาอบเสียอีก', 'But it is the hottest planet, hotter than an oven.'],
+      ['มีเมฆหนาทึบห่อหุ้มไว้ทั้งดวง ความร้อนจึงหนีออกไปไม่ได้', 'Thick clouds wrap the whole planet, so the heat cannot get out.'],
+      ['ดาวศุกร์หมุนกลับด้าน ดวงอาทิตย์จึงขึ้นทางทิศตะวันตก', 'It spins backwards, so the Sun rises in the west.']] },
+  earth: { hi: 'กลับมาถึงโลก บ้านของเราแล้ว!',
+    stats: [['📏', 'ใหญ่อันดับ 5', '5th biggest'], ['🌙', 'ดวงจันทร์ 1 ดวง', '1 moon'], ['🌡️', 'ประมาณ 15°C', 'just right'], ['📅', '1 ปี = 365 วัน', '1 year = 365 days']],
+    lines: [['โลกคือบ้านของเรา เป็นดาวดวงเดียวที่เรารู้ว่ามีสิ่งมีชีวิต', 'Earth is our home, the only planet we know has life.'],
+      ['พื้นผิวโลกเกือบสามในสี่เป็นน้ำ เราจึงเห็นโลกเป็นสีฟ้า', 'Almost three quarters of it is water, so it looks blue.'],
+      ['โลกหมุนรอบตัวเองหนึ่งรอบ ทำให้เกิดกลางวันและกลางคืน', 'Earth spins once a day, which makes day and night.'],
+      ['โลกมีดวงจันทร์หนึ่งดวง คอยโคจรอยู่รอบๆ', 'Earth has one Moon that circles around it.']] },
+  mars: { hi: 'ยินดีต้อนรับสู่ดาวอังคาร!',
+    stats: [['📏', 'ครึ่งหนึ่งของโลก', 'half of Earth'], ['🌙', 'ดวงจันทร์ 2 ดวง', '2 moons'], ['🌡️', 'ประมาณ −60°C', 'cold'], ['📅', '1 ปี = 687 วัน', '1 year = 687 days']],
+    lines: [['ดาวอังคารเป็นสีแดง เพราะดินมีสนิมเหล็กอยู่เต็มไปหมด', 'Mars is red because its dust is full of rust.'],
+      ['ที่นี่มีภูเขาไฟที่สูงที่สุดในระบบสุริยะ ชื่อโอลิมปัส มอนส์', 'It has the tallest volcano in the solar system, Olympus Mons.'],
+      ['ดาวอังคารมีดวงจันทร์เล็กๆ สองดวง ชื่อโฟบอสกับไดมอส', 'It has two tiny moons, Phobos and Deimos.'],
+      ['ตอนนี้มีหุ่นยนต์จากโลกกำลังวิ่งสำรวจอยู่บนดาวอังคารด้วยนะ', 'Robot rovers from Earth are exploring Mars right now.']] },
+  jupiter: { hi: 'ว้าว! นี่คือดาวพฤหัสบดี',
+    stats: [['📏', 'ใหญ่ที่สุด', 'biggest'], ['🌙', 'ดวงจันทร์ 90+ ดวง', '90+ moons'], ['🌡️', 'ประมาณ −110°C', 'cold'], ['📅', '1 ปี = 12 ปีโลก', '1 year = 12 Earth years']],
+    lines: [['ดาวพฤหัสบดีใหญ่ที่สุดในระบบสุริยะ ใส่โลกเข้าไปได้มากกว่าหนึ่งพันใบ', 'The biggest planet: more than a thousand Earths would fit inside.'],
+      ['เป็นดาวแก๊ส ไม่มีพื้นดินให้ยานลงจอดได้', 'It is made of gas, with no ground to land on.'],
+      ['จุดแดงใหญ่ที่เห็น คือพายุยักษ์ที่ใหญ่กว่าโลกทั้งใบ', 'The Great Red Spot is a storm bigger than the whole Earth.'],
+      ['ดาวพฤหัสบดีมีดวงจันทร์มากกว่าเก้าสิบดวง', 'Jupiter has more than ninety moons.']] },
+  saturn: { hi: 'มาถึงดาวเสาร์ ดาวที่มีวงแหวนสวยที่สุด!',
+    stats: [['📏', 'ใหญ่อันดับ 2', '2nd biggest'], ['🌙', 'ดวงจันทร์ 200+ ดวง', '200+ moons'], ['🌡️', 'ประมาณ −140°C', 'very cold'], ['📅', '1 ปี = 29 ปีโลก', '1 year = 29 Earth years']],
+    lines: [['วงแหวนของดาวเสาร์ ทำจากก้อนน้ำแข็งและหินนับล้านก้อน', 'Its rings are millions of chunks of ice and rock.'],
+      ['ดาวเสาร์เบามาก ถ้ามีอ่างน้ำใหญ่พอ มันจะลอยน้ำได้', 'Saturn is so light it would float in a big enough bathtub.'],
+      ['เป็นดาวแก๊สเหมือนดาวพฤหัสบดี และใหญ่เป็นอันดับสอง', 'Like Jupiter it is a gas giant, the second biggest planet.'],
+      ['ดาวเสาร์มีดวงจันทร์มากที่สุด มากกว่าสองร้อยดวง', 'Saturn has the most moons of all, more than two hundred.']] },
+  uranus: { hi: 'ยินดีต้อนรับสู่ดาวยูเรนัส!',
+    stats: [['📏', 'ใหญ่อันดับ 3', '3rd biggest'], ['🌙', 'ดวงจันทร์ 28 ดวง', '28 moons'], ['🌡️', 'ประมาณ −195°C', 'icy cold'], ['📅', '1 ปี = 84 ปีโลก', '1 year = 84 Earth years']],
+    lines: [['ดาวยูเรนัสหมุนตะแคง เหมือนลูกบอลที่กลิ้งไปรอบดวงอาทิตย์', 'Uranus spins on its side, like a ball rolling around the Sun.'],
+      ['เป็นดาวยักษ์น้ำแข็ง สีฟ้าอมเขียวมาจากแก๊สมีเทน', 'It is an ice giant; methane gas makes it blue-green.'],
+      ['ที่นี่หนาวมาก หนาวกว่าตู้เย็นหลายเท่า', 'It is very cold here, much colder than a freezer.'],
+      ['หนึ่งปีบนดาวยูเรนัส ยาวถึงแปดสิบสี่ปีของโลก', 'One year on Uranus lasts eighty-four Earth years.']] },
+  neptune: { hi: 'มาถึงดาวเนปจูน ดาวดวงสุดท้ายแล้ว!',
+    stats: [['📏', 'ใหญ่อันดับ 4', '4th biggest'], ['🌙', 'ดวงจันทร์ 16 ดวง', '16 moons'], ['💨', 'ลม 2,000 กม./ชม.', 'windiest'], ['📅', '1 ปี = 165 ปีโลก', '1 year = 165 Earth years']],
+    lines: [['ดาวเนปจูนอยู่ไกลจากดวงอาทิตย์ที่สุด จึงมืดและหนาวมาก', 'Neptune is the farthest planet, so it is dark and very cold.'],
+      ['ที่นี่มีลมแรงที่สุดในระบบสุริยะ เร็วกว่าเครื่องบินเจ็ตเสียอีก', 'It has the fastest winds in the solar system, faster than a jet plane.'],
+      ['ดาวเนปจูนต้องใช้เวลาหนึ่งร้อยหกสิบห้าปี กว่าจะวิ่งรอบดวงอาทิตย์ครบหนึ่งรอบ', 'It takes one hundred and sixty-five years to go once around the Sun.'],
+      ['สีน้ำเงินสวยๆ มาจากแก๊สมีเทนเหมือนดาวยูเรนัส', 'Its deep blue colour comes from methane, like Uranus.']] }
+};
 
 scene.add(new T.AmbientLight(0x8090b0, 0.22));
 const sunLight = new T.PointLight(0xfff1dc, 3.4, 0, 0); scene.add(sunLight);
@@ -463,7 +559,7 @@ const shipGlow = glowSprite(0xff5a5a, 9, 0.35); shipGrp.add(shipGlow);
 const ship = { pos: new V3(), yaw: 0, pitch: 0, bank: 0, yawV: 0, pitchV: 0, speed: 0, turbo: 0, img: null, id: 0, shake: 0, q: new T.Quaternion(), fwd: new V3(0, 0, -1), up: new V3(0, 1, 0), right: new V3(1, 0, 0), bonkT: 0 };
 const euler = new T.Euler(0, 0, 0, 'YXZ');
 let view = 0;                 /* 0 cockpit, 1 side view */
-let auto = true, lastInput = -1e9, apTarget = null, stars = 0, time = 0;
+let auto = true, lastInput = -1e9, apTarget = null, apDest = null, stars = 0, time = 0;
 const SHIP_COLOR = '#ff5a5a';
 function placeAtEarth() {
   const out = EARTH.pos.clone().setY(0).normalize(), side = new V3(0, 1, 0).cross(out).normalize();
@@ -481,13 +577,101 @@ function setShipImage(img) {
 
 /* ---------- HUD bits ---------- */
 const chipsEl = document.getElementById('chips'), seenEl = document.getElementById('seen'), starsEl = document.getElementById('stars'), starPill = document.getElementById('starPill');
-const modePill = document.getElementById('modePill'), factEl = document.getElementById('fact');
-PL.forEach(p => { const c = document.createElement('div'); c.className = 'chip'; c.style.setProperty('--c', p.c); c.innerHTML = `<i></i>${p.th}`; chipsEl.appendChild(c); p.chip = c; });
-let factT;
-function showFact(p) {
-  factEl.style.setProperty('--c', p.c);
-  factEl.children[0].innerHTML = `${p.en} <small>· ${p.th}</small>`; factEl.children[1].textContent = p.fact; factEl.children[2].textContent = p.tf;
-  factEl.classList.add('on'); clearTimeout(factT); factT = setTimeout(() => factEl.classList.remove('on'), 7000);
+const modePill = document.getElementById('modePill'), guideEl = document.getElementById('guide');
+PL.forEach((p, i) => {
+  const c = document.createElement('div'); c.className = 'chip'; c.style.setProperty('--c', p.c); c.title = `Autopilot to ${p.en} (${i + 1})`;
+  c.innerHTML = `<i></i>${p.th}<kbd>${i + 1}</kbd>`; c.onclick = () => flyTo(p); chipsEl.appendChild(c); p.chip = c;
+});
+
+/* The guide reads each planet aloud in Thai. It plays the recorded voice in audio/th/ first,
+   then the browser's own Thai voice, and if neither can play it moves through the lines on a timer. */
+const gq = s => guideEl.querySelector(s), gLines = gq('.glines'), gNote = document.getElementById('gNote');
+const SPEECH = 'speechSynthesis' in window ? window.speechSynthesis : null;
+let guide = null, thVoice = null;
+function pickVoice() {
+  const th = SPEECH.getVoices().filter(v => /^th/i.test(v.lang));
+  thVoice = th.find(v => /natural|online|premwadee|niwat|kanya|google/i.test(v.name)) || th[0] || null;
+}
+if (SPEECH) { pickVoice(); SPEECH.addEventListener?.('voiceschanged', pickVoice); }
+function stopVoice() {
+  if (guide && guide.audio) { guide.audio.onended = guide.audio.onerror = null; guide.audio.pause(); guide.audio = null; }
+  if (SPEECH && guide && guide.mode === 'speech') SPEECH.cancel();
+  guideEl.classList.remove('talking');
+}
+function setLine(k) {
+  if (!guide || k === guide.k) return; guide.k = k;
+  [...gLines.children].forEach((li, j) => { li.classList.toggle('now', j === k - 1); li.classList.toggle('done', j < k - 1); });
+  const li = gLines.children[k - 1]; if (li && guideEl.scrollHeight > guideEl.clientHeight) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+function guideDone() {
+  if (!guide || guide.closeAt) return;
+  stopVoice(); setLine(guide.parts.length + 1); guide.closeAt = time + 7;
+}
+function textMode(note) {
+  guide.mode = 'text'; guide.t = 0; gNote.textContent = note || '';
+}
+function speakFrom(k) {
+  if (!guide || guide.mode !== 'speech') return;
+  if (k >= guide.parts.length) return guideDone();
+  const u = new SpeechSynthesisUtterance(guide.parts[k]), g = guide;
+  u.lang = 'th-TH'; u.voice = thVoice; u.rate = 0.95; u.pitch = 1.08; u.volume = CFG.soundVol;
+  u.onstart = () => { if (guide === g) { setLine(k); guideEl.classList.add('talking'); } };
+  u.onend = () => { if (guide === g) speakFrom(k + 1); };
+  u.onerror = e => { if (guide === g && e.error !== 'interrupted' && e.error !== 'canceled') textMode(); };
+  SPEECH.speak(u);
+}
+function trySpeech() {
+  if (!guide || guide.mode !== 'mp3') return;
+  guide.audio = null;
+  if (SPEECH && thVoice && navigator.userActivation?.hasBeenActive !== false) { guide.mode = 'speech'; SPEECH.cancel(); speakFrom(0); }
+  else textMode(SPEECH && !thVoice ? 'อ่านตามได้เลย · read along' : '');
+}
+function openGuide(p) {
+  const G = GUIDE[p.key]; if (!G) return;
+  stopVoice(); p.guideT = time;
+  guideEl.style.setProperty('--c', p.c);
+  gq('h3').textContent = p.th; gq('.gtop small').textContent = p.en; gq('.ghi').textContent = G.hi;
+  gq('.gstats').innerHTML = G.stats.map(([i, th, en]) => `<div>${i} ${th}<small>${en}</small></div>`).join('');
+  gLines.innerHTML = G.lines.map(([th, en]) => `<li>${th}<small>${en}</small></li>`).join('');
+  gNote.textContent = ''; guideEl.scrollTop = 0; guideEl.classList.add('on');
+  const parts = [G.hi, ...G.lines.map(l => l[0])], w = parts.map(s => s.length + 12), sum = w.reduce((a, b) => a + b);
+  let acc = 0; const ends = w.map(x => (acc += x) / sum);
+  guide = { p, parts, ends, k: -1, t: 0, mode: 'mp3', closeAt: 0 };
+  setLine(0);
+  if (!CFG.voiceOn || !CFG.soundOn) return textMode();
+  const a = new Audio(`audio/th/${p.key}.mp3`), g = guide; a.volume = CFG.soundVol; g.audio = a;
+  a.onended = () => { if (guide === g) guideDone(); };
+  a.onerror = () => { if (guide === g) trySpeech(); };
+  a.play().then(() => { if (guide === g) guideEl.classList.add('talking'); }).catch(() => { if (guide === g && g.audio === a) { a.onerror = null; trySpeech(); } });
+}
+function closeGuide() {
+  if (!guide) return;
+  stopVoice(); guide = null; guideEl.classList.remove('on');
+}
+function updateGuide(dt) {
+  if (!guide) return;
+  const g = guide;
+  if (g.mode === 'mp3' && g.audio && g.audio.duration > 0) {
+    const f = g.audio.currentTime / g.audio.duration; setLine(Math.max(0, g.ends.findIndex(e => e > f)));
+  } else if (g.mode === 'text' && !g.closeAt) {
+    g.t += dt; const k = Math.max(0, g.k);
+    if (g.t > 1.4 + g.parts[k].length * 0.075) { g.t = 0; if (k + 1 >= g.parts.length) guideDone(); else setLine(k + 1); }
+  }
+  if (g.closeAt && time > g.closeAt) closeGuide();
+  else if (g.p.pos.distanceTo(ship.pos) > g.p.r * 10 + 260 && !(park && park.p === g.p)) closeGuide();
+}
+gq('#gClose').onclick = closeGuide;
+document.getElementById('gAgain').onclick = () => guide && openGuide(guide.p);
+function guideKey() {
+  if (guide) return openGuide(guide.p);
+  const near = nearestPlanet();
+  if (park) openGuide(park.p); else if (canLand(near)) parkAt(near);
+  else showCaption('🛰️ FLY CLOSER TO A PLANET', 'บินเข้าไปใกล้ดาวก่อน แล้วกด L');
+}
+function landKey() {
+  if (park) return;
+  const near = nearestPlanet();
+  if (canLand(near)) parkAt(near); else showCaption('🛰️ FLY CLOSER TO A PLANET', 'บินเข้าไปใกล้ดาวก่อน แล้วกด L');
 }
 let caption = null;
 const showCaption = (en, th) => { caption = { en, th, t: 0 }; };
@@ -501,15 +685,68 @@ function arrive(p) {
   if (p.visits++) return;
   p.chip.classList.add('on', 'pop'); setTimeout(() => p.chip.classList.remove('pop'), 600);
   const n = PL.filter(q => q.visits).length; seenEl.textContent = n;
-  showFact(p); SND.ding(0); SND.chime();
+  SND.ding(0); SND.chime();
+  if (park || (auto && apDest === p)) return;
+  if (CFG.guideStop) parkAt(p, { tour: auto });
+  else openGuide(p);
   if (n === PL.length) { setTimeout(() => { showCaption('🏆 ALL PLANETS EXPLORED!', 'สำรวจครบทุกดวงแล้ว เก่งมาก!'); flash('#ffd21a', 1); SND.join(); }, 1500); }
 }
-function newShip(img) {
-  setShipImage(img); resetProgress(); placeAtEarth(); endEvents();
-  auto = false; lastInput = time; apTarget = null;
-  flash(SHIP_COLOR, 1); SND.join();
-  burst(ship.pos.clone().addScaledVector(ship.fwd, 12), 220, ['#ffffff', '#ffe9a8', SHIP_COLOR], 45, 1.6, 1.6);
-  showCaption('🚀 READY FOR LAUNCH', 'ออกเดินทาง! ใช้ W A S D บังคับยาน');
+
+/* ---------- autopilot: P toggles it, 1-8 or a planet chip flies you there, 0 is the grand tour ---------- */
+function setAuto(on, dest = null) {
+  auto = on; apDest = on ? dest : null; apTarget = dest;
+  PL.forEach(p => p.chip.classList.toggle('dest', p === apDest));
+}
+function toggleAuto() {
+  if (park) { endPark(); setAuto(true); apTarget = pickTarget(); showCaption('🤖 AUTOPILOT ON', 'บินอัตโนมัติ · พาเที่ยวทุกดาว'); SND.chime(); return; }
+  if (auto) { setAuto(false); lastInput = time; showCaption('🕹️ YOU HAVE CONTROL', 'หนูบังคับยานเองแล้ว'); }
+  else { setAuto(true); showCaption('🤖 AUTOPILOT ON', 'บินอัตโนมัติ · พาเที่ยวทุกดาว'); }
+  SND.chime();
+}
+function flyTo(p) {
+  if (park && park.p === p) return openGuide(p);
+  endPark(); setAuto(true, p); SND.chime();
+  showCaption(`🤖 FLYING TO ${p.en.toUpperCase()}`, `กำลังบินไป${p.th}`);
+}
+
+/* ---------- landing: stop in front of a planet so the whole of it is in view, then the guide talks ---------- */
+let park = null;
+const nearestPlanet = () => PL.slice().sort((a, b) => a.pos.distanceTo(ship.pos) / a.r - b.pos.distanceTo(ship.pos) / b.r)[0];
+const canLand = p => p.pos.distanceTo(ship.pos) < p.r * 9 + 220;
+function parkAt(p, o = {}) {
+  /* look from the sunny side, a little above, so the planet is lit and the rings show */
+  const dir = tmp.copy(ship.pos).sub(p.pos).normalize().add(tmp2.copy(sun.position).sub(p.pos).normalize().multiplyScalar(1.3));
+  dir.y = clamp(dir.y / Math.max(dir.length(), 1e-3), -0.2, 0.3) + (p.ring ? 0.2 : 0.12); dir.normalize();
+  const R = p.r * (p.ring ? 2.25 : 1), D = R / Math.sin(Math.PI / 180 * 21);
+  park = { p, dir: dir.clone(), D, t: 0, tour: !!o.tour, talked: false, doneT: 0 };
+  setAuto(false); ship.turbo = 0;
+  if (!p.visits) arrive(p);
+  showCaption(`🛰️ ARRIVED AT ${p.en.toUpperCase()}`, `มาถึง${p.th}แล้ว! บินวนรอบดาวให้ดูชัดๆ`);
+  SND.chime();
+}
+function endPark() { if (!park) return; park = null; }
+function parkFly(dt) {
+  const P = park, p = P.p;
+  P.t += dt;
+  P.dir.applyAxisAngle(new V3(0, 1, 0), dt * 0.012);              /* drift around it very slowly */
+  const want = tmp.copy(p.pos).addScaledVector(P.dir, P.D), k = 1 - Math.exp(-dt * 1.1);
+  const step = tmp2.copy(want).sub(ship.pos).multiplyScalar(k);
+  ship.pos.add(step); ship.speed = step.length() / Math.max(dt, 1e-3); ship.turbo *= Math.exp(-dt * 3);
+  /* nose on the planet, a touch low so it sits above the dashboard */
+  const look = tmp.copy(p.pos).addScaledVector(new V3(0, 1, 0), -p.r * 0.14).sub(ship.pos).normalize();
+  const wy = Math.atan2(-look.x, -look.z), wp = Math.asin(clamp(look.y, -1, 1)), kr = Math.min(1, dt * 2.2);
+  ship.yawV = wrapA(wy - ship.yaw) * kr / Math.max(dt, 1e-3); ship.yaw += wrapA(wy - ship.yaw) * kr;
+  ship.pitchV = (wp - ship.pitch) * kr / Math.max(dt, 1e-3); ship.pitch += (wp - ship.pitch) * kr;
+  ship.bank *= Math.exp(-dt * 3);
+  euler.set(ship.pitch, ship.yaw, ship.bank); ship.q.setFromEuler(euler);
+  ship.fwd.set(0, 0, -1).applyQuaternion(ship.q); ship.up.set(0, 1, 0).applyQuaternion(ship.q); ship.right.set(1, 0, 0).applyQuaternion(ship.q);
+  ship.shake = Math.max(0, ship.shake - dt);
+  if (!P.talked && (ship.pos.distanceTo(want) < P.D * 0.06 || P.t > 4.5)) { P.talked = true; openGuide(p); }
+  /* after the guide: the grand tour moves on; a player stays until they steer, or the idle autopilot takes over */
+  if (P.talked && !guide) {
+    if (!P.doneT) P.doneT = time;
+    if (P.tour || time - Math.max(P.doneT, lastInput) > CFG.idleSec) { const from = p; endPark(); setAuto(true); apTarget = from; apTarget = pickTarget(); showCaption('🤖 NEXT PLANET', 'ไปดาวดวงต่อไปกัน!'); }
+  }
 }
 
 /* ---------- flying ---------- */
@@ -529,9 +766,10 @@ function autopilot() {
   if (!apTarget) apTarget = pickTarget();
   const p = apTarget, toP = tmp.copy(p.pos).sub(ship.pos), dist = toP.length();
   /* fly a close pass beside the planet, not into it */
+  if (apDest === p && dist < p.r * 5 + 75) { parkAt(p); return { x: 0, y: 0, turbo: 0, move: false }; }
   const side = new V3(0, 1, 0).cross(toP).normalize(), aim = p.pos.clone().addScaledVector(side, p.r * (p.ring ? 3.2 : 2.4)).add(new V3(0, p.r * 0.5, 0));
   const inp = steerInput(aim);
-  if (dist < p.r * 3 + 25) apTarget = pickTarget();
+  if (!apDest && dist < p.r * 3 + 25) apTarget = pickTarget();
   return { x: inp.x * 0.8, y: inp.y * 0.8, turbo: dist > 380 ? 1 : 0, move: false };
 }
 const bodies = () => [{ pos: sun.position, r: SUN_R, sun: true }, ...PL.map(p => ({ pos: p.pos, r: p.r, ring: p.ring })), { pos: MOON.mesh.getWorldPosition(new V3()), r: MOON.r }];
@@ -543,8 +781,12 @@ function bonk(strength = 1) {
 let hotT = -99, edgeT = -99;
 function fly(dt) {
   let inp = readInput();
-  if (inp.move) { lastInput = time; if (auto) { auto = false; apTarget = null; } }
-  else if (!auto && time - lastInput > CFG.idleSec) auto = true;
+  if (park) {
+    if (!inp.move) return parkFly(dt);
+    endPark(); setAuto(false); lastInput = time; showCaption('🕹️ YOU HAVE CONTROL', 'ออกเดินทางต่อ!');
+  }
+  if (inp.move) { lastInput = time; if (auto) { setAuto(false); showCaption('🕹️ YOU HAVE CONTROL', 'หนูบังคับยานเองแล้ว'); } }
+  else if (!auto && time - lastInput > CFG.idleSec) setAuto(true);
   if (auto) inp = autopilot();
   /* the edge of the solar system: turn back home */
   const far = ship.pos.length();
@@ -725,7 +967,7 @@ const screenR = (p, r) => { const d = camera.position.distanceTo(p); return r / 
 function drawLabels(dashTop) {
   g2.save(); g2.textAlign = 'center';
   for (const p of PL) {
-    const s = toScreen(p.pos); if (!s.front) continue;
+    const s = toScreen(p.pos); if (!s.front || (park && park.p === p)) continue;
     const R = screenR(p.pos, p.r), y = s.y + R * (p.ring ? 0.9 : 1) + 18;
     if (s.x < -50 || s.x > W + 50 || y < 0 || y > dashTop) continue;
     const a = clamp(1 - (R - 120) / 200, 0, 1); if (a <= 0) continue;
@@ -736,16 +978,17 @@ function drawLabels(dashTop) {
     g2.font = '600 13px Rajdhani, sans-serif'; if ('letterSpacing' in g2) g2.letterSpacing = '3px';
     g2.fillStyle = 'rgba(220,232,255,.9)'; g2.fillText(p.en.toUpperCase() + (p.visits ? ' ✓' : ''), s.x, y);
     if ('letterSpacing' in g2) g2.letterSpacing = '0px';
-    g2.font = '500 13px "Fredoka", sans-serif'; g2.fillStyle = 'rgba(200,215,240,.65)'; g2.fillText(p.th, s.x, y + 16);
+    g2.font = '500 13px "Fredoka", "Mitr", sans-serif'; g2.fillStyle = 'rgba(200,215,240,.65)'; g2.fillText(p.th, s.x, y + 16);
   }
   g2.restore();
 }
 /* points at the next planet you haven't visited yet */
 function drawTarget(dashTop) {
+  if (park) return;
   const next = auto && apTarget ? apTarget : PL.filter(p => !p.visits).sort((a, b) => a.pos.distanceTo(ship.pos) - b.pos.distanceTo(ship.pos))[0];
   if (!next) return;
   const s = toScreen(next.pos), R = Math.max(18, screenR(next.pos, next.r) * 1.25), dist = Math.round(next.pos.distanceTo(ship.pos) * 10);
-  const mx = view === 0 && CFG.cockpit ? Math.max(110, W * 0.1) : 60, my0 = 130, my1 = dashTop - 30;
+  const mx = view === 0 && CFG.cockpit ? Math.max(70, W * 0.06) : 60, my0 = 130, my1 = dashTop - 30;
   const onScreen = s.front && s.x > mx && s.x < W - mx && s.y > my0 && s.y < my1;
   const pulse = 0.75 + 0.25 * Math.sin(time * 5);
   g2.save(); g2.strokeStyle = next.c; g2.fillStyle = next.c; g2.lineWidth = 3; g2.globalAlpha = pulse;
@@ -764,7 +1007,7 @@ function drawTarget(dashTop) {
     g2.lineWidth = 2; g2.strokeStyle = 'rgba(255,255,255,.85)'; g2.stroke();
     g2.rotate(-a); g2.globalAlpha = 1;
     const tx = clamp(-Math.cos(a) * 60, -60, 60), ty = -Math.sin(a) * 34;
-    g2.textAlign = 'center'; g2.font = '700 15px "Fredoka", sans-serif'; g2.fillStyle = '#fff';
+    g2.textAlign = 'center'; g2.font = '700 15px "Fredoka", "Mitr", sans-serif'; g2.fillStyle = '#fff';
     g2.shadowColor = 'rgba(0,0,0,.8)'; g2.shadowBlur = 6;
     g2.fillText(`${next.th}`, tx, ty); g2.font = '600 12px Rajdhani, sans-serif'; g2.fillStyle = next.c; g2.fillText(`${next.en.toUpperCase()} · ${dist} km`, tx, ty + 14);
   }
@@ -790,84 +1033,78 @@ function drawCrosshair() {
   }
   g2.setLineDash([]); g2.restore();
 }
+/* the cockpit, drawn on the overlay and kept small so the planets fill the window */
 const LIGHTS = S.KID_COLORS;
+const dash2H = () => Math.min(H * 0.13, 104);
 function drawCockpit() {
-  const dh = Math.min(H * 0.2, 170), top = H - dh, mid = W / 2;
-  /* canopy struts */
+  const dh = dash2H(), top = H - dh, mid = W / 2, sw = Math.max(12, W * 0.012);
   g2.save();
-  const strut = (sx) => {
-    g2.beginPath(); g2.moveTo(mid + sx * W * 0.5, -10); g2.lineTo(mid + sx * W * 0.5, top + 10);
-    g2.lineTo(mid + sx * (W * 0.5 - 26), top + 10); g2.quadraticCurveTo(mid + sx * (W * 0.42), H * 0.2, mid + sx * W * 0.25, -10); g2.closePath();
-    const gr = g2.createLinearGradient(mid + sx * W * 0.5, 0, mid + sx * W * 0.4, 0); gr.addColorStop(0, '#0a0e22'); gr.addColorStop(1, '#141a3a');
+  /* thin canopy struts in the corners */
+  const strut = sx => {
+    const ox = mid + sx * W * 0.5, ix = mid + sx * (W * 0.5 - sw);
+    g2.beginPath(); g2.moveTo(ox, -10); g2.lineTo(ox, top + 10); g2.lineTo(ix, top + 10);
+    g2.quadraticCurveTo(mid + sx * W * 0.47, H * 0.18, mid + sx * W * 0.38, -10); g2.closePath();
+    const gr = g2.createLinearGradient(ox, 0, mid + sx * W * 0.42, 0); gr.addColorStop(0, '#0a0e22'); gr.addColorStop(1, '#161c3e');
     g2.fillStyle = gr; g2.fill();
-    g2.strokeStyle = 'rgba(120,170,255,.35)'; g2.lineWidth = 2; g2.beginPath(); g2.moveTo(mid + sx * (W * 0.5 - 26), top + 10); g2.quadraticCurveTo(mid + sx * (W * 0.42), H * 0.2, mid + sx * W * 0.25, -10); g2.stroke();
+    g2.strokeStyle = 'rgba(120,170,255,.35)'; g2.lineWidth = 1.5; g2.beginPath(); g2.moveTo(ix, top + 10); g2.quadraticCurveTo(mid + sx * W * 0.47, H * 0.18, mid + sx * W * 0.38, -10); g2.stroke();
   };
   strut(-1); strut(1);
-  /* rivets */
-  g2.fillStyle = 'rgba(160,190,255,.35)';
-  for (let i = 0; i < 6; i++) [-1, 1].forEach(sx => { const t = (i + 0.5) / 6, y = lerp(top - 10, 30, t), x = mid + sx * (W * 0.5 - 14 - Math.pow(t, 2) * W * 0.05); g2.beginPath(); g2.arc(x, y, 2.5, 0, TAU); g2.fill(); });
   /* dashboard */
-  g2.beginPath(); g2.moveTo(0, H); g2.lineTo(0, top + dh * 0.25); g2.quadraticCurveTo(mid, top - dh * 0.35, W, top + dh * 0.25); g2.lineTo(W, H); g2.closePath();
-  const dg = g2.createLinearGradient(0, top - dh * 0.2, 0, H); dg.addColorStop(0, '#1a2250'); dg.addColorStop(0.25, '#0d1230'); dg.addColorStop(1, '#05070f');
+  g2.beginPath(); g2.moveTo(0, H); g2.lineTo(0, top + dh * 0.25); g2.quadraticCurveTo(mid, top - dh * 0.3, W, top + dh * 0.25); g2.lineTo(W, H); g2.closePath();
+  const dg = g2.createLinearGradient(0, top - dh * 0.2, 0, H); dg.addColorStop(0, '#1a2250'); dg.addColorStop(0.3, '#0d1230'); dg.addColorStop(1, '#05070f');
   g2.fillStyle = dg; g2.fill();
-  g2.strokeStyle = auto ? 'rgba(120,190,255,.7)' : 'rgba(255,90,90,.75)'; g2.lineWidth = 3;
-  g2.beginPath(); g2.moveTo(0, top + dh * 0.25); g2.quadraticCurveTo(mid, top - dh * 0.35, W, top + dh * 0.25); g2.stroke();
+  g2.strokeStyle = park ? 'rgba(255,210,26,.75)' : auto ? 'rgba(120,190,255,.7)' : 'rgba(255,90,90,.75)'; g2.lineWidth = 2.5;
+  g2.beginPath(); g2.moveTo(0, top + dh * 0.25); g2.quadraticCurveTo(mid, top - dh * 0.3, W, top + dh * 0.25); g2.stroke();
   /* blinking crayon-coloured buttons */
   for (let i = 0; i < 8; i++) {
-    const x = mid - 150 + i * 42 + 21, y = H - 18, on = Math.sin(time * (1.3 + i * 0.37) + i) > 0;
-    g2.fillStyle = LIGHTS[i]; g2.globalAlpha = on ? 1 : 0.25; g2.beginPath(); g2.arc(x, y, 6, 0, TAU); g2.fill();
-    if (on) { g2.globalAlpha = 0.35; g2.beginPath(); g2.arc(x, y, 12, 0, TAU); g2.fill(); }
+    const x = mid - 105 + i * 30, y = H - 11, on = Math.sin(time * (1.3 + i * 0.37) + i) > 0;
+    g2.fillStyle = LIGHTS[i]; g2.globalAlpha = on ? 1 : 0.25; g2.beginPath(); g2.arc(x, y, 4, 0, TAU); g2.fill();
+    if (on) { g2.globalAlpha = 0.35; g2.beginPath(); g2.arc(x, y, 8, 0, TAU); g2.fill(); }
   }
   g2.globalAlpha = 1;
-  const gy = top + dh * 0.52, gr = Math.min(dh * 0.36, 58);
+  const gy = top + dh * 0.5, gr = Math.min(dh * 0.34, 36), gx = Math.min(W * 0.22, 280);
   /* speed gauge */
   {
-    const cx = mid - Math.min(W * 0.26, 330), cy = gy, sp = ship.speed / CFG.speed, f = clamp(sp / 190, 0, 1);
-    g2.lineWidth = 8; g2.lineCap = 'round';
+    const cx = mid - gx, cy = gy, f = clamp(ship.speed / CFG.speed / 190, 0, 1);
+    g2.lineWidth = 6; g2.lineCap = 'round';
     g2.strokeStyle = 'rgba(255,255,255,.1)'; g2.beginPath(); g2.arc(cx, cy, gr, Math.PI * 0.8, Math.PI * 2.2); g2.stroke();
     const sg = g2.createLinearGradient(cx - gr, 0, cx + gr, 0); sg.addColorStop(0, '#4ee06c'); sg.addColorStop(0.6, '#ffd21a'); sg.addColorStop(1, '#ff5a5a');
     g2.strokeStyle = sg; g2.beginPath(); g2.arc(cx, cy, gr, Math.PI * 0.8, Math.PI * (0.8 + 1.4 * f)); g2.stroke();
-    g2.textAlign = 'center'; g2.fillStyle = '#fff'; g2.font = `700 ${Math.round(gr * 0.5)}px Rajdhani, sans-serif`; g2.fillText(Math.round(ship.speed * 10), cx, cy + gr * 0.15);
-    g2.font = '600 11px Rajdhani, sans-serif'; g2.fillStyle = 'rgba(200,220,255,.7)'; g2.fillText('KM/S · ความเร็ว', cx, cy + gr * 0.48);
-    if (ship.turbo > 0.3) { g2.fillStyle = `rgba(255,140,26,${ship.turbo})`; g2.font = '700 14px "Fredoka", sans-serif'; g2.fillText('🔥 TURBO', cx, cy - gr - 10); }
+    g2.textAlign = 'center'; g2.fillStyle = '#fff'; g2.font = `700 ${Math.round(gr * 0.55)}px Rajdhani, sans-serif`; g2.fillText(Math.round(ship.speed * 10), cx, cy + gr * 0.18);
+    g2.font = '600 10px Rajdhani, Mitr, sans-serif'; g2.fillStyle = 'rgba(200,220,255,.7)'; g2.fillText('KM/S · ความเร็ว', cx, cy + gr * 0.62);
   }
   /* radar: top-down map, your nose points up */
   {
-    const cx = mid + Math.min(W * 0.26, 330), cy = gy, R = gr * 1.05, range = 1400;
+    const cx = mid + gx, cy = gy, R = gr * 1.05, range = 1400, cY = Math.cos(ship.yaw), sY = Math.sin(ship.yaw);
     g2.save(); g2.beginPath(); g2.arc(cx, cy, R, 0, TAU); g2.fillStyle = 'rgba(10,30,40,.85)'; g2.fill(); g2.clip();
     g2.strokeStyle = 'rgba(78,224,108,.25)'; g2.lineWidth = 1;
     [0.33, 0.66].forEach(k => { g2.beginPath(); g2.arc(cx, cy, R * k, 0, TAU); g2.stroke(); });
-    g2.beginPath(); g2.moveTo(cx - R, cy); g2.lineTo(cx + R, cy); g2.moveTo(cx, cy - R); g2.lineTo(cx, cy + R); g2.stroke();
     const sweep = time * 2; g2.fillStyle = 'rgba(78,224,108,.18)'; g2.beginPath(); g2.moveTo(cx, cy); g2.arc(cx, cy, R, sweep, sweep + 0.5); g2.closePath(); g2.fill();
-    const cy_ = Math.cos(ship.yaw), sy_ = Math.sin(ship.yaw);
     const dot = (pos, r, col, ring) => {
-      const dx = pos.x - ship.pos.x, dz = pos.z - ship.pos.z;
-      /* rotate so forward (-z when yaw = 0) points up */
-      const rx = dx * cy_ - dz * sy_, rz = dx * sy_ + dz * cy_;
-      let x = rx / range * R, y = rz / range * R; const l = Math.hypot(x, y);
-      if (l > R - 5) { x *= (R - 5) / l; y *= (R - 5) / l; }
+      const dx = pos.x - ship.pos.x, dz = pos.z - ship.pos.z, rx = dx * cY - dz * sY, rz = dx * sY + dz * cY;
+      let x = rx / range * R, y = rz / range * R; const l = Math.hypot(x, y); if (l > R - 4) { x *= (R - 4) / l; y *= (R - 4) / l; }
       g2.fillStyle = col; g2.beginPath(); g2.arc(cx + x, cy + y, r, 0, TAU); g2.fill();
-      if (ring) { g2.strokeStyle = '#fff'; g2.lineWidth = 1.5; g2.beginPath(); g2.arc(cx + x, cy + y, r + 3, 0, TAU); g2.stroke(); }
+      if (ring) { g2.strokeStyle = '#fff'; g2.lineWidth = 1; g2.beginPath(); g2.arc(cx + x, cy + y, r + 2, 0, TAU); g2.stroke(); }
     };
-    dot(sun.position, 7, '#ffb43c');
-    PL.forEach(p => dot(p.pos, clamp(p.r / 8, 2.5, 6), p.c, !!p.visits));
-    if (hole) dot(hole.pos, 6, '#b48cff', true);
+    dot(sun.position, 5, '#ffb43c'); PL.forEach(p => dot(p.pos, clamp(p.r / 10, 2, 4.5), p.c, !!p.visits)); if (hole) dot(hole.pos, 4, '#b48cff', true);
     g2.restore();
-    g2.fillStyle = '#fff'; g2.beginPath(); g2.moveTo(cx, cy - 7); g2.lineTo(cx + 5, cy + 5); g2.lineTo(cx, cy + 2); g2.lineTo(cx - 5, cy + 5); g2.closePath(); g2.fill();
-    g2.strokeStyle = 'rgba(78,224,108,.6)'; g2.lineWidth = 2; g2.beginPath(); g2.arc(cx, cy, R, 0, TAU); g2.stroke();
-    g2.font = '600 11px Rajdhani, sans-serif'; g2.textAlign = 'center'; g2.fillStyle = 'rgba(200,220,255,.7)'; g2.fillText('RADAR · เรดาร์', cx, cy + R + 14);
+    g2.fillStyle = '#fff'; g2.beginPath(); g2.moveTo(cx, cy - 5); g2.lineTo(cx + 4, cy + 4); g2.lineTo(cx, cy + 1.5); g2.lineTo(cx - 4, cy + 4); g2.closePath(); g2.fill();
+    g2.strokeStyle = 'rgba(78,224,108,.6)'; g2.lineWidth = 1.5; g2.beginPath(); g2.arc(cx, cy, R, 0, TAU); g2.stroke();
   }
-  /* the kid's drawing as a sticker on the dashboard */
-  if (ship.img) {
-    const bw = Math.min(W * 0.2, 230), bh = Math.min(dh * 0.62, 96), bx = mid - bw / 2, by = gy - bh / 2 - 4;
-    roundRect(bx, by, bw, bh, 14); g2.fillStyle = 'rgba(8,12,30,.9)'; g2.fill();
-    g2.strokeStyle = SHIP_COLOR; g2.lineWidth = 2.5; g2.stroke();
-    const im = ship.img, k = Math.min((bw - 24) / im.width, (bh - 28) / im.height), w = im.width * k, h = im.height * k;
-    g2.save(); g2.translate(mid, by + (bh - 14) / 2 + 2); g2.rotate(Math.sin(time * 2) * 0.04); g2.drawImage(im, -w / 2, -h / 2 + Math.sin(time * 3) * 2, w, h); g2.restore();
-    g2.font = '600 11px Rajdhani, sans-serif'; g2.textAlign = 'center'; g2.fillStyle = 'rgba(255,200,200,.9)'; g2.fillText(`YOUR SHIP · ยานของหนู #${ship.id}`, mid, by + bh - 7);
+  /* centre screen: the ship picture, or what the autopilot is doing */
+  {
+    const bw = Math.min(W * 0.16, 190), bh = Math.min(dh * 0.6, 62), bx = mid - bw / 2, by = gy - bh / 2 - 2;
+    roundRect(bx, by, bw, bh, 10); g2.fillStyle = 'rgba(8,12,30,.9)'; g2.fill(); g2.strokeStyle = park ? '#ffd21a' : SHIP_COLOR; g2.lineWidth = 2; g2.stroke();
+    g2.textAlign = 'center';
+    if (park) {
+      g2.font = '600 15px Fredoka, Mitr, sans-serif'; g2.fillStyle = '#ffd21a'; g2.fillText(`🛰️ ${park.p.th}`, mid, by + bh * 0.45);
+      g2.font = '600 10px Rajdhani, Mitr, sans-serif'; g2.fillStyle = 'rgba(255,230,180,.8)'; g2.fillText('ORBITING · W A S D ไปต่อ', mid, by + bh * 0.8);
+    } else if (ship.img) {
+      const im = ship.img, k = Math.min((bw - 20) / im.width, (bh - 10) / im.height), w = im.width * k, h = im.height * k;
+      g2.save(); g2.translate(mid, by + bh / 2); g2.rotate(Math.sin(time * 2) * 0.04); g2.drawImage(im, -w / 2, -h / 2 + Math.sin(time * 3) * 1.5, w, h); g2.restore();
+    }
   }
   g2.restore();
-  return top - dh * 0.1;
 }
 function drawFx(dt) {
   for (let i = fx.length - 1; i >= 0; i--) {
@@ -905,7 +1142,7 @@ function drawCaption(dt) {
   g2.font = `700 ${Math.round(clamp(H * 0.05, 26, 52))}px Rajdhani, sans-serif`; if ('letterSpacing' in g2) g2.letterSpacing = '6px';
   g2.fillStyle = '#fff'; g2.fillText(caption.en, W / 2, H * 0.3 + (1 - Math.min(1, t / 0.4)) * 12);
   if ('letterSpacing' in g2) g2.letterSpacing = '0px';
-  g2.font = `600 ${Math.round(clamp(H * 0.03, 18, 30))}px "Fredoka", sans-serif`; g2.fillStyle = '#ffd9a0';
+  g2.font = `600 ${Math.round(clamp(H * 0.03, 18, 30))}px "Fredoka", "Mitr", sans-serif`; g2.fillStyle = '#ffd9a0';
   g2.fillText(caption.th, W / 2, H * 0.3 + clamp(H * 0.045, 24, 44));
   g2.restore();
 }
@@ -916,7 +1153,7 @@ function drawHud(dt) {
   if (ss.front) { const d = Math.hypot(ss.x - W / 2, ss.y - H / 2) / Math.max(W, H), k = clamp(1 - d * 1.6, 0, 1); if (k > 0) { g2.fillStyle = `rgba(255,190,120,${0.12 * k})`; g2.fillRect(0, 0, W, H); } }
   const cockpit = view === 0 && CFG.cockpit;
   let dashTop = H;
-  if (cockpit) { dashTop = H - Math.min(H * 0.2, 170) - 10; }
+  if (cockpit) { dashTop = H - dash2H() - 6; }
   drawLabels(dashTop);
   drawTarget(dashTop);
   if (view === 0) drawCrosshair();
@@ -925,16 +1162,19 @@ function drawHud(dt) {
     const im = ship.img, k = Math.min(140 / im.width, 70 / im.height);
     g2.drawImage(im, W - im.width * k - 24, H - im.height * k - 80, im.width * k, im.height * k);
   }
+  if (!park && !auto && view === 0) { const n = nearestPlanet(); if (canLand(n) && Math.sin(time * 3) > -0.5) {
+    g2.save(); g2.textAlign = 'center'; g2.font = '600 17px Fredoka, Mitr, sans-serif'; g2.fillStyle = '#ffd21a'; g2.shadowColor = 'rgba(0,0,0,.8)'; g2.shadowBlur = 6;
+    g2.fillText(`🛰️ กด L เพื่อบินวนรอบ${n.th} · press L to orbit`, W / 2, H / 2 + 70); g2.restore(); } }
   if (auto && Math.sin(time * 4) > -0.3) {
     g2.save(); g2.textAlign = 'center'; g2.font = '700 15px Rajdhani, sans-serif'; if ('letterSpacing' in g2) g2.letterSpacing = '4px';
-    g2.fillStyle = 'rgba(159,211,255,.85)'; g2.fillText('AUTOPILOT · PRESS W A S D TO FLY', W / 2, H / 2 - 56); g2.restore();
+    g2.fillStyle = 'rgba(159,211,255,.85)'; g2.fillText(apDest ? `AUTOPILOT → ${apDest.en.toUpperCase()} · W A S D TO TAKE OVER` : 'AUTOPILOT · PRESS W A S D TO FLY', W / 2, H / 2 - 56); g2.restore();
   }
   drawFx(dt);
   drawCaption(dt);
 }
 
 /* ---------- main loop ---------- */
-let lastT = performance.now(), slotT = 0;
+let lastT = performance.now(), slotT = 0, padY = false;
 function loop(now) {
   const dt = clamp((now - lastT) / 1000, 0, 0.05); lastT = now; time += dt;
   fly(dt); events(dt); placeCamera();
@@ -948,12 +1188,14 @@ function loop(now) {
   moonGrp.rotation.y = time * 0.15; MOON.mesh.rotation.y = -time * 0.15;
   belt.rotation.y = time * 0.004;
   hoops.forEach((h, i) => { if (h.alive) { h.st.material.rotation = Math.sin(time * 2 + i) * 0.4; const s = 1 + Math.sin(time * 3 + i) * 0.06; h.m.scale.setScalar(s); } });
-  parts.update(dt); updateDust();
-  SND.engine(auto ? 0.4 : 0.7 + ship.turbo * 2);
+  parts.update(dt); updateDust(); updateGuide(dt);
+  { const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [], y = pads.some(gp => gp.buttons[3] && gp.buttons[3].pressed);
+    if (y && !padY) toggleAuto(); padY = y; }
+  SND.engine(park ? 0.15 : auto ? 0.4 : 0.7 + ship.turbo * 2);
   if ((slotT -= dt) <= 0) {
     slotT = 0.25;
-    modePill.className = 'pill ' + (auto ? 'auto' : 'manual');
-    modePill.textContent = auto ? '🤖 Autopilot · บินอัตโนมัติ' : '🕹️ You are flying! · หนูกำลังบิน';
+    modePill.className = 'pill ' + (park ? 'park' : auto ? 'auto' : 'manual');
+    modePill.innerHTML = park ? `🛰️ Orbiting · บินวนรอบ${park.p.th} <small>W A S D</small>` : auto ? `🤖 Autopilot${apDest ? ' → ' + apDest.th : ' · บินอัตโนมัติ'} <small>P</small>` : '🕹️ You are flying! · หนูกำลังบิน <small>P = AUTO</small>';
   }
   bloom.enabled = !!CFG.bloom;
   composer.render(dt);
@@ -974,6 +1216,7 @@ function applyCfg(key) {
   SND.set({ on: !!CFG.soundOn, vol: CFG.soundVol, music: !!CFG.musicOn });
   document.getElementById('musicRow').style.opacity = CFG.soundOn ? 1 : 0.4;
   bSnd.textContent = CFG.soundOn ? '🔊' : '🔇';
+  if (guide && !guide.closeAt && guide.mode !== 'text' && !(CFG.voiceOn && CFG.soundOn)) { stopVoice(); textMode(); }
 }
 cfgEl.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; CFG[k] = +e.target.value; saveCfg(); applyCfg(k); });
 cfgEl.addEventListener('change', e => { const k = e.target.dataset.on; if (!k) return; CFG[k] = e.target.checked ? 1 : 0; saveCfg(); applyCfg(k); });
@@ -985,7 +1228,23 @@ cfgEl.addEventListener('click', e => {
   if (a.dataset.a === 'progress') { cfgEl.classList.remove('open'); resetProgress(); placeAtEarth(); endEvents(); }
 });
 
-const ui = S.setupShipInput(img => newShip(img), { letterKeys: false });
+/* buttons: one ship for everyone, so no drawing, camera, upload or surprise ship; just the flight controls */
+const ui = (() => {
+  const st = document.createElement('style');
+  st.textContent = `.sc-bar{position:fixed;right:16px;bottom:16px;display:flex;gap:8px;z-index:20;transition:opacity .4s}.sc-bar.idle{opacity:0;pointer-events:none}
+  .sc-btn{font:600 16px "Fredoka","Mitr",system-ui,sans-serif;color:#fff;background:rgba(12,16,34,.62);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:10px 16px;cursor:pointer;backdrop-filter:blur(8px)}
+  .sc-btn:hover{background:rgba(40,52,96,.8)}`;
+  document.head.appendChild(st);
+  const bar = document.createElement('div'); bar.className = 'sc-bar'; document.body.appendChild(bar);
+  const bFs = document.createElement('button'); bFs.className = 'sc-btn'; bFs.textContent = '⛶'; bFs.title = 'Full screen (F)'; bar.appendChild(bFs);
+  const fullscreen = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); };
+  bFs.onclick = fullscreen;
+  bar.addEventListener('click', () => document.activeElement?.blur?.());
+  if (new URLSearchParams(location.search).get('ui') === '0') bar.style.display = 'none';
+  let idleT; const wake = () => { bar.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => bar.classList.add('idle'), 7000); };
+  ['mousemove', 'pointerdown', 'touchstart'].forEach(e => addEventListener(e, wake, { passive: true })); wake();
+  return { bar, fullscreen };
+})();
 const bCfg = document.createElement('button'); bCfg.className = 'sc-btn'; bCfg.textContent = '⚙️'; bCfg.title = 'Settings · ตั้งค่า';
 bCfg.onclick = () => { applyCfg('none'); cfgEl.classList.add('open'); };
 ui.bar.insertBefore(bCfg, ui.bar.lastChild);
@@ -996,23 +1255,31 @@ const bView = document.createElement('button'); bView.className = 'sc-btn'; bVie
 const setView = v => { view = v; bView.textContent = view ? '🛸 Side view' : '👀 Cockpit'; };
 bView.onclick = () => setView(view ? 0 : 1); setView(0);
 ui.bar.insertBefore(bView, bSnd);
+const bAuto = document.createElement('button'); bAuto.className = 'sc-btn'; bAuto.textContent = '🤖 Autopilot (P)'; bAuto.title = 'Autopilot on/off · บินอัตโนมัติ';
+bAuto.onclick = toggleAuto; ui.bar.insertBefore(bAuto, bView);
+modePill.onclick = toggleAuto;
 addEventListener('keydown', e => {
-  if (typing(e)) return;
+  if (typing(e) || e.repeat) return;
   if (e.code === 'KeyC') bView.onclick();
   if (e.code === 'KeyF') ui.fullscreen();
+  if (e.code === 'KeyP') toggleAuto();
+  if (e.code === 'KeyI') guideKey();
+  if (e.code === 'KeyL' || e.code === 'Enter') landKey();
+  if (e.code === 'KeyX') closeGuide();
+  const m = /^(Digit|Numpad)([0-8])$/.exec(e.code);
+  if (m) { const n = +m[2]; if (n === 0) { endPark(); setAuto(true); SND.chime(); showCaption('🤖 GRAND TOUR', 'บินอัตโนมัติ · พาเที่ยวทุกดาว'); } else flyTo(PL[n - 1]); }
   if (e.code === 'Escape') cfgEl.classList.remove('open');
 });
 applyCfg('none'); Object.keys(EV).forEach(schedule);
 
-/* start with a sample ship on autopilot; a new drawing takes over */
-setShipImage(S.kidShip(301)); placeAtEarth(); auto = true;
+/* one crayon ship, starting on autopilot; any key takes over */
+setShipImage(S.kidShip(301)); placeAtEarth(); setAuto(true);
 await loaded();
 document.getElementById('loading').classList.add('done');
-setTimeout(() => ui.toast('Draw a ship and show it to the camera! · วาดยานแล้วโชว์กล้อง 📸'), 1200);
 lastT = performance.now();
 requestAnimationFrame(loop);
 /* for testing from the browser console */
-window.GalaxyFlight = { ship, PL, newShip, startEvent, setView, get time() { return time; } };
+window.GalaxyFlight = { ship, PL, startEvent, setView, flyTo, toggleAuto, parkAt, openGuide, get auto() { return auto; }, get park() { return park; }, get guide() { return guide; }, get time() { return time; } };
 })();
 </script>
 </body>
