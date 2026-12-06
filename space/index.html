@@ -48,6 +48,10 @@
     <canvas id="p3"></canvas>
     <div class="txt"><h2>🛸 Galaxy Flight · บินสำรวจอวกาศ (3D)</h2><p>One player, first-person 3D. Sit in the cockpit and fly your own ship past every planet with W A S D. Fly through golden hoops to collect stars!</p></div>
   </a>
+  <a class="card" href="fly2.html">
+    <canvas id="p4"></canvas>
+    <div class="txt"><h2>🌍 Galaxy Flight 2 · บินสำรวจอวกาศ 2 (more realistic)</h2><p>A real 3D cockpit, a real photo of Earth with clouds and city lights at night, a boiling Sun with lens flare. Press <b>P</b> for autopilot, or tap a planet to fly there.</p></div>
+  </a>
 
   <div class="how">
     <h3>How to run it at an event</h3>
@@ -59,6 +63,7 @@
       <li>Players fly with <kbd>W A S D</kbd>, the arrow keys, <kbd>I J K L</kbd>, or numpad <kbd>8 4 5 6</kbd>, or USB controllers 1–4. A ship nobody flies, or whose controller is unplugged, keeps exploring on autopilot.</li>
       <li>Press <b>⚙️</b> in Explore to set the max number of ships (oldest leaves first), planet size and ship size.</li>
       <li><b>Galaxy Flight</b> is for one player: each new drawing becomes the new pilot's ship and starts a fresh trip from Earth. <kbd>W</kbd> up, <kbd>S</kbd> down, <kbd>A</kbd> <kbd>D</kbd> turn, <kbd>Shift</kbd> turbo, <kbd>C</kbd> cockpit or side view. It needs a computer with graphics (WebGL); press ⚙️ and turn off <b>Glow effects</b> if it runs slowly.</li>
+      <li><b>Galaxy Flight 2</b> is the more realistic version and needs a stronger computer. <kbd>P</kbd> turns autopilot on or off; <kbd>1</kbd>–<kbd>8</kbd> or clicking a planet at the top flies there and circles it; <kbd>0</kbd> is the grand tour. Open it from the website (not as a file) to see the real Earth.</li>
     </ol>
     <p style="color:var(--muted);margin:12px 0 0">Keys in Defend Earth: <kbd>S</kbd> surprise ship · <kbd>F</kbd> full screen. Add <kbd>?draw=1</kbd> to bring back the on-screen drawing pad. Add <kbd>?demo=0</kbd> to start with an empty sky, or <kbd>?ui=0</kbd> to hide the buttons.</p>
   </div>
@@ -68,18 +73,18 @@
 /* little animated previews */
 (() => {
   const S = SpaceCrayon;
-  [['p1', 1], ['p2', 2], ['p3', 3]].forEach(([id, k]) => {
+  [['p1', 1], ['p2', 2], ['p3', 3], ['p4', 4]].forEach(([id, k]) => {
     const cv = document.getElementById(id), w = cv.clientWidth, h = 180, dpr = Math.min(devicePixelRatio || 1, 2);
     cv.width = w * dpr; cv.height = h * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr);
-    const bg = S.makeSpaceBackground(w, h, k * 7, { res: dpr, nebula: k === 1 ? ['#3a1a6e', '#0c4a7a', '#8a2f55'] : k === 2 ? ['#1d2a6b', '#4a1f5e', '#7a3a1a'] : ['#0c3a6e', '#4a1f5e', '#1a6a6a'] });
-    const tex = S.planetTexture(['earth', 'saturn', 'jupiter'][k - 1], 256, 128, 11), pr = [60, 38, 70][k - 1];
+    const bg = S.makeSpaceBackground(w, h, k * 7, { res: dpr, nebula: k === 1 ? ['#3a1a6e', '#0c4a7a', '#8a2f55'] : k === 2 ? ['#1d2a6b', '#4a1f5e', '#7a3a1a'] : k === 3 ? ['#0c3a6e', '#4a1f5e', '#1a6a6a'] : ['#1a2a5e', '#0c4a7a', '#5e2a6e'] });
+    const tex = S.planetTexture(['earth', 'saturn', 'jupiter', 'neptune'][k - 1], 256, 128, 11), pr = [60, 38, 70, 55][k - 1];
     const pl = new S.Sphere(tex, pr, { res: dpr, light: [-0.6, -0.5, 0.6], pitch: 0.2 });
     const ships = [0, 1, 2].map(i => { const s = new S.Ship(S.kidShip(k * 50 + i * 7), { height: 40 }); s.pop = 1; s.bx = 60 + i * 110; s.by = 50 + (i % 2) * 60; return s; });
     const ps = new S.Particles(400); let t = 0, last = performance.now(), rot = 0;
     (function f(now) {
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now; t += dt; rot += 0.4;
       g.drawImage(bg, 0, 0, w, h);
-      pl.render(rot); pl.draw(g, w - 90, [110, 95, 120][k - 1]);
+      pl.render(rot); pl.draw(g, w - 90, [110, 95, 120, 100][k - 1]);
       ships.forEach((s, i) => { s.update(dt); s.x = s.bx + Math.sin(t * 0.8 + i) * 20; s.y = s.by + Math.cos(t * 1.1 + i * 2) * 10; s.exhaust(ps, 0.6); });
       ps.update(dt); ps.draw(g); ships.forEach(s => s.draw(g));
       requestAnimationFrame(f);
