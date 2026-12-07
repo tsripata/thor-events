@@ -131,6 +131,10 @@
   <label>Autopilot after no input · บินเองเมื่อไม่มีคนขับ <b data-v="idleSec"></b><input type="range" data-k="idleSec" min="5" max="120" step="5"></label>
   <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="invert"><i></i></label>✈️ Plane controls · แบบเครื่องบิน</span></div>
   <p>Off: <b>W</b> goes up. On: <b>W</b> points the nose down, like a real plane. · ปิด: W = ขึ้น</p>
+  <div class="ev" data-ev="tilt"><span class="evhead"><label class="sw"><input type="checkbox" data-on="tilt"><i></i></label>📱 Tilt the phone to steer · เอียงมือถือเพื่อบังคับยาน<b data-v="tiltSens"></b></span>
+    <label class="evrow">sensitivity · ความไว<input type="range" data-k="tiltSens" min="0.4" max="2.5" step="0.1"></label></div>
+  <div class="row"><button data-a="tilt-center">📱 Re-center · ตั้งศูนย์ใหม่</button></div>
+  <p>Hold the phone the way you like, then tap Re-center. Tilt left or right to turn, forward to go down, back to go up. · ถือมือถือท่าที่สบาย แล้วกดตั้งศูนย์ใหม่</p>
   <h4>Look · หน้าตา</h4>
   <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="cockpit"><i></i></label>🛸 Cockpit frame · กรอบห้องนักบิน</span></div>
   <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="bloom"><i></i></label>✨ Glow effects · แสงเรืองรอง</span></div>
@@ -167,7 +171,7 @@ const frame = () => new Promise(r => requestAnimationFrame(r));
 
 /* ---------- settings (saved in this browser) ---------- */
 const CFG_KEY = 'spaceCrayon.fly.v3';
-const DEF = { turn: 1, speed: 1, idleSec: 60, invert: 0, cockpit: 1, bloom: 1, soundOn: 1, soundVol: 0.7, musicOn: 1, voiceOn: 1, guideStop: 1, meteorOn: 0, meteorEvery: 90, holeOn: 0, holeEvery: 150 };
+const DEF = { turn: 1, speed: 1, idleSec: 60, invert: 0, cockpit: 1, bloom: 1, soundOn: 1, soundVol: 0.7, musicOn: 1, voiceOn: 1, guideStop: 1, tilt: 0, tiltSens: 1, meteorOn: 0, meteorEvery: 90, holeOn: 0, holeEvery: 150 };
 const CFG = { ...DEF };
 try {
   const old = localStorage.getItem(CFG_KEY) ? null : JSON.parse(localStorage.getItem('spaceCrayon.fly.v2') || localStorage.getItem('spaceCrayon.fly.v1') || 'null');
@@ -187,6 +191,36 @@ addEventListener('keydown', e => { if (combo(e)) { held.clear(); return; } if (!
 addEventListener('keyup', e => { held.delete(e.code); if (/^(Meta|OS)/.test(e.code)) held.clear(); });
 addEventListener('blur', () => held.clear());
 document.addEventListener('visibilitychange', () => held.clear());
+/* phone tilt (Settings ⚙️): the gravity direction in screen terms, compared with how the phone was held when it was centred */
+const tilt = { live: false, sx: 0, sy: 0, x: 0, y: 0, c: null, seen: 0 };
+function onTilt(e) {
+  if (e.beta == null || e.gamma == null) return;
+  const r = Math.PI / 180, b = e.beta * r, gm = e.gamma * r;
+  const dx = Math.sin(gm) * Math.cos(b), dy = -Math.sin(b);                    /* gravity along the device's own x and y */
+  const a = ((screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0) * r;
+  tilt.sx = dx * Math.cos(a) - dy * Math.sin(a); tilt.sy = dx * Math.sin(a) + dy * Math.cos(a);   /* ... and along the screen's */
+  if (!tilt.c) tilt.c = { sx: tilt.sx, sy: tilt.sy };
+  const sens = CFG.tiltSens || 1, dz = v => Math.abs(v) < 0.1 ? 0 : (v - Math.sign(v) * 0.1) / 0.9;
+  const tx = dz(clamp((tilt.sx - tilt.c.sx) * 2.6 * sens, -1, 1)), ty = dz(clamp((tilt.sy - tilt.c.sy) * 3 * sens, -1, 1));
+  tilt.x += (tx - tilt.x) * 0.35; tilt.y += (ty - tilt.y) * 0.35; tilt.live = true; tilt.seen++;
+}
+const tiltCenter = () => { tilt.c = null; tilt.x = tilt.y = 0; };
+async function tiltOn(fromTap) {
+  const DOE = window.DeviceOrientationEvent;
+  if (!DOE) { tiltFail('This device has no tilt sensor', 'อุปกรณ์นี้ไม่มีเซ็นเซอร์เอียง'); return; }
+  if (typeof DOE.requestPermission === 'function') {                      /* iPhone and iPad ask first, and only after a tap */
+    if (!fromTap) { addEventListener('pointerdown', () => { if (CFG.tilt) tiltOn(true); }, { once: true }); return; }
+    try { if (await DOE.requestPermission() !== 'granted') { tiltFail('Tilt was not allowed', 'ไม่ได้รับอนุญาตให้ใช้การเอียง'); return; } }
+    catch (_) { tiltFail('Tilt was not allowed', 'ไม่ได้รับอนุญาตให้ใช้การเอียง'); return; }
+  }
+  removeEventListener('deviceorientation', onTilt); addEventListener('deviceorientation', onTilt); tiltCenter(); tilt.seen = 0;
+  setTimeout(() => { if (CFG.tilt && !tilt.seen) tiltFail('No tilt sensor found (use a phone or tablet)', 'ไม่พบเซ็นเซอร์เอียง ใช้มือถือหรือแท็บเล็ต'); }, 2500);
+  if (fromTap) showCaption('📱 TILT TO STEER', 'เอียงมือถือเพื่อบังคับยาน');
+}
+function tiltOff() { removeEventListener('deviceorientation', onTilt); tilt.live = false; tilt.x = tilt.y = 0; }
+function tiltFail(en, th) { CFG.tilt = 0; saveCfg(); tiltOff(); showCaption('📱 ' + en.toUpperCase(), th); if (typeof applyCfg === 'function') applyCfg('tilt'); }
+addEventListener('orientationchange', tiltCenter);
+
 function readInput() {
   const k = a => (a.some(c => held.has(c)) ? 1 : 0);
   let x = k(KEYS.right) - k(KEYS.left), y = k(KEYS.up) - k(KEYS.down), turbo = k(KEYS.turbo);
@@ -197,6 +231,7 @@ function readInput() {
     x += b(15) - b(14); y += b(12) - b(13);
     turbo = Math.max(turbo, b(0), b(7), b(5));
   }
+  if (CFG.tilt && tilt.live) { x += tilt.x; y -= tilt.y; }
   x = clamp(x, -1, 1); y = clamp(y, -1, 1);
   if (CFG.invert) y = -y;
   return { x, y, turbo: clamp(turbo, 0, 1), move: Math.abs(x) > 0.05 || Math.abs(y) > 0.05 || turbo > 0.05 };
@@ -1256,7 +1291,7 @@ function loop(now) {
 const cfgEl = document.getElementById('cfg');
 const every = v => (v <= 0 ? 'Off · ปิด' : v < 60 ? v + ' s' : (v % 60 ? (v / 60).toFixed(1) : v / 60) + ' min');
 const pct = v => Math.round(v * 100) + '%';
-const fmt = { turn: pct, speed: pct, idleSec: v => v + ' s', soundVol: pct, meteorEvery: every, holeEvery: every };
+const fmt = { tiltSens: pct, turn: pct, speed: pct, idleSec: v => v + ' s', soundVol: pct, meteorEvery: every, holeEvery: every };
 function applyCfg(key) {
   cfgEl.querySelectorAll('input[data-k]').forEach(i => { i.value = CFG[i.dataset.k]; });
   cfgEl.querySelectorAll('input[data-on]').forEach(i => { i.checked = !!CFG[i.dataset.on]; const ev = i.closest('.ev'); if (ev) ev.classList.toggle('off', !i.checked); });
@@ -1268,12 +1303,13 @@ function applyCfg(key) {
   if (guide && !guide.closeAt && guide.mode !== 'text' && !(CFG.voiceOn && CFG.soundOn)) { stopVoice(); textMode(); }
 }
 cfgEl.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; CFG[k] = +e.target.value; saveCfg(); applyCfg(k); });
-cfgEl.addEventListener('change', e => { const k = e.target.dataset.on; if (!k) return; CFG[k] = e.target.checked ? 1 : 0; saveCfg(); applyCfg(k); });
+cfgEl.addEventListener('change', e => { const k = e.target.dataset.on; if (!k) return; CFG[k] = e.target.checked ? 1 : 0; saveCfg(); applyCfg(k); if (k === 'tilt') CFG.tilt ? tiltOn(true) : tiltOff(); });
 cfgEl.addEventListener('click', e => {
   const a = e.target.closest('[data-a]'); if (e.target === cfgEl) cfgEl.classList.remove('open'); if (!a) return;
   if (a.dataset.a === 'close') cfgEl.classList.remove('open');
   if (a.dataset.a.startsWith('try-')) { cfgEl.classList.remove('open'); endEvents(); startEvent(a.dataset.a.slice(4)); }
-  if (a.dataset.a === 'reset') { Object.assign(CFG, DEF); saveCfg(); applyCfg(); }
+  if (a.dataset.a === 'tilt-center') { tiltCenter(); showCaption('📱 CENTERED', 'ตั้งศูนย์แล้ว'); }
+  if (a.dataset.a === 'reset') { Object.assign(CFG, DEF); saveCfg(); applyCfg(); tiltOff(); }
   if (a.dataset.a === 'progress') { cfgEl.classList.remove('open'); resetProgress(); placeAtEarth(); endEvents(); }
 });
 
@@ -1320,6 +1356,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape') cfgEl.classList.remove('open');
 });
 applyCfg('none'); Object.keys(EV).forEach(schedule);
+if (CFG.tilt) tiltOn(false);                 /* kept on from last time: Android starts now, iPhone after the first tap */
 
 /* one crayon ship, starting on autopilot; any key takes over */
 setShipImage(S.kidShip(301)); placeAtEarth(); setAuto(true);
@@ -1328,7 +1365,7 @@ document.getElementById('loading').classList.add('done');
 lastT = performance.now();
 requestAnimationFrame(loop);
 /* for testing from the browser console */
-window.GalaxyFlight = { ship, PL, startEvent, setView, flyTo, toggleAuto, parkAt, openGuide, get auto() { return auto; }, get park() { return park; }, get guide() { return guide; }, get time() { return time; } };
+window.GalaxyFlight = { ship, PL, tilt, cfg: CFG, startEvent, setView, flyTo, toggleAuto, parkAt, openGuide, get auto() { return auto; }, get park() { return park; }, get guide() { return guide; }, get time() { return time; } };
 })();
 </script>
 </body>
