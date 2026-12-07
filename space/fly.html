@@ -1355,8 +1355,8 @@ addEventListener('keydown', e => {
   if (m) { const n = +m[2]; if (n === 0) { endPark(); setAuto(true); SND.chime(); showCaption('🤖 GRAND TOUR', 'บินอัตโนมัติ · พาเที่ยวทุกดาว'); } else flyTo(PL[n - 1]); }
   if (e.code === 'Escape') cfgEl.classList.remove('open');
 });
+CFG.tilt = 0;                                  /* tilt steering always starts off; switch it on in Settings for this visit */
 applyCfg('none'); Object.keys(EV).forEach(schedule);
-if (CFG.tilt) tiltOn(false);                 /* kept on from last time: Android starts now, iPhone after the first tap */
 
 /* one crayon ship, starting on autopilot; any key takes over */
 setShipImage(S.kidShip(301)); placeAtEarth(); setAuto(true);
