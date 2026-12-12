@@ -175,7 +175,7 @@
   <div class="gfoot"><button id="gAgain">🔁 Listen again <small>I</small></button><span id="gNote"></span><span class="wave"><i></i><i></i><i></i><i></i></span></div>
 </div>
 
-<div class="loading" id="loading">🚀 Getting the rocket ready… · กำลังเตรียมยาน<div class="bar"><i id="loadBar"></i></div><small>Galaxy Flight</small></div>
+<div class="loading" id="loading"><span id="loadTxt">🚀 Getting the rocket ready…</span><div class="bar"><i id="loadBar"></i></div><small>Galaxy Flight</small></div>
 <div class="lang" id="lang">
   <h2>Choose your language · เลือกภาษา<small>Galaxy Flight</small></h2>
   <div class="opts">
@@ -240,7 +240,7 @@
   <div class="row"><button data-a="reset"><span class="en">Reset</span><span class="th">ค่าเริ่มต้น</span></button><button data-a="progress"><span class="en">Start over</span><span class="th">เริ่มใหม่</span></button><span></span><button class="big" data-a="close"><span class="en">Done</span><span class="th">เสร็จ</span></button></div>
 </div></div>
 <div class="flags" id="flags"><button data-flag="en" title="English">🇬🇧</button><button data-flag="th" title="ภาษาไทย">🇹🇭</button></div>
-<a class="back" href="./">← Space Crayon</a>
+<a class="back" id="backLink" href="start.html">← Space Crayon</a>
 <script src="shared.js"></script>
 <script src="sound.js"></script>
 <script src="vendor/three.min.js"></script>
@@ -264,6 +264,7 @@ const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(CFG))
 /* ---------- language: picked on the start screen every time (English first); ?lang=th or ?lang=en skips the picker ---------- */
 const LANG_Q = new URLSearchParams(location.search).get('lang');
 let LANG = LANG_Q === 'th' ? 'th' : 'en';
+document.documentElement.lang = LANG; if (LANG === 'th') document.getElementById('loadTxt').textContent = '🚀 กำลังเตรียมยาน…';
 const L = (en, th) => (LANG === 'th' ? th : en);
 const pn = p => (LANG === 'th' ? p.th : p.en);
 
@@ -843,6 +844,8 @@ gq('#gClose').onclick = closeGuide;
 /* switch every language-dependent label; a guide that is open restarts in the new language */
 function setLang(l) {
   LANG = l === 'th' ? 'th' : 'en';
+  document.title = LANG === 'th' ? 'บินสำรวจอวกาศ — Space Crayon' : 'Galaxy Flight — Space Crayon';
+  { const back = document.getElementById('backLink'); if (back) back.href = 'start.html?lang=' + LANG; }
   document.documentElement.lang = LANG;
   document.getElementById('seenLbl').textContent = L('Planets explored', 'สำรวจแล้ว');
   PL.forEach((p, i) => { p.chip.innerHTML = `<i></i>${pn(p)}<kbd>${i + 1}</kbd>`; p.chip.title = L(`Autopilot to ${p.en}`, `บินอัตโนมัติไป${p.th}`) + ` (${i + 1})`; });
