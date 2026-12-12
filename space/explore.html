@@ -150,7 +150,7 @@
   </div>
   <div class="tip"><kbd>←</kbd> <kbd>→</kbd> choose · เลือก &nbsp; <kbd>Enter</kbd> start · เริ่ม &nbsp; <span id="langCount"></span></div>
 </div>
-<a class="back" href="./">← Space Crayon</a>
+<a class="back" id="backLink" href="start.html">← Space Crayon</a>
 <script src="shared.js"></script>
 <script src="planets/planets.js"></script>
 <script src="sound.js"></script>
@@ -193,6 +193,7 @@ function applyLang() {
   if (typeof picking !== 'undefined' && picking) drawPickBtns();
   if (typeof renderSlots === 'function') { slotsHTML = ''; renderSlots(); }
   if (typeof applyCfg === 'function') applyCfg('none');
+  const back = document.getElementById('backLink'); if (back) back.href = 'start.html?lang=' + LANG;
 }
 function setLang(l) { LANG = okLang(l) || 'en'; try { sessionStorage.setItem(LANG_KEY, LANG); } catch (_) {} applyLang(); }
 
@@ -210,7 +211,7 @@ const PLAYERS = [
   { n: 1, color: '#ff5a5a', hint: 'W A S D', up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'] },
   { n: 2, color: '#3ea8ff', hint: '↑ ← ↓ →', up: ['ArrowUp'], down: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'] },
   { n: 3, color: '#4ee06c', hint: 'I J K L', up: ['KeyI'], down: ['KeyK'], left: ['KeyJ'], right: ['KeyL'] },
-  { n: 4, color: '#ffd21a', hint: 'Num 8 4 5 6', up: ['Numpad8'], down: ['Numpad5', 'Numpad2'], left: ['Numpad4'], right: ['Numpad6'] }
+  { n: 4, color: '#ffd21a', get hint() { return L('Num 8 4 5 6', 'แป้นเลข 8 4 5 6'); }, up: ['Numpad8'], down: ['Numpad5', 'Numpad2'], left: ['Numpad4'], right: ['Numpad6'] }
 ];
 PLAYERS.forEach(pl => { pl.ship = null; pl.last = -1e9; pl.inp = { x: 0, y: 0, move: false, btn: false }; });
 const held = new Set(), FLY = new Set(PLAYERS.flatMap(p => [...p.up, ...p.down, ...p.left, ...p.right]));
