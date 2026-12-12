@@ -549,16 +549,17 @@ function setupShipInput(onShip, o = {}) {
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
+  /* language: o.lang 'en' or 'th' shows one language; no lang keeps both (English · Thai). setLang() switches later. */
+  let lang = o.lang === 'en' || o.lang === 'th' ? o.lang : null;
+  const T = (en, th) => (lang === 'en' ? en : lang === 'th' ? th : en + ' · ' + th);
+  const T1 = (en, th) => (lang === 'th' ? th : en);   /* English-only text when no language is set */
+
   const toasts = el('div', 'sc-toasts'); document.body.appendChild(toasts);
   function toast(msg) { const t = el('div', 'sc-toast', msg); toasts.appendChild(t); setTimeout(() => t.remove(), 4200); }
 
   const bar = el('div', 'sc-bar');
-  const bDraw = el('button', 'sc-btn big', '✏️ Draw · วาดยาน');
-  const bUp = el('button', 'sc-btn', '📷 Upload · อัปโหลด');
-  const bRnd = el('button', 'sc-btn', '🎲 Surprise · สุ่ม');
-  const bFs = el('button', 'sc-btn', '⛶');
-  const bCam = el('button', 'sc-btn', '📸 Camera · กล้อง');
-  bFs.title = 'Full screen'; bar.append(bDraw, bCam, bUp, bRnd, bFs); document.body.appendChild(bar);
+  const bDraw = el('button', 'sc-btn big'), bUp = el('button', 'sc-btn'), bRnd = el('button', 'sc-btn'), bFs = el('button', 'sc-btn', '⛶'), bCam = el('button', 'sc-btn');
+  bar.append(bDraw, bCam, bUp, bRnd, bFs); document.body.appendChild(bar);
   bar.addEventListener('click', () => { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); });
   const file = el('input'); file.type = 'file'; file.accept = 'image/*'; file.multiple = true; file.style.display = 'none'; document.body.appendChild(file);
 
@@ -572,7 +573,7 @@ function setupShipInput(onShip, o = {}) {
   const wake = () => { bar.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => bar.classList.add('idle'), 7000); };
   ['mousemove', 'pointerdown', 'touchstart'].concat(letterKeys ? ['keydown'] : []).forEach(e => addEventListener(e, wake, { passive: true })); wake();
 
-  const deliver = (img, src) => { if (img) onShip(img, src); else toast('Hmm, no drawing found · ไม่เจอรูปวาด'); };
+  const deliver = (img, src) => { if (img) onShip(img, src); else toast(T('Hmm, no drawing found', 'ไม่เจอรูปวาด')); };
   function loadFile(f) {
     if (!f || !f.type.startsWith('image/')) return;
     const url = URL.createObjectURL(f), im = new Image();
@@ -587,7 +588,7 @@ function setupShipInput(onShip, o = {}) {
   /* webcam: hold the drawing up to the camera inside the yellow box and press Space */
   const CAM_KEY = 'spaceCrayon.cam';
   const camBox = el('div', 'sc-cam', '<video playsinline muted></video><div class="sc-cam-guide"></div><div class="sc-cam-flash"></div>' +
-    '<div class="sc-cam-tip">Fill the box with the paper · <b>Space</b> = photo</div><button class="sc-cam-x" title="Camera off · ปิดกล้อง">✕</button>');
+    '<div class="sc-cam-tip"></div><button class="sc-cam-x">✕</button>');
   document.body.appendChild(camBox);
   const video = camBox.querySelector('video');
   let stream = null, starting = false;
@@ -595,14 +596,14 @@ function setupShipInput(onShip, o = {}) {
   async function camStart() {
     if (stream) return true;
     if (starting) return false;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('No camera here · ไม่พบกล้อง'); return false; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast(T('No camera here', 'ไม่พบกล้อง')); return false; }
     starting = true;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
       video.srcObject = stream; await video.play();
       if (video.videoWidth) camBox.style.aspectRatio = video.videoWidth + '/' + video.videoHeight;
       camBox.classList.add('on'); bCam.classList.add('big'); remember(true); return true;
-    } catch (e) { stream = null; toast('Camera blocked · กล้องถูกปิดกั้น'); return false; }
+    } catch (e) { stream = null; toast(T('Camera blocked', 'กล้องถูกปิดกั้น')); return false; }
     finally { starting = false; }
   }
   function camStop() {
@@ -610,7 +611,7 @@ function setupShipInput(onShip, o = {}) {
     stream = null; video.srcObject = null; camBox.classList.remove('on'); bCam.classList.remove('big'); remember(false);
   }
   async function snap() {
-    if (!stream) { if (await camStart()) toast('Camera on · press Space to take the photo · กด Space เพื่อถ่าย'); return; }
+    if (!stream) { if (await camStart()) toast(lang ? T('Camera on · press Space to take the photo', 'เปิดกล้องแล้ว · กด Space เพื่อถ่ายรูป') : 'Camera on · press Space to take the photo · กด Space เพื่อถ่าย'); return; }
     const vw = video.videoWidth, vh = video.videoHeight; if (!vw) return;
     const c = canvas(vw * 0.7, vh * 0.8);
     c.getContext('2d').drawImage(video, vw * 0.15, vh * 0.1, vw * 0.7, vh * 0.8, 0, 0, c.width, c.height);
@@ -627,23 +628,35 @@ function setupShipInput(onShip, o = {}) {
   });
   try { if (localStorage.getItem(CAM_KEY) === '1') camStart(); } catch (_) {}
 
-  const drop = el('div', 'sc-drop', 'Drop drawings here · วางรูปที่นี่'); document.body.appendChild(drop);
+  const drop = el('div', 'sc-drop'); document.body.appendChild(drop);
   addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('on'); });
   addEventListener('dragleave', e => { if (e.target === drop) drop.classList.remove('on'); });
   addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('on'); [...e.dataTransfer.files].forEach(loadFile); });
 
   /* drawing pad with crayon brush */
   const modal = el('div', 'sc-modal'), card = el('div', 'sc-card');
-  card.innerHTML = `<h3>Draw your spaceship 🚀 · วาดยานอวกาศของหนู</h3><p>Point the front to the right → · ให้หัวยานหันไปทางขวา</p>`;
+
   const pad = el('canvas', 'sc-pad'); pad.width = 850; pad.height = 500;
   const row = el('div', 'sc-row');
   const colors = ['#ff3b3b', '#ff8c1a', '#ffd21a', '#38c24a', '#1a8cff', '#9b4dff', '#ff4da6', '#8b5a2b', '#2a211c'];
   let pen = colors[4], size = 10, last = null, drawing = false;
   colors.forEach((c, i) => { const b = el('button', 'sc-sw' + (i === 4 ? ' on' : '')); b.style.background = c; b.onclick = () => { pen = c; row.querySelectorAll('.sc-sw').forEach(x => x.classList.remove('on')); b.classList.add('on'); }; row.appendChild(b); });
-  const bSize = el('button', 'sc-btn', 'Thick · หนา'); bSize.onclick = () => { size = size === 10 ? 20 : size === 20 ? 5 : 10; bSize.textContent = size === 20 ? 'Fat · หนามาก' : size === 5 ? 'Thin · บาง' : 'Thick · หนา'; };
-  const bClr = el('button', 'sc-btn', 'Clear · ล้าง'), bCancel = el('button', 'sc-btn', 'Cancel · ยกเลิก'), bGo = el('button', 'sc-btn big', 'Launch! · ปล่อยยาน 🚀');
+  const bSize = el('button', 'sc-btn');
+  const sizeLabel = () => { bSize.textContent = size === 20 ? T('Fat', 'หนามาก') : size === 5 ? T('Thin', 'บาง') : T('Thick', 'หนา'); };
+  bSize.onclick = () => { size = size === 10 ? 20 : size === 20 ? 5 : 10; sizeLabel(); };
+  const bClr = el('button', 'sc-btn'), bCancel = el('button', 'sc-btn'), bGo = el('button', 'sc-btn big');
   row.append(bSize, bClr, el('span', 'sc-sp'), bCancel, bGo);
-  card.append(pad, row); modal.appendChild(card); document.body.appendChild(modal);
+  const cardHead = el('div'); card.append(cardHead, pad, row); modal.appendChild(card); document.body.appendChild(modal);
+  function relabel() {
+    bDraw.textContent = '✏️ ' + T('Draw', 'วาดยาน'); bUp.textContent = '📷 ' + T('Upload', 'อัปโหลด');
+    bRnd.textContent = '🎲 ' + T('Surprise', 'สุ่ม'); bCam.textContent = '📸 ' + T('Camera', 'กล้อง');
+    bFs.title = T1('Full screen', 'เต็มจอ'); camBox.querySelector('.sc-cam-x').title = T('Camera off', 'ปิดกล้อง');
+    camBox.querySelector('.sc-cam-tip').innerHTML = T1('Fill the box with the paper', 'ให้กระดาษเต็มกรอบ') + ' · <b>Space</b> = ' + T1('photo', 'ถ่ายรูป');
+    drop.textContent = T('Drop drawings here', 'วางรูปที่นี่');
+    cardHead.innerHTML = `<h3>${T('Draw your spaceship 🚀', 'วาดยานอวกาศของหนู')}</h3><p>${T('Point the front to the right →', 'ให้หัวยานหันไปทางขวา')}</p>`;
+    sizeLabel(); bClr.textContent = T('Clear', 'ล้าง'); bCancel.textContent = T('Cancel', 'ยกเลิก'); bGo.textContent = T('Launch!', 'ปล่อยยาน') + ' 🚀';
+  }
+  relabel();
   const pg = pad.getContext('2d');
   const clearPad = () => { pg.fillStyle = '#fff'; pg.fillRect(0, 0, pad.width, pad.height); };
   clearPad();
@@ -663,7 +676,7 @@ function setupShipInput(onShip, o = {}) {
   bDraw.onclick = () => { if (!canDraw) return; clearPad(); modal.classList.add('open'); };
   bClr.onclick = clearPad;
   bCancel.onclick = () => modal.classList.remove('open');
-  bGo.onclick = () => { const img = extractDrawing(pad); if (!img) { toast('Draw something first · วาดก่อนนะ'); return; } modal.classList.remove('open'); onShip(img, 'draw'); };
+  bGo.onclick = () => { const img = extractDrawing(pad); if (!img) { toast(T('Draw something first', 'วาดก่อนนะ')); return; } modal.classList.remove('open'); onShip(img, 'draw'); };
 
   addEventListener('keydown', e => {
     if (modal.classList.contains('open') || !letterKeys) return;
@@ -679,7 +692,8 @@ function setupShipInput(onShip, o = {}) {
     bc.onmessage = ev => { const im = new Image(); im.onload = () => deliver(extractDrawing(im), 'scan'); im.src = ev.data && ev.data.dataURL; };
   } catch (_) {}
 
-  return { toast, bar, fullscreen: bFs.onclick, snap, camStart, camStop };
+  const setLang = l => { lang = l === 'en' || l === 'th' ? l : null; relabel(); };
+  return { toast, bar, fullscreen: bFs.onclick, snap, camStart, camStop, setLang };
 }
 
 G.SpaceCrayon = { TAU, clamp, lerp, smooth, hex, mix, rng, Noise, glow, drawGlow, planetTexture, Sphere, makeSpaceBackground, makeTwinklers, drawTwinklers, Particles, kidShip, extractDrawing, cropAlpha, Ship, setupShipInput, KID_COLORS, canvas };
