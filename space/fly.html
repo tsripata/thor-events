@@ -103,6 +103,11 @@
   .cfg .sw input:checked + i::after { transform: translateX(20px); }
   .cfg h4 { margin: 22px 0 0; font-size: 17px; padding-top: 14px; border-top: 1px solid #f0e2cf; }
   .cfg .sc2-card { max-height: 92vh; overflow-y: auto; }
+  html[lang=en] .th, html[lang=th] .en { display: none !important; }
+  .flags { position: fixed; right: 14px; top: 12px; z-index: 12; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(10,14,32,.55); border: 1px solid rgba(255,255,255,.18); backdrop-filter: blur(6px); }
+  .flags button { font-size: 22px; line-height: 1; width: 38px; height: 34px; border-radius: 999px; border: 0; background: none; cursor: pointer; opacity: .45; filter: grayscale(.6); transition: all .2s; }
+  .flags button:hover { opacity: .85; }
+  .flags button.on { opacity: 1; filter: none; background: rgba(255,255,255,.16); box-shadow: 0 0 0 1px rgba(255,210,26,.7); }
   .cfg .langs { display: flex; gap: 8px; margin-top: 8px; }
   .cfg .langs button.on { background: #ff8c1a; border-color: #ff8c1a; color: #fff; }
   /* start screen: pick the guide's language */
@@ -127,18 +132,17 @@
   .lang .voices.hide { visibility: hidden; }
   /* the AI-butler voice gets a holographic ship-computer look */
   html[lang=th] .gtop small, html[lang=th] .hud { letter-spacing: .02em; }
-  /* one language at a time: <span class="t-en">…</span><span class="t-th">…</span> */
-  html[lang=th] .t-en, html:not([lang=th]) .t-th { display: none !important; }
   .guide.butler { border-top-color: #3ee0ff; background: linear-gradient(160deg, rgba(4,30,48,.85), rgba(2,10,22,.82)); box-shadow: 0 14px 50px rgba(0,0,0,.5), 0 0 30px rgba(62,224,255,.3), inset 0 0 40px rgba(62,224,255,.08); }
   .guide.butler .gtop small { color: #7feaff; }
   .guide.butler .ghi { color: #a8f0ff; }
   .guide.butler .glines li.now { box-shadow: inset 3px 0 0 #3ee0ff; }
   .guide.butler .gfoot .wave i { background: #3ee0ff; }
   /* webcam: hidden behind a tiny icon in the bottom-right corner */
-  .camIcon { position: fixed; right: 5px; bottom: 5px; z-index: 22; width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 0; cursor: pointer;
-    background: rgba(255,255,255,.07); font-size: 12px; line-height: 24px; opacity: .35; transition: opacity .2s; }
-  .camIcon:hover, .camIcon.on { opacity: 1; background: rgba(255,140,26,.85); }
-  .camBox { position: fixed; right: 12px; bottom: 36px; z-index: 22; width: min(400px, 42vw); display: none; border-radius: 18px; overflow: hidden;
+  .camIcon { position: fixed; right: 10px; bottom: 10px; z-index: 22; width: 36px; height: 36px; padding: 0; border-radius: 50%; cursor: pointer;
+    background: rgba(255,140,26,.55); border: 2px solid rgba(255,255,255,.7); font-size: 17px; line-height: 32px; opacity: .85; transition: opacity .2s, transform .2s;
+    box-shadow: 0 0 12px rgba(255,140,26,.5); }
+  .camIcon:hover, .camIcon.on { opacity: 1; background: #ff8c1a; transform: scale(1.1); }
+  .camBox { position: fixed; right: 12px; bottom: 56px; z-index: 22; width: min(400px, 42vw); display: none; border-radius: 18px; overflow: hidden;
     background: #0a0e22; border: 2px solid rgba(255,255,255,.25); box-shadow: 0 12px 40px rgba(0,0,0,.6); font-family: "Fredoka", "Mitr", sans-serif; }
   .camBox.on { display: block; }
   .camView { position: relative; aspect-ratio: 16/9; background: #000; }
@@ -171,7 +175,7 @@
   <div class="gfoot"><button id="gAgain">🔁 Listen again <small>I</small></button><span id="gNote"></span><span class="wave"><i></i><i></i><i></i><i></i></span></div>
 </div>
 
-<div class="loading" id="loading">🚀 <span class="t-en">Getting the rocket ready…</span><span class="t-th">กำลังเตรียมยาน…</span><div class="bar"><i id="loadBar"></i></div><small>Galaxy Flight</small></div>
+<div class="loading" id="loading"><span id="loadTxt">🚀 Getting the rocket ready…</span><div class="bar"><i id="loadBar"></i></div><small>Galaxy Flight</small></div>
 <div class="lang" id="lang">
   <h2>Choose your language · เลือกภาษา<small>Galaxy Flight</small></h2>
   <div class="opts">
@@ -192,47 +196,50 @@
 </div>
 <input type="file" id="camFile" accept="image/*" style="display:none">
 <div class="sc2 cfg" id="cfg"><div class="sc2-card">
-  <h3>⚙️ <span class="t-en">Settings</span><span class="t-th">ตั้งค่า</span></h3>
-  <label><span class="t-en">Turning speed</span><span class="t-th">ความไวในการเลี้ยว</span> <b data-v="turn"></b><input type="range" data-k="turn" min="0.4" max="2" step="0.05"></label>
-  <label><span class="t-en">Flying speed</span><span class="t-th">ความเร็วยาน</span> <b data-v="speed"></b><input type="range" data-k="speed" min="0.4" max="2.5" step="0.05"></label>
-  <label><span class="t-en">Autopilot after no input</span><span class="t-th">บินเองเมื่อไม่มีคนขับ</span> <b data-v="idleSec"></b><input type="range" data-k="idleSec" min="5" max="120" step="5"></label>
-  <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="invert"><i></i></label>✈️ <span class="t-en">Plane controls</span><span class="t-th">แบบเครื่องบิน</span></span></div>
-  <p><span class="t-en">Off: <b>W</b> goes up. On: <b>W</b> points the nose down, like a real plane.</span><span class="t-th">ปิด: <b>W</b> = ขึ้น · เปิด: <b>W</b> = กดหัวยานลง เหมือนเครื่องบินจริง</span></p>
-  <div class="ev" data-ev="tilt"><span class="evhead"><label class="sw"><input type="checkbox" data-on="tilt"><i></i></label>📱 <span class="t-en">Tilt the phone to steer</span><span class="t-th">เอียงมือถือเพื่อบังคับยาน</span><b data-v="tiltSens"></b></span>
-    <label class="evrow"><span class="t-en">sensitivity</span><span class="t-th">ความไว</span><input type="range" data-k="tiltSens" min="0.4" max="2.5" step="0.1"></label></div>
-  <div class="row"><button data-a="tilt-center">📱 <span class="t-en">Re-center</span><span class="t-th">ตั้งศูนย์ใหม่</span></button></div>
-  <p><span class="t-en">Hold the phone the way you like, then tap Re-center. Tilt left or right to turn, forward to go down, back to go up.</span><span class="t-th">ถือมือถือท่าที่สบาย แล้วกดตั้งศูนย์ใหม่</span></p>
-  <h4><span class="t-en">Look</span><span class="t-th">หน้าตา</span></h4>
-  <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="cockpit"><i></i></label>🛸 <span class="t-en">Cockpit frame</span><span class="t-th">กรอบห้องนักบิน</span></span></div>
-  <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="bloom"><i></i></label>✨ <span class="t-en">Glow effects</span><span class="t-th">แสงเรืองรอง</span></span></div>
-  <p><span class="t-en">Turn the glow off if the picture is slow on this computer.</span><span class="t-th">ปิดถ้าภาพกระตุก</span></p>
-  <h4><span class="t-en">Sound</span><span class="t-th">เสียง</span></h4>
-  <div class="ev" data-ev="sound"><span class="evhead"><label class="sw"><input type="checkbox" data-on="soundOn"><i></i></label>🔊 <span class="t-en">All sound</span><span class="t-th">เสียงทั้งหมด</span><b data-v="soundVol"></b></span>
-    <label class="evrow"><span class="t-en">volume</span><span class="t-th">ความดัง</span><input type="range" data-k="soundVol" min="0.05" max="1" step="0.05"></label></div>
-  <div class="ev" id="musicRow"><span class="evhead"><label class="sw"><input type="checkbox" data-on="musicOn"><i></i></label>🎵 <span class="t-en">Background music</span><span class="t-th">เพลงพื้นหลัง</span></span></div>
-  <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="voiceOn"><i></i></label>🗣️ <span class="t-en">Planet guide voice</span><span class="t-th">เสียงไกด์</span></span></div>
+  <h3>⚙️ <span class="en">Settings</span><span class="th">ตั้งค่า</span></h3>
+  <label><span class="en">Language</span><span class="th">ภาษา</span></label>
   <div class="langs"><button data-a="lang-en">🇬🇧 English</button><button data-a="lang-th">🇹🇭 ภาษาไทย</button></div>
-  <div class="langs t-en"><button data-a="voice-zoe">👩‍🚀 Zoe (friendly)</button><button data-a="voice-butler">🎩 AI Butler (British)</button></div>
-  <p><span class="t-en">The English guide has two voices. Thai always uses the Thai guide voice.</span><span class="t-th">ภาษาไทยใช้เสียงไกด์ภาษาไทยเสมอ</span></p>
-  <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="guideStop"><i></i></label>🛰️ <span class="t-en">Circle each new planet while the guide talks</span><span class="t-th">บินวนรอบดาวตอนฟังไกด์</span></span></div>
-  <p><span class="t-en">Sound starts after the first click or key press (a browser rule).</span><span class="t-th">เสียงจะเริ่มหลังคลิกหรือกดปุ่มครั้งแรก</span></p>
-  <h4><span class="t-en">Space events</span><span class="t-th">เหตุการณ์ในอวกาศ</span></h4>
-  <div class="ev" data-ev="meteor"><span class="evhead"><label class="sw"><input type="checkbox" data-on="meteorOn"><i></i></label>☄️ <span class="t-en">Meteor shower</span><span class="t-th">ฝนดาวตก</span><b data-v="meteorEvery"></b></span>
-    <label class="evrow"><span class="t-en">every</span><span class="t-th">ทุก</span><input type="range" data-k="meteorEvery" min="15" max="300" step="15"></label></div>
-  <div class="ev" data-ev="hole"><span class="evhead"><label class="sw"><input type="checkbox" data-on="holeOn"><i></i></label>🕳️ <span class="t-en">Black hole</span><span class="t-th">หลุมดำ</span><b data-v="holeEvery"></b></span>
-    <label class="evrow"><span class="t-en">every</span><span class="t-th">ทุก</span><input type="range" data-k="holeEvery" min="15" max="300" step="15"></label></div>
-  <div class="row"><button data-a="try-meteor">☄️ <span class="t-en">Try now</span><span class="t-th">ลองเลย</span></button><button data-a="try-hole">🕳️ <span class="t-en">Try now</span><span class="t-th">ลองเลย</span></button></div>
-  <p class="keys t-en">Fly: <b>W A S D</b> or arrow keys · <b>Shift</b> turbo · <b>C</b> change view · <b>F</b> full screen<br>
+  <label><span class="en">Turning speed</span><span class="th">ความไวในการเลี้ยว</span> <b data-v="turn"></b><input type="range" data-k="turn" min="0.4" max="2" step="0.05"></label>
+  <label><span class="en">Flying speed</span><span class="th">ความเร็วยาน</span> <b data-v="speed"></b><input type="range" data-k="speed" min="0.4" max="2.5" step="0.05"></label>
+  <label><span class="en">Autopilot after no input</span><span class="th">บินเองเมื่อไม่มีคนขับ</span> <b data-v="idleSec"></b><input type="range" data-k="idleSec" min="5" max="120" step="5"></label>
+  <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="invert"><i></i></label>✈️ <span class="en">Plane controls</span><span class="th">บังคับแบบเครื่องบิน</span></span></div>
+  <p><span class="en">Off: <b>W</b> goes up. On: <b>W</b> points the nose down, like a real plane.</span><span class="th">ปิด: กด <b>W</b> ยานขึ้น · เปิด: กด <b>W</b> หัวยานก้มลง เหมือนเครื่องบินจริง</span></p>
+  <div class="ev" data-ev="tilt"><span class="evhead"><label class="sw"><input type="checkbox" data-on="tilt"><i></i></label>📱 <span class="en">Tilt the phone to steer</span><span class="th">เอียงมือถือเพื่อบังคับยาน</span><b data-v="tiltSens"></b></span>
+    <label class="evrow"><span class="en">sensitivity</span><span class="th">ความไว</span><input type="range" data-k="tiltSens" min="0.4" max="2.5" step="0.1"></label></div>
+  <div class="row"><button data-a="tilt-center">📱 <span class="en">Re-center</span><span class="th">ตั้งศูนย์ใหม่</span></button></div>
+  <p><span class="en">Hold the phone the way you like, then tap Re-center. Tilt left or right to turn, forward to go down, back to go up.</span><span class="th">ถือมือถือท่าที่สบาย แล้วกดตั้งศูนย์ใหม่ เอียงซ้ายขวาเพื่อเลี้ยว เอียงไปข้างหน้าเพื่อลง เอียงกลับเพื่อขึ้น</span></p>
+  <h4><span class="en">Look</span><span class="th">หน้าตา</span></h4>
+  <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="cockpit"><i></i></label>🛸 <span class="en">Cockpit frame</span><span class="th">กรอบห้องนักบิน</span></span></div>
+  <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="bloom"><i></i></label>✨ <span class="en">Glow effects</span><span class="th">แสงเรืองรอง</span></span></div>
+  <p><span class="en">Turn the glow off if the picture is slow on this computer.</span><span class="th">ปิดแสงเรืองรองถ้าภาพกระตุก</span></p>
+  <h4><span class="en">Sound</span><span class="th">เสียง</span></h4>
+  <div class="ev" data-ev="sound"><span class="evhead"><label class="sw"><input type="checkbox" data-on="soundOn"><i></i></label>🔊 <span class="en">All sound</span><span class="th">เสียงทั้งหมด</span><b data-v="soundVol"></b></span>
+    <label class="evrow"><span class="en">volume</span><span class="th">ความดัง</span><input type="range" data-k="soundVol" min="0.05" max="1" step="0.05"></label></div>
+  <div class="ev" id="musicRow"><span class="evhead"><label class="sw"><input type="checkbox" data-on="musicOn"><i></i></label>🎵 <span class="en">Background music</span><span class="th">เพลงพื้นหลัง</span></span></div>
+  <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="voiceOn"><i></i></label>🗣️ <span class="en">Planet guide voice</span><span class="th">เสียงไกด์เล่าเรื่องดาว</span></span></div>
+  <div class="langs en"><button data-a="voice-zoe">👩‍🚀 Zoe (friendly)</button><button data-a="voice-butler">🎩 AI Butler (British)</button></div>
+  <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="guideStop"><i></i></label>🛰️ <span class="en">Circle each new planet while the guide talks</span><span class="th">บินวนรอบดาวตอนฟังไกด์</span></span></div>
+  <p><span class="en">Sound starts after the first click or key press (a browser rule).</span><span class="th">เสียงจะเริ่มหลังคลิกหรือกดปุ่มครั้งแรก (กฎของเบราว์เซอร์)</span></p>
+  <h4><span class="en">Space events</span><span class="th">เหตุการณ์ในอวกาศ</span></h4>
+  <div class="ev" data-ev="meteor"><span class="evhead"><label class="sw"><input type="checkbox" data-on="meteorOn"><i></i></label>☄️ <span class="en">Meteor shower</span><span class="th">ฝนดาวตก</span><b data-v="meteorEvery"></b></span>
+    <label class="evrow"><span class="en">every</span><span class="th">ทุก</span><input type="range" data-k="meteorEvery" min="15" max="300" step="15"></label></div>
+  <div class="ev" data-ev="hole"><span class="evhead"><label class="sw"><input type="checkbox" data-on="holeOn"><i></i></label>🕳️ <span class="en">Black hole</span><span class="th">หลุมดำ</span><b data-v="holeEvery"></b></span>
+    <label class="evrow"><span class="en">every</span><span class="th">ทุก</span><input type="range" data-k="holeEvery" min="15" max="300" step="15"></label></div>
+  <div class="row"><button data-a="try-meteor">☄️ <span class="en">Try now</span><span class="th">ลองเลย</span></button><button data-a="try-hole">🕳️ <span class="en">Try now</span><span class="th">ลองเลย</span></button></div>
+  <p class="keys en">Fly: <b>W A S D</b> or arrow keys · <b>Shift</b> turbo · <b>C</b> change view · <b>F</b> full screen<br>
     Autopilot: <b>P</b> on/off · <b>1–8</b> or click a planet at the top to fly there · <b>0</b> grand tour<br>
     Planets: <b>L</b> or <b>Enter</b> near a planet to circle it · <b>I</b> hear the guide again · <b>X</b> close the guide<br>
+    Camera: <b>K</b> or the 📸 button bottom right · <b>Space</b> takes the photo<br>
     A USB controller works too: stick or D-pad to steer, <b>A</b> or right trigger for turbo, <b>Y</b> autopilot.</p>
-  <p class="keys t-th">บิน: <b>W A S D</b> หรือปุ่มลูกศร · <b>Shift</b> เร่งความเร็ว · <b>C</b> เปลี่ยนมุมมอง · <b>F</b> เต็มจอ<br>
-    บินอัตโนมัติ: <b>P</b> เปิด/ปิด · <b>1–8</b> หรือกดดาวด้านบนเพื่อบินไปหา · <b>0</b> ทัวร์ทุกดวง<br>
-    ดาวเคราะห์: <b>L</b> หรือ <b>Enter</b> ใกล้ดาวเพื่อบินวนรอบ · <b>I</b> ฟังไกด์อีกครั้ง · <b>X</b> ปิดไกด์<br>
-    ใช้จอย USB ได้ด้วย: คันโยกหรือปุ่มทิศทางเพื่อบังคับ, <b>A</b> หรือไกขวาเพื่อเร่ง, <b>Y</b> บินอัตโนมัติ</p>
-  <p><span class="t-en">Planet pictures:</span><span class="t-th">ภาพดาวเคราะห์:</span> <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener" style="color:inherit">Solar System Scope</a>, CC BY 4.0.</p>
-  <div class="row"><button data-a="reset"><span class="t-en">Reset</span><span class="t-th">ค่าเริ่มต้น</span></button><button data-a="progress"><span class="t-en">Start over</span><span class="t-th">เริ่มใหม่</span></button><span></span><button class="big" data-a="close"><span class="t-en">Done</span><span class="t-th">เสร็จ</span></button></div>
+  <p class="keys th">บิน: <b>W A S D</b> หรือปุ่มลูกศร · <b>Shift</b> เร่งความเร็ว · <b>C</b> เปลี่ยนมุมมอง · <b>F</b> เต็มจอ<br>
+    บินอัตโนมัติ: <b>P</b> เปิด/ปิด · <b>1–8</b> หรือคลิกชื่อดาวด้านบนเพื่อบินไป · <b>0</b> พาเที่ยวทุกดาว<br>
+    ดาว: <b>L</b> หรือ <b>Enter</b> ใกล้ดาวเพื่อบินวนรอบ · <b>I</b> ฟังไกด์อีกครั้ง · <b>X</b> ปิดไกด์<br>
+    กล้อง: กด <b>K</b> หรือปุ่ม 📸 มุมขวาล่าง · กด <b>Space</b> เพื่อถ่ายรูป<br>
+    ใช้จอยเกม USB ได้ด้วย: ก้านหรือปุ่มทิศทางเพื่อบังคับ · <b>A</b> หรือไกขวาเพื่อเร่ง · <b>Y</b> บินอัตโนมัติ</p>
+  <p><span class="en">Planet pictures:</span><span class="th">ภาพดาวเคราะห์:</span> <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener" style="color:inherit">Solar System Scope</a>, CC BY 4.0.</p>
+  <div class="row"><button data-a="reset"><span class="en">Reset</span><span class="th">ค่าเริ่มต้น</span></button><button data-a="progress"><span class="en">Start over</span><span class="th">เริ่มใหม่</span></button><span></span><button class="big" data-a="close"><span class="en">Done</span><span class="th">เสร็จ</span></button></div>
 </div></div>
+<div class="flags" id="flags"><button data-flag="en" title="English">🇬🇧</button><button data-flag="th" title="ภาษาไทย">🇹🇭</button></div>
 <a class="back" id="backLink" href="start.html">← Space Crayon</a>
 <script src="shared.js"></script>
 <script src="sound.js"></script>
@@ -257,7 +264,7 @@ const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(CFG))
 /* ---------- language: picked on the start screen every time (English first); ?lang=th or ?lang=en skips the picker ---------- */
 const LANG_Q = new URLSearchParams(location.search).get('lang');
 let LANG = LANG_Q === 'th' ? 'th' : 'en';
-document.documentElement.lang = LANG;   /* so the loading screen already shows one language */
+document.documentElement.lang = LANG; if (LANG === 'th') document.getElementById('loadTxt').textContent = '🚀 กำลังเตรียมยาน…';
 const L = (en, th) => (LANG === 'th' ? th : en);
 const pn = p => (LANG === 'th' ? p.th : p.en);
 
@@ -837,22 +844,16 @@ gq('#gClose').onclick = closeGuide;
 /* switch every language-dependent label; a guide that is open restarts in the new language */
 function setLang(l) {
   LANG = l === 'th' ? 'th' : 'en';
+  document.title = LANG === 'th' ? 'บินสำรวจอวกาศ — Space Crayon' : 'Galaxy Flight — Space Crayon';
+  { const back = document.getElementById('backLink'); if (back) back.href = 'start.html?lang=' + LANG; }
   document.documentElement.lang = LANG;
   document.getElementById('seenLbl').textContent = L('Planets explored', 'สำรวจแล้ว');
   PL.forEach((p, i) => { p.chip.innerHTML = `<i></i>${pn(p)}<kbd>${i + 1}</kbd>`; p.chip.title = L(`Autopilot to ${p.en}`, `บินอัตโนมัติไป${p.th}`) + ` (${i + 1})`; });
   document.getElementById('gAgain').innerHTML = L('🔁 Listen again', '🔁 ฟังอีกครั้ง') + ' <small>I</small>';
   document.querySelectorAll('[data-a^="lang-"]').forEach(b => b.classList.toggle('on', b.dataset.a === 'lang-' + LANG));
   if (typeof camText === 'function') camText();
-  document.title = L('Galaxy Flight — Space Crayon', 'บินสำรวจอวกาศ — Space Crayon');
-  const tip = (sel, en, th) => { const e = typeof sel === 'string' ? document.querySelector(sel) : sel; if (e) e.title = L(en, th); };
-  tip('#modePill', 'Autopilot on/off (P)', 'เปิด/ปิดบินอัตโนมัติ (P)'); tip('#gClose', 'Close (X)', 'ปิด (X)');
-  tip('#camIcon', 'Camera: take a photo of a drawing', 'กล้อง: ถ่ายรูปภาพวาดยาน'); tip('#camUp', 'Upload a photo', 'อัปโหลดรูป'); tip('#camX', 'Close', 'ปิด');
-  const back = document.getElementById('backLink'); if (back) back.href = 'start.html?lang=' + LANG;
-  if (typeof bAuto !== 'undefined') {
-    tip(bAuto, 'Autopilot on/off', 'เปิด/ปิดบินอัตโนมัติ'); bAuto.textContent = L('🤖 Autopilot (P)', '🤖 บินอัตโนมัติ (P)');
-    tip(bCfg, 'Settings', 'ตั้งค่า'); tip(bSnd, 'Sound on/off', 'เปิด/ปิดเสียง'); tip(bView, 'Change view (C)', 'เปลี่ยนมุมมอง (C)'); setView(view);
-    tip(ui.bar.lastChild, 'Full screen (F)', 'เต็มจอ (F)'); applyCfg('none');
-  }
+  if (typeof barText === 'function' && typeof bAuto !== 'undefined') barText();
+  document.querySelectorAll('[data-flag]').forEach(b => b.classList.toggle('on', b.dataset.flag === LANG));
   if (guide) openGuide(guide.p);
 }
 /* English guide voice: Zoe or the AI butler (remembered in this browser) */
@@ -1454,7 +1455,7 @@ cfgEl.addEventListener('click', e => {
 /* buttons: one ship for everyone, so no drawing, camera, upload or surprise ship; just the flight controls */
 const ui = (() => {
   const st = document.createElement('style');
-  st.textContent = `.sc-bar{position:fixed;right:38px;bottom:16px;display:flex;gap:8px;z-index:20;transition:opacity .4s}.sc-bar.idle{opacity:0;pointer-events:none}
+  st.textContent = `.sc-bar{position:fixed;right:58px;bottom:16px;display:flex;gap:8px;z-index:20;transition:opacity .4s}.sc-bar.idle{opacity:0;pointer-events:none}
   .sc-btn{font:600 16px "Fredoka","Mitr",system-ui,sans-serif;color:#fff;background:rgba(12,16,34,.62);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:10px 16px;cursor:pointer;backdrop-filter:blur(8px)}
   .sc-btn:hover{background:rgba(40,52,96,.8)}`;
   document.head.appendChild(st);
@@ -1478,12 +1479,24 @@ const bView = document.createElement('button'); bView.className = 'sc-btn';
 const setView = v => { view = v; bView.textContent = view ? L('🛸 Side view', '🛸 มุมข้าง') : L('👀 Cockpit', '👀 ห้องนักบิน'); };
 bView.onclick = () => setView(view ? 0 : 1); setView(0);
 ui.bar.insertBefore(bView, bSnd);
-const bAuto = document.createElement('button'); bAuto.className = 'sc-btn'; bAuto.textContent = L('🤖 Autopilot (P)', '🤖 บินอัตโนมัติ (P)');
+const bAuto = document.createElement('button'); bAuto.className = 'sc-btn'; 
 bAuto.onclick = toggleAuto; ui.bar.insertBefore(bAuto, bView);
 modePill.onclick = toggleAuto;
+function barText() {
+  bCfg.title = L('Settings', 'ตั้งค่า'); bSnd.title = L('Sound on/off', 'เปิด/ปิดเสียง'); bView.title = L('Change view (C)', 'เปลี่ยนมุมมอง (C)');
+  bAuto.textContent = L('🤖 Autopilot (P)', '🤖 บินอัตโนมัติ (P)'); bAuto.title = L('Autopilot on/off', 'เปิด/ปิดบินอัตโนมัติ');
+  setView(view); ui.bar.lastChild.title = L('Full screen (F)', 'เต็มจอ (F)');
+  modePill.title = L('Autopilot on/off (P)', 'เปิด/ปิดบินอัตโนมัติ (P)');
+  document.querySelector('.back').textContent = L('← Space Crayon', '← กลับหน้าแรก');
+  camIcon.title = L('Camera: take a photo of a drawing (K)', 'กล้อง: ถ่ายรูปยานที่วาด (K)');
+  document.getElementById('camUp').title = L('Upload a photo', 'อัปโหลดรูป'); document.getElementById('camX').title = L('Close', 'ปิด');
+  document.getElementById('gClose').title = L('Close (X)', 'ปิด (X)');
+  if (cfgEl.classList.contains('open')) applyCfg('none');
+}
 addEventListener('keydown', e => {
   if (typing(e) || e.repeat || combo(e) || !started || cam.open) return;
   if (e.code === 'KeyC') bView.onclick();
+  if (e.code === 'KeyK') setTimeout(camOpen);   /* after this key press, so the camera's own K handler doesn't close it again */
   if (e.code === 'KeyF') ui.fullscreen();
   if (e.code === 'KeyP') toggleAuto();
   if (e.code === 'KeyI') guideKey();
@@ -1560,6 +1573,7 @@ camFile.onchange = () => { camLoad(camFile.files[0]); camFile.value = ''; };
 addEventListener('keydown', e => {
   if (!cam.open || typing(e) || combo(e)) return;
   if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) camSnap(); }
+  if (e.code === 'KeyK' && !e.repeat) camClose();
   if (e.code === 'Escape') camClose();
 });
 addEventListener('dragover', e => e.preventDefault());
@@ -1567,6 +1581,7 @@ addEventListener('drop', e => { e.preventDefault(); camLoad([...e.dataTransfer.f
 
 /* one crayon ship, starting on autopilot; any key takes over */
 setShipImage(S.kidShip(301)); placeAtEarth(); setAuto(true);
+document.querySelectorAll('[data-flag]').forEach(b => b.onclick = () => { setLang(b.dataset.flag); b.blur(); SND.chime(); });
 setLang(LANG);
 await loaded();
 document.getElementById('loading').classList.add('done');
