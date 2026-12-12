@@ -138,10 +138,11 @@
   .guide.butler .glines li.now { box-shadow: inset 3px 0 0 #3ee0ff; }
   .guide.butler .gfoot .wave i { background: #3ee0ff; }
   /* webcam: hidden behind a tiny icon in the bottom-right corner */
-  .camIcon { position: fixed; right: 5px; bottom: 5px; z-index: 22; width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 0; cursor: pointer;
-    background: rgba(255,255,255,.07); font-size: 12px; line-height: 24px; opacity: .35; transition: opacity .2s; }
-  .camIcon:hover, .camIcon.on { opacity: 1; background: rgba(255,140,26,.85); }
-  .camBox { position: fixed; right: 12px; bottom: 36px; z-index: 22; width: min(400px, 42vw); display: none; border-radius: 18px; overflow: hidden;
+  .camIcon { position: fixed; right: 10px; bottom: 10px; z-index: 22; width: 36px; height: 36px; padding: 0; border-radius: 50%; cursor: pointer;
+    background: rgba(255,140,26,.55); border: 2px solid rgba(255,255,255,.7); font-size: 17px; line-height: 32px; opacity: .85; transition: opacity .2s, transform .2s;
+    box-shadow: 0 0 12px rgba(255,140,26,.5); }
+  .camIcon:hover, .camIcon.on { opacity: 1; background: #ff8c1a; transform: scale(1.1); }
+  .camBox { position: fixed; right: 12px; bottom: 56px; z-index: 22; width: min(400px, 42vw); display: none; border-radius: 18px; overflow: hidden;
     background: #0a0e22; border: 2px solid rgba(255,255,255,.25); box-shadow: 0 12px 40px rgba(0,0,0,.6); font-family: "Fredoka", "Mitr", sans-serif; }
   .camBox.on { display: block; }
   .camView { position: relative; aspect-ratio: 16/9; background: #000; }
@@ -228,12 +229,12 @@
   <p class="keys en">Fly: <b>W A S D</b> or arrow keys · <b>Shift</b> turbo · <b>C</b> change view · <b>F</b> full screen<br>
     Autopilot: <b>P</b> on/off · <b>1–8</b> or click a planet at the top to fly there · <b>0</b> grand tour<br>
     Planets: <b>L</b> or <b>Enter</b> near a planet to circle it · <b>I</b> hear the guide again · <b>X</b> close the guide<br>
-    Camera: click the tiny 📸 bottom right · <b>Space</b> takes the photo<br>
+    Camera: <b>K</b> or the 📸 button bottom right · <b>Space</b> takes the photo<br>
     A USB controller works too: stick or D-pad to steer, <b>A</b> or right trigger for turbo, <b>Y</b> autopilot.</p>
   <p class="keys th">บิน: <b>W A S D</b> หรือปุ่มลูกศร · <b>Shift</b> เร่งความเร็ว · <b>C</b> เปลี่ยนมุมมอง · <b>F</b> เต็มจอ<br>
     บินอัตโนมัติ: <b>P</b> เปิด/ปิด · <b>1–8</b> หรือคลิกชื่อดาวด้านบนเพื่อบินไป · <b>0</b> พาเที่ยวทุกดาว<br>
     ดาว: <b>L</b> หรือ <b>Enter</b> ใกล้ดาวเพื่อบินวนรอบ · <b>I</b> ฟังไกด์อีกครั้ง · <b>X</b> ปิดไกด์<br>
-    กล้อง: คลิก 📸 เล็กๆ มุมขวาล่าง · กด <b>Space</b> เพื่อถ่ายรูป<br>
+    กล้อง: กด <b>K</b> หรือปุ่ม 📸 มุมขวาล่าง · กด <b>Space</b> เพื่อถ่ายรูป<br>
     ใช้จอยเกม USB ได้ด้วย: ก้านหรือปุ่มทิศทางเพื่อบังคับ · <b>A</b> หรือไกขวาเพื่อเร่ง · <b>Y</b> บินอัตโนมัติ</p>
   <p><span class="en">Planet pictures:</span><span class="th">ภาพดาวเคราะห์:</span> <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener" style="color:inherit">Solar System Scope</a>, CC BY 4.0.</p>
   <div class="row"><button data-a="reset"><span class="en">Reset</span><span class="th">ค่าเริ่มต้น</span></button><button data-a="progress"><span class="en">Start over</span><span class="th">เริ่มใหม่</span></button><span></span><button class="big" data-a="close"><span class="en">Done</span><span class="th">เสร็จ</span></button></div>
@@ -1451,7 +1452,7 @@ cfgEl.addEventListener('click', e => {
 /* buttons: one ship for everyone, so no drawing, camera, upload or surprise ship; just the flight controls */
 const ui = (() => {
   const st = document.createElement('style');
-  st.textContent = `.sc-bar{position:fixed;right:38px;bottom:16px;display:flex;gap:8px;z-index:20;transition:opacity .4s}.sc-bar.idle{opacity:0;pointer-events:none}
+  st.textContent = `.sc-bar{position:fixed;right:58px;bottom:16px;display:flex;gap:8px;z-index:20;transition:opacity .4s}.sc-bar.idle{opacity:0;pointer-events:none}
   .sc-btn{font:600 16px "Fredoka","Mitr",system-ui,sans-serif;color:#fff;background:rgba(12,16,34,.62);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:10px 16px;cursor:pointer;backdrop-filter:blur(8px)}
   .sc-btn:hover{background:rgba(40,52,96,.8)}`;
   document.head.appendChild(st);
@@ -1484,7 +1485,7 @@ function barText() {
   setView(view); ui.bar.lastChild.title = L('Full screen (F)', 'เต็มจอ (F)');
   modePill.title = L('Autopilot on/off (P)', 'เปิด/ปิดบินอัตโนมัติ (P)');
   document.querySelector('.back').textContent = L('← Space Crayon', '← กลับหน้าแรก');
-  camIcon.title = L('Camera: take a photo of a drawing', 'กล้อง: ถ่ายรูปยานที่วาด');
+  camIcon.title = L('Camera: take a photo of a drawing (K)', 'กล้อง: ถ่ายรูปยานที่วาด (K)');
   document.getElementById('camUp').title = L('Upload a photo', 'อัปโหลดรูป'); document.getElementById('camX').title = L('Close', 'ปิด');
   document.getElementById('gClose').title = L('Close (X)', 'ปิด (X)');
   if (cfgEl.classList.contains('open')) applyCfg('none');
@@ -1492,6 +1493,7 @@ function barText() {
 addEventListener('keydown', e => {
   if (typing(e) || e.repeat || combo(e) || !started || cam.open) return;
   if (e.code === 'KeyC') bView.onclick();
+  if (e.code === 'KeyK') setTimeout(camOpen);   /* after this key press, so the camera's own K handler doesn't close it again */
   if (e.code === 'KeyF') ui.fullscreen();
   if (e.code === 'KeyP') toggleAuto();
   if (e.code === 'KeyI') guideKey();
@@ -1568,6 +1570,7 @@ camFile.onchange = () => { camLoad(camFile.files[0]); camFile.value = ''; };
 addEventListener('keydown', e => {
   if (!cam.open || typing(e) || combo(e)) return;
   if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) camSnap(); }
+  if (e.code === 'KeyK' && !e.repeat) camClose();
   if (e.code === 'Escape') camClose();
 });
 addEventListener('dragover', e => e.preventDefault());
