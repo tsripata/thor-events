@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff3e0">
+<title>Space Crayon 🚀</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Mitr:wght@400;500;600&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #fff3e0; --ink: #33302e; --muted: #8a7f74; --red: #e23636; --line: #f3d9b8; --radius: 22px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Nunito", "Mitr", -apple-system, sans-serif; font-weight: 500;
+    background-image: radial-gradient(rgba(226,54,54,.05) 2px, transparent 2px); background-size: 26px 26px; min-height: 100vh; }
+  main { max-width: 680px; margin: 0 auto; padding: 32px 16px 56px; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .back { color: var(--muted); text-decoration: none; font-weight: 700; }
+  .lang { display: flex; background: #fff; border: 2px solid var(--line); border-radius: 999px; padding: 3px; }
+  .lang button { border: 0; background: none; font: 700 15px "Nunito", "Mitr", sans-serif; color: var(--muted); padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+  .lang button.on { background: var(--red); color: #fff; }
+  h1 { font-family: "Fredoka", "Mitr", sans-serif; font-weight: 700; font-size: clamp(34px, 9vw, 48px); margin: 0 0 4px; color: var(--red); }
+  .sub { margin: 0 0 26px; color: var(--muted); font-size: 18px; }
+  a.card { display: block; background: #050814; border-radius: var(--radius); overflow: hidden; color: #fff; text-decoration: none; margin-bottom: 20px;
+    box-shadow: 0 6px 0 rgba(51,48,46,.12); transition: transform .12s; }
+  a.card:hover { transform: translateY(-3px); }
+  .card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .card .txt { display: flex; align-items: center; gap: 14px; padding: 16px 20px 18px; }
+  .card .txt div { flex: 1; }
+  .card h2 { font-family: "Fredoka", "Mitr", sans-serif; font-weight: 600; font-size: 24px; margin: 0 0 2px; }
+  .card p { margin: 0; color: #b8c4dc; }
+  .go { flex: none; background: var(--red); color: #fff; font: 700 16px "Fredoka", "Mitr", sans-serif; padding: 10px 18px; border-radius: 999px; }
+  html[lang="th"] h1, html[lang="th"] h2 { font-family: "Mitr", "Fredoka", sans-serif; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a class="back" href="../" data-en="← Thor Events" data-th="← Thor Events">← Thor Events</a>
+    <div class="lang"><button data-l="en" class="on">EN</button><button data-l="th">ไทย</button></div>
+  </div>
+
+  <h1 data-en="Space Crayon 🚀" data-th="ยานอวกาศฝีมือหนู 🚀">Space Crayon 🚀</h1>
+  <p class="sub" data-en="Draw a spaceship. Watch it fly." data-th="วาดยานอวกาศ แล้วดูยานของหนูบิน">Draw a spaceship. Watch it fly.</p>
+
+  <a class="card" href="explore.html">
+    <img src="shots/explore.webp" alt="" width="1280" height="720">
+    <div class="txt">
+      <div>
+        <h2 data-en="🪐 Explore the Solar System" data-th="🪐 สำรวจระบบสุริยะ">🪐 Explore the Solar System</h2>
+        <p data-en="Snap your drawing. Your ship flies to the planets." data-th="ถ่ายรูปภาพวาด แล้วยานของหนูจะบินไปหาดาวเคราะห์">Snap your drawing. Your ship flies to the planets.</p>
+      </div>
+      <span class="go" data-en="Start" data-th="เริ่ม">Start</span>
+    </div>
+  </a>
+
+  <a class="card" href="fly.html">
+    <img src="shots/fly.webp" alt="" width="1280" height="720">
+    <div class="txt">
+      <div>
+        <h2 data-en="🛸 Galaxy Flight · 3D" data-th="🛸 บินสำรวจอวกาศ · 3D">🛸 Galaxy Flight · 3D</h2>
+        <p data-en="Fly your ship past every planet." data-th="ขับยานบินผ่านดาวทุกดวง">Fly your ship past every planet.</p>
+      </div>
+      <span class="go" data-en="Start" data-th="เริ่ม">Start</span>
+    </div>
+  </a>
+</main>
+<script>
+(() => {
+  const KEY = 'spaceCrayon.lang';
+  const set = l => {
+    document.documentElement.lang = l;
+    document.querySelectorAll('[data-en]').forEach(e => { e.textContent = e.dataset[l]; });
+    document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === l));
+    document.querySelectorAll('a.card').forEach(a => { a.href = a.getAttribute('href').split('?')[0] + '?lang=' + l; });
+    try { localStorage.setItem(KEY, l); } catch (_) {}
+  };
+  document.querySelectorAll('.lang button').forEach(b => b.onclick = () => set(b.dataset.l));
+  let l = new URLSearchParams(location.search).get('lang');
+  if (!l) { try { l = localStorage.getItem(KEY); } catch (_) {} }
+  set(l === 'th' ? 'th' : 'en');
+})();
+</script>
+</body>
+</html>
