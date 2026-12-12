@@ -6,7 +6,7 @@
 <title>Explore the Solar System · สำรวจระบบสุริยะ — Space Crayon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Mitr:wght@400;500;600&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
   canvas { display: block; width: 100vw; height: 100vh; }
@@ -14,7 +14,7 @@
     color: #cfe3ff; font: 600 13px "Rajdhani", sans-serif; letter-spacing: .22em; text-transform: uppercase; }
   .hud b { color: #ffd21a; font-size: 16px; }
   .chips { display: flex; gap: 6px; margin-top: 6px; justify-content: center; }
-  .chip { font: 600 13px "Fredoka", sans-serif; letter-spacing: 0; text-transform: none; color: rgba(255,255,255,.45); padding: 4px 10px; border-radius: 999px;
+  .chip { font: 600 13px "Fredoka", "Mitr", sans-serif; letter-spacing: 0; text-transform: none; color: rgba(255,255,255,.45); padding: 4px 10px; border-radius: 999px;
     border: 1px solid rgba(255,255,255,.15); background: rgba(8,12,28,.5); display: flex; align-items: center; gap: 6px; transition: all .4s; }
   .chip i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); opacity: .35; }
   .chip.on { color: #fff; border-color: rgba(255,255,255,.4); background: rgba(30,40,80,.7); }
@@ -22,13 +22,13 @@
   .chip.pop { transform: scale(1.25); }
   /* ship count + players: one row along the top, under the planet chips, clear of the sun */
   .topbar { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); z-index: 10; pointer-events: none; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
-  .fleet { color: #fff; font: 600 16px "Fredoka", sans-serif;
+  .fleet { color: #fff; font: 600 16px "Fredoka", "Mitr", sans-serif;
     background: rgba(10,14,32,.55); border: 1px solid rgba(255,255,255,.18); padding: 6px 14px; border-radius: 999px; backdrop-filter: blur(6px); }
   .fleet b { color: #ffd21a; }
-  .back { position: fixed; left: 18px; bottom: 16px; z-index: 10; color: rgba(255,255,255,.55); font: 600 14px "Fredoka", sans-serif; text-decoration: none; }
+  .back { position: fixed; left: 18px; bottom: 16px; z-index: 10; color: rgba(255,255,255,.55); font: 600 14px "Fredoka", "Mitr", sans-serif; text-decoration: none; }
   .fleet span { color: rgba(255,255,255,.5); font-size: 14px; }
   .pslots { display: flex; gap: 8px; }
-  .pslot { display: flex; align-items: center; gap: 8px; font: 600 14px "Fredoka", sans-serif; color: rgba(255,255,255,.5);
+  .pslot { display: flex; align-items: center; gap: 8px; font: 600 14px "Fredoka", "Mitr", sans-serif; color: rgba(255,255,255,.5);
     background: rgba(10,14,32,.5); border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 4px 12px 4px 4px; width: max-content; transition: all .3s; }
   .pslot i { font-style: normal; width: 26px; height: 26px; border-radius: 50%; background: var(--c); color: #10131f; display: grid; place-items: center; font-weight: 700; opacity: .45; }
   .pslot small { color: rgba(255,255,255,.4); font-size: 12px; letter-spacing: .04em; }
@@ -37,12 +37,12 @@
   .pslot.auto { color: rgba(255,255,255,.75); }
   .sc2 { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; z-index: 30; background: rgba(0,0,8,.55); }
   .sc2.open { display: flex; }
-  .sc2-card { background: #fffaf0; border-radius: 24px; padding: 22px 24px; max-width: 94vw; box-shadow: 0 20px 60px rgba(0,0,0,.5); font-family: "Fredoka", system-ui, sans-serif; color: #33302e; }
+  .sc2-card { background: #fffaf0; border-radius: 24px; padding: 22px 24px; max-width: 94vw; box-shadow: 0 20px 60px rgba(0,0,0,.5); font-family: "Fredoka", "Mitr", system-ui, sans-serif; color: #33302e; }
   .sc2-card h3 { margin: 0 0 4px; font-size: 24px; font-weight: 600; }
   .sc2-card p { margin: 6px 0 0; color: #8a7f74; font-size: 15px; }
   .pick-prev { display: block; margin: 4px auto 14px; max-width: 360px; max-height: 170px; background: #0b1026; border-radius: 16px; padding: 10px 18px; }
   .pick-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-  .pbtn { font: 600 18px "Fredoka", sans-serif; border: 3px solid var(--c); background: #fff; color: #33302e; border-radius: 18px; padding: 10px 16px; cursor: pointer; min-width: 120px; }
+  .pbtn { font: 600 18px "Fredoka", "Mitr", sans-serif; border: 3px solid var(--c); background: #fff; color: #33302e; border-radius: 18px; padding: 10px 16px; cursor: pointer; min-width: 120px; }
   .pbtn b { display: block; font-size: 26px; color: var(--c); -webkit-text-stroke: 1px rgba(0,0,0,.15); }
   .pbtn small { display: block; font-size: 12px; color: #8a7f74; }
   .pbtn:hover { background: var(--c); }
@@ -64,7 +64,7 @@
   .cfg input[type=range] { display: block; width: min(460px, 80vw); margin-top: 6px; accent-color: #ff8c1a; }
   .cfg .row { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
   .cfg .row span { flex: 1; }
-  .cfg button { font: 600 15px "Fredoka", sans-serif; color: #33302e; background: #fff; border: 2px solid #f3d9b8; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+  .cfg button { font: 600 15px "Fredoka", "Mitr", sans-serif; color: #33302e; background: #fff; border: 2px solid #f3d9b8; border-radius: 999px; padding: 8px 16px; cursor: pointer; }
   .cfg button.big { background: #ff8c1a; border-color: #ff8c1a; color: #fff; }
   .cfg .keys { font-size: 13px; line-height: 1.6; }
   .cfg .ev { margin-top: 14px; }
@@ -82,45 +82,74 @@
   .cfg .sw input:checked + i::after { transform: translateX(20px); }
   .cfg h4 { margin: 22px 0 0; font-size: 17px; padding-top: 14px; border-top: 1px solid #f0e2cf; }
   .cfg .sc2-card { max-height: 92vh; overflow-y: auto; }
+  .cfg .langs { display: flex; gap: 8px; margin-top: 8px; }
+  .cfg .langs button.on { background: #ff8c1a; border-color: #ff8c1a; color: #fff; }
+  html[lang=th] .hud { letter-spacing: .04em; }
+  /* start screen: pick English or Thai (skipped with ?lang=en / ?lang=th, e.g. from the Space Crayon page) */
+  .lang { position: fixed; inset: 0; z-index: 40; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+    background: radial-gradient(ellipse at center, rgba(10,16,48,.72), rgba(0,0,8,.9)); color: #fff; transition: opacity .5s; }
+  .lang.open { display: flex; }
+  .lang.gone { opacity: 0; pointer-events: none; }
+  .lang h2 { margin: 0; font: 700 clamp(30px, 5vw, 54px) "Fredoka", "Mitr", sans-serif; text-align: center; text-shadow: 0 4px 30px rgba(0,0,0,.7); }
+  .lang h2 small { display: block; font: 600 clamp(14px, 1.6vw, 18px) "Rajdhani", sans-serif; letter-spacing: .3em; color: rgba(207,227,255,.65); text-transform: uppercase; margin-top: 6px; }
+  .lang .opts { display: flex; gap: clamp(14px, 3vw, 36px); flex-wrap: wrap; justify-content: center; }
+  .lang button { width: clamp(220px, 26vw, 320px); padding: 26px 20px 22px; border-radius: 28px; cursor: pointer; color: #fff; font-family: "Fredoka", "Mitr", sans-serif;
+    background: rgba(20,28,64,.75); border: 3px solid rgba(255,255,255,.2); transition: transform .2s, border-color .2s, box-shadow .2s; }
+  .lang button .fl { display: block; font-size: clamp(48px, 6vw, 72px); line-height: 1; }
+  .lang button b { display: block; font-size: clamp(26px, 3vw, 36px); font-weight: 600; margin-top: 10px; }
+  .lang button small { display: block; font-size: 15px; color: rgba(207,227,255,.6); margin-top: 4px; }
+  .lang button.sel { border-color: #ffd21a; box-shadow: 0 0 0 4px rgba(255,210,26,.25), 0 0 40px rgba(255,210,26,.35); transform: scale(1.06); }
+  .lang .tip { font: 600 15px "Fredoka", "Mitr", sans-serif; color: rgba(207,227,255,.6); text-align: center; }
+  .lang .tip kbd { font: 700 13px "Rajdhani", sans-serif; background: rgba(255,255,255,.12); border-radius: 6px; padding: 1px 7px; }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="hud">Planets explored · สำรวจแล้ว <b id="seen">0</b>/8<div class="chips" id="chips"></div></div>
-<div class="topbar"><div class="fleet">🚀 <b id="count">0</b><span id="max">/20</span> explorers · นักสำรวจ</div>
+<div class="hud"><span data-t="explored"></span> <b id="seen">0</b>/8<div class="chips" id="chips"></div></div>
+<div class="topbar"><div class="fleet">🚀 <b id="count">0</b><span id="max">/20</span> <span data-t="explorers"></span></div>
 <div class="pslots" id="pslots"></div></div>
 <div class="sc2" id="pick"><div class="sc2-card" style="text-align:center">
-  <h3>Who will fly this ship?<br>ใครจะขับยานลำนี้?</h3>
+  <h3 data-t="pickH"></h3>
   <canvas class="pick-prev" id="pickPrev"></canvas>
   <div class="pick-btns" id="pickBtns"></div>
-  <p>Press <b>1–4</b> or a controller button<br>กด 1–4 หรือปุ่มบนจอย<br><span id="pickT"></span></p>
+  <p><span data-t="pickP"></span><br><span id="pickT"></span></p>
 </div></div>
 <div class="sc2 cfg" id="cfg"><div class="sc2-card">
-  <h3>⚙️ Settings · ตั้งค่า</h3>
-  <label>Max explorers · จำนวนยานสูงสุด <b data-v="maxShips"></b><input type="range" data-k="maxShips" min="1" max="40" step="1"></label>
-  <p>When full, the oldest ship leaves (first come, first served). · ยานลำแรกสุดจะออกไปก่อน</p>
-  <label>Sample ships at start · ยานตัวอย่างตอนเริ่ม <b data-v="demoShips"></b><input type="range" data-k="demoShips" min="0" max="6" step="1"></label>
-  <p>Added once when the page opens; no more after that. · เพิ่มครั้งเดียวตอนเปิดหน้า</p>
-  <label>Planet size · ขนาดดาวเคราะห์ <b data-v="planetScale"></b><input type="range" data-k="planetScale" min="0.5" max="2" step="0.05"></label>
-  <label>Spaceship size · ขนาดยาน <b data-v="shipScale"></b><input type="range" data-k="shipScale" min="0.5" max="2.5" step="0.05"></label>
-  <label>Autopilot after no input · บินเองเมื่อไม่มีคนขับ <b data-v="idleSec"></b><input type="range" data-k="idleSec" min="5" max="120" step="5"></label>
-  <h4>Sound · เสียง</h4>
-  <div class="ev" data-ev="sound"><span class="evhead"><label class="sw"><input type="checkbox" data-on="soundOn"><i></i></label>🔊 All sound · เสียงทั้งหมด<b data-v="soundVol"></b></span>
-    <label class="evrow">volume · ความดัง<input type="range" data-k="soundVol" min="0.05" max="1" step="0.05"></label></div>
-  <div class="ev" id="musicRow"><span class="evhead"><label class="sw"><input type="checkbox" data-on="musicOn"><i></i></label>🎵 Background music · เพลงพื้นหลัง</span></div>
-  <p>Sound starts after the first click or key press (a browser rule). · เสียงจะเริ่มหลังคลิกหรือกดปุ่มครั้งแรก</p>
-  <h4>Space events · เหตุการณ์ในอวกาศ</h4>
-  <div class="ev" data-ev="meteor"><span class="evhead"><label class="sw"><input type="checkbox" data-on="meteorOn"><i></i></label>☄️ Meteor shower · ฝนดาวตก<b data-v="meteorEvery"></b></span>
-    <label class="evrow">every · ทุก<input type="range" data-k="meteorEvery" min="15" max="300" step="15"></label></div>
-  <div class="ev" data-ev="flare"><span class="evhead"><label class="sw"><input type="checkbox" data-on="flareOn"><i></i></label>☀️ Solar flare · พายุสุริยะ<b data-v="flareEvery"></b></span>
-    <label class="evrow">every · ทุก<input type="range" data-k="flareEvery" min="15" max="300" step="15"></label></div>
-  <div class="ev" data-ev="hole"><span class="evhead"><label class="sw"><input type="checkbox" data-on="holeOn"><i></i></label>🕳️ Black hole · หลุมดำ<b data-v="holeEvery"></b></span>
-    <label class="evrow">every · ทุก<input type="range" data-k="holeEvery" min="15" max="300" step="15"></label></div>
-  <div class="row"><button data-a="try-meteor">☄️ Try now</button><button data-a="try-flare">☀️ Try now</button><button data-a="try-hole">🕳️ Try now</button></div>
-  <p>Use the switch to turn an event on or off. Only one event happens at a time. · กดสวิตช์เพื่อเปิด/ปิด</p>
-  <p class="keys">P1 <b>W A S D</b> · P2 <b>arrow keys</b> · P3 <b>I J K L</b> · P4 <b>numpad 8 4 5 6</b><br>USB controllers 1–4 fly P1–P4 (stick or D-pad).</p>
-  <div class="row"><button data-a="reset">Reset · ค่าเริ่มต้น</button><button data-a="clear">Remove all ships · ลบยานทั้งหมด</button><span></span><button class="big" data-a="close">Done · เสร็จ</button></div>
+  <h3>⚙️ <span data-t="settings"></span></h3>
+  <label><span data-t="language"></span></label>
+  <div class="langs"><button data-a="lang-en">🇬🇧 English</button><button data-a="lang-th">🇹🇭 ภาษาไทย</button></div>
+  <label><span data-t="maxShips"></span> <b data-v="maxShips"></b><input type="range" data-k="maxShips" min="1" max="40" step="1"></label>
+  <p data-t="maxShipsP"></p>
+  <label><span data-t="demoShips"></span> <b data-v="demoShips"></b><input type="range" data-k="demoShips" min="0" max="6" step="1"></label>
+  <p data-t="demoShipsP"></p>
+  <label><span data-t="planetScale"></span> <b data-v="planetScale"></b><input type="range" data-k="planetScale" min="0.5" max="2" step="0.05"></label>
+  <label><span data-t="shipScale"></span> <b data-v="shipScale"></b><input type="range" data-k="shipScale" min="0.5" max="2.5" step="0.05"></label>
+  <label><span data-t="idleSec"></span> <b data-v="idleSec"></b><input type="range" data-k="idleSec" min="5" max="120" step="5"></label>
+  <h4 data-t="sound"></h4>
+  <div class="ev" data-ev="sound"><span class="evhead"><label class="sw"><input type="checkbox" data-on="soundOn"><i></i></label><span data-t="allSound"></span><b data-v="soundVol"></b></span>
+    <label class="evrow"><span data-t="volume"></span><input type="range" data-k="soundVol" min="0.05" max="1" step="0.05"></label></div>
+  <div class="ev" id="musicRow"><span class="evhead"><label class="sw"><input type="checkbox" data-on="musicOn"><i></i></label><span data-t="music"></span></span></div>
+  <p data-t="soundP"></p>
+  <h4 data-t="spaceEvents"></h4>
+  <div class="ev" data-ev="meteor"><span class="evhead"><label class="sw"><input type="checkbox" data-on="meteorOn"><i></i></label>☄️ <span data-t="meteor"></span><b data-v="meteorEvery"></b></span>
+    <label class="evrow"><span data-t="every"></span><input type="range" data-k="meteorEvery" min="15" max="300" step="15"></label></div>
+  <div class="ev" data-ev="flare"><span class="evhead"><label class="sw"><input type="checkbox" data-on="flareOn"><i></i></label>☀️ <span data-t="flare"></span><b data-v="flareEvery"></b></span>
+    <label class="evrow"><span data-t="every"></span><input type="range" data-k="flareEvery" min="15" max="300" step="15"></label></div>
+  <div class="ev" data-ev="hole"><span class="evhead"><label class="sw"><input type="checkbox" data-on="holeOn"><i></i></label>🕳️ <span data-t="hole"></span><b data-v="holeEvery"></b></span>
+    <label class="evrow"><span data-t="every"></span><input type="range" data-k="holeEvery" min="15" max="300" step="15"></label></div>
+  <div class="row"><button data-a="try-meteor">☄️ <span data-t="tryNow"></span></button><button data-a="try-flare">☀️ <span data-t="tryNow"></span></button><button data-a="try-hole">🕳️ <span data-t="tryNow"></span></button></div>
+  <p data-t="eventsP"></p>
+  <p class="keys" data-t="keys"></p>
+  <div class="row"><button data-a="reset" data-t="reset"></button><button data-a="clear" data-t="clear"></button><span></span><button class="big" data-a="close" data-t="done"></button></div>
 </div></div>
+<div class="lang" id="lang">
+  <h2>Choose your language · เลือกภาษา<small>Explore the Solar System</small></h2>
+  <div class="opts">
+    <button data-lang="en" class="sel"><span class="fl">🇬🇧</span><b>English</b><small>Everything on screen in English</small></button>
+    <button data-lang="th"><span class="fl">🇹🇭</span><b>ภาษาไทย</b><small>ข้อความบนจอเป็นภาษาไทย</small></button>
+  </div>
+  <div class="tip"><kbd>←</kbd> <kbd>→</kbd> choose · เลือก &nbsp; <kbd>Enter</kbd> start · เริ่ม &nbsp; <span id="langCount"></span></div>
+</div>
 <a class="back" href="./">← Space Crayon</a>
 <script src="shared.js"></script>
 <script src="planets/planets.js"></script>
@@ -128,6 +157,44 @@
 <script>
 (() => {
 const S = SpaceCrayon, TAU = S.TAU, clamp = S.clamp, SND = window.SpaceSound;
+
+/* ---------- language: English or Thai, one at a time ----------
+   ?lang=en or ?lang=th (the Space Crayon page adds it after the language is picked there) skips the start screen.
+   A choice made in this tab is kept for reloads; ⚙️ Settings can switch at any time. */
+const LANG_KEY = 'spaceCrayon.lang', okLang = l => (l === 'en' || l === 'th' ? l : null);
+let LANG = okLang(new URLSearchParams(location.search).get('lang'));
+if (!LANG) try { LANG = okLang(sessionStorage.getItem(LANG_KEY)); } catch (_) {}
+const askLang = !LANG; if (!LANG) LANG = 'en';
+const L = (en, th) => (LANG === 'th' ? th : en);
+const STR = {
+  title: ['Explore the Solar System — Space Crayon', 'สำรวจระบบสุริยะ — Space Crayon'],
+  explored: ['Planets explored', 'สำรวจแล้ว'], explorers: ['explorers', 'นักสำรวจ'],
+  pickH: ['Who will fly this ship?', 'ใครจะขับยานลำนี้?'], pickP: ['Press <b>1–4</b> or a controller button', 'กด <b>1–4</b> หรือปุ่มบนจอย'],
+  settings: ['Settings', 'ตั้งค่า'], language: ['Language', 'ภาษา'],
+  maxShips: ['Max explorers', 'จำนวนยานสูงสุด'], maxShipsP: ['When full, the oldest ship leaves (first come, first served).', 'เมื่อเต็ม ยานลำแรกสุดจะออกไปก่อน (มาก่อนได้ก่อน)'],
+  demoShips: ['Sample ships at start', 'ยานตัวอย่างตอนเริ่ม'], demoShipsP: ['Added once when the page opens; no more after that.', 'เพิ่มครั้งเดียวตอนเปิดหน้า หลังจากนั้นไม่เพิ่มอีก'],
+  planetScale: ['Planet size', 'ขนาดดาวเคราะห์'], shipScale: ['Spaceship size', 'ขนาดยาน'], idleSec: ['Autopilot after no input', 'บินเองเมื่อไม่มีคนขับ'],
+  sound: ['Sound', 'เสียง'], allSound: ['🔊 All sound', '🔊 เสียงทั้งหมด'], volume: ['volume', 'ความดัง'], music: ['🎵 Background music', '🎵 เพลงพื้นหลัง'],
+  soundP: ['Sound starts after the first click or key press (a browser rule).', 'เสียงจะเริ่มหลังคลิกหรือกดปุ่มครั้งแรก (เป็นกฎของเบราว์เซอร์)'],
+  spaceEvents: ['Space events', 'เหตุการณ์ในอวกาศ'], meteor: ['Meteor shower', 'ฝนดาวตก'], flare: ['Solar flare', 'พายุสุริยะ'], hole: ['Black hole', 'หลุมดำ'],
+  every: ['every', 'ทุก'], tryNow: ['Try now', 'ลองเลย'],
+  eventsP: ['Use the switch to turn an event on or off. Only one event happens at a time.', 'กดสวิตช์เพื่อเปิดหรือปิด เกิดได้ทีละเหตุการณ์'],
+  keys: ['P1 <b>W A S D</b> · P2 <b>arrow keys</b> · P3 <b>I J K L</b> · P4 <b>numpad 8 4 5 6</b><br>USB controllers 1–4 fly P1–P4 (stick or D-pad).',
+         'P1 <b>W A S D</b> · P2 <b>ปุ่มลูกศร</b> · P3 <b>I J K L</b> · P4 <b>แป้นตัวเลข 8 4 5 6</b><br>จอย USB 1–4 ขับ P1–P4 (คันโยกหรือปุ่มทิศทาง)'],
+  reset: ['Reset', 'ค่าเริ่มต้น'], clear: ['Remove all ships', 'ลบยานทั้งหมด'], done: ['Done', 'เสร็จ']
+};
+const tr = k => L(STR[k][0], STR[k][1]);
+function applyLang() {
+  document.documentElement.lang = LANG; document.title = tr('title');
+  document.querySelectorAll('[data-t]').forEach(e => { e.innerHTML = tr(e.dataset.t); });
+  document.querySelectorAll('.cfg [data-a^="lang-"]').forEach(b => b.classList.toggle('on', b.dataset.a === 'lang-' + LANG));
+  if (typeof PL !== 'undefined') PL.forEach(p => { if (p.chip) p.chip.lastChild.textContent = L(p.en, p.th); });
+  if (typeof ui !== 'undefined') { ui.setLang(LANG); bCfg.title = L('Settings', 'ตั้งค่า'); bSnd.title = L('Sound on/off', 'เปิด/ปิดเสียง'); }
+  if (typeof picking !== 'undefined' && picking) drawPickBtns();
+  if (typeof renderSlots === 'function') { slotsHTML = ''; renderSlots(); }
+  if (typeof applyCfg === 'function') applyCfg('none');
+}
+function setLang(l) { LANG = okLang(l) || 'en'; try { sessionStorage.setItem(LANG_KEY, LANG); } catch (_) {} applyLang(); }
 
 /* ---------- settings (saved in this browser) ---------- */
 const CFG_KEY = 'spaceCrayon.explore.v1';
@@ -204,7 +271,7 @@ Object.keys(SPR).forEach(k => sprites[k] = new SpinSprite(k, SPR[k]));
 const SPIN = { jupiter: 16, saturn: 18 }; /* seconds per turn; others 30 */
 const spr = key => (sprites[key] && sprites[key].ok ? sprites[key] : null);
 const chipsEl = document.getElementById('chips'), seenEl = document.getElementById('seen'), countEl = document.getElementById('count');
-PL.forEach(p => { const c = document.createElement('div'); c.className = 'chip'; c.style.setProperty('--c', p.c); c.innerHTML = `<i></i>${p.th}`; chipsEl.appendChild(c); p.chip = c; p.visits = 0; });
+PL.forEach(p => { const c = document.createElement('div'); c.className = 'chip'; c.style.setProperty('--c', p.c); c.innerHTML = `<i></i>${L(p.en, p.th)}`; chipsEl.appendChild(c); p.chip = c; p.visits = 0; });
 
 let W, H, DPR, bg, twk, sun, sx, sy, sunR, moon, frame = 0, time = 0;
 const ships = [], parts = new S.Particles(3000), asteroids = [], rocks = [];
@@ -382,11 +449,12 @@ function drawPlanet(p) {
 function drawMoon(x, y) { const sp = spr('moon'); if (sp) sp.draw(ctx, x, y, moon.r); else moon.draw(ctx, x, y); }
 function drawLabel(p) {
   const y = p.y + (p.ring ? p.r * 2.25 * 0.26 + p.r * 0.5 : p.r) + 18;
-  ctx.save(); ctx.textAlign = 'center';
-  ctx.font = '600 13px Rajdhani, sans-serif'; if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
-  ctx.fillStyle = 'rgba(220,232,255,.85)'; ctx.fillText(p.en.toUpperCase(), p.x, y);
-  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-  ctx.font = '500 13px "Fredoka", sans-serif'; ctx.fillStyle = 'rgba(200,215,240,.6)'; ctx.fillText(p.th, p.x, y + 16);
+  ctx.save(); ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(220,232,255,.85)';
+  if (LANG === 'th') { ctx.font = '500 15px Mitr, "Fredoka", sans-serif'; ctx.fillText(p.th, p.x, y + 2); }
+  else {
+    ctx.font = '600 14px Rajdhani, sans-serif'; if ('letterSpacing' in ctx) ctx.letterSpacing = '3px';
+    ctx.fillText(p.en.toUpperCase(), p.x, y); if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  }
   ctx.restore();
 }
 
@@ -411,7 +479,7 @@ function drawTag(s) {
   ctx.fillStyle = pl.color; ctx.beginPath(); ctx.arc(s.x, y, r, 0, TAU); ctx.fill();
   ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.stroke();
   ctx.beginPath(); ctx.moveTo(s.x - 5, y + r - 1); ctx.lineTo(s.x + 5, y + r - 1); ctx.lineTo(s.x, y + r + 6); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#10131f'; ctx.font = '700 15px "Fredoka", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#10131f'; ctx.font = '700 15px "Fredoka", "Mitr", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(pl.n, s.x, y + 1);
   ctx.restore();
 }
@@ -452,12 +520,12 @@ let lastWhoosh = 0;
 const meteors = []; let shower = 0, meteorAcc = 0, flare = null, hole = null, caption = null;
 function schedule(k) { const e = CFG[EV[k].cfg]; EV[k].next = CFG[EV[k].on] && e > 0 ? time + e * (0.8 + Math.random() * 0.4) : Infinity; }
 const busy = () => shower > 0 || !!flare || !!hole;
-function showCaption(en, th) { caption = { en, th, t: 0 }; }
+function showCaption(en, th) { caption = { text: L(en, th), th: LANG === 'th', t: 0 }; }
 function startEvent(k) {
   SND[{ meteor: 'shower', flare: 'flare', hole: 'hole' }[k]]();
-  if (k === 'meteor') { shower = 9; showCaption('☄️ METEOR SHOWER', 'ฝนดาวตก!'); }
-  if (k === 'flare') { flare = { t: 0, a: (Math.random() - 0.5) * 1.1, hit: new Set() }; showCaption('☀️ SOLAR FLARE', 'พายุสุริยะ!'); }
-  if (k === 'hole') { hole = makeHole(); showCaption('🕳️ BLACK HOLE', 'หลุมดำ!'); }
+  if (k === 'meteor') { shower = 9; showCaption('☄️ METEOR SHOWER', '☄️ ฝนดาวตก!'); }
+  if (k === 'flare') { flare = { t: 0, a: (Math.random() - 0.5) * 1.1, hit: new Set() }; showCaption('☀️ SOLAR FLARE', '☀️ พายุสุริยะ!'); }
+  if (k === 'hole') { hole = makeHole(); showCaption('🕳️ BLACK HOLE', '🕳️ หลุมดำ!'); }
   schedule(k);
 }
 function endEvents() { shower = 0; flare = null; if (hole) { hole.t = Math.max(hole.t, 9.6); } }
@@ -633,11 +701,12 @@ function drawCaption(dt) {
   if (a <= 0) { caption = null; return; }
   ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center';
   ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 18;
-  ctx.font = `700 ${Math.round(clamp(H * 0.05, 26, 52))}px Rajdhani, sans-serif`; if ('letterSpacing' in ctx) ctx.letterSpacing = '6px';
-  ctx.fillStyle = '#fff'; ctx.fillText(caption.en, W / 2, H * 0.24 + (1 - Math.min(1, t / 0.4)) * 12);
-  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-  ctx.font = `600 ${Math.round(clamp(H * 0.03, 18, 30))}px "Fredoka", sans-serif`; ctx.fillStyle = '#ffd9a0';
-  ctx.fillText(caption.th, W / 2, H * 0.24 + clamp(H * 0.045, 24, 44));
+  const sz = Math.round(clamp(H * 0.05, 26, 52)), yy = H * 0.24 + (1 - Math.min(1, t / 0.4)) * 12;
+  if (caption.th) { ctx.font = `600 ${sz}px Mitr, "Fredoka", sans-serif`; ctx.fillStyle = '#ffe2b0'; ctx.fillText(caption.text, W / 2, yy); }
+  else {
+    ctx.font = `700 ${sz}px Rajdhani, sans-serif`; if ('letterSpacing' in ctx) ctx.letterSpacing = '6px';
+    ctx.fillStyle = '#fff'; ctx.fillText(caption.text, W / 2, yy); if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  }
   ctx.restore();
 }
 function events(dt) {
@@ -670,7 +739,7 @@ function loop(now) {
   for (let i = ships.length - 1; i >= 0; i--) if (ships[i].leaving != null && ships[i].leaving <= 0) ships.splice(i, 1);
   for (let i = fx.length - 1; i >= 0; i--) if ((fx[i].t += dt) > 2.6) fx.splice(i, 1);
   if (picking && (picking.left -= dt) <= 0) choose(null);
-  if (frame % 10 === 0) { renderSlots(); if (picking) pickT.textContent = `Autopilot in ${Math.ceil(picking.left)}s · บินเองใน ${Math.ceil(picking.left)} วินาที`; }
+  if (frame % 10 === 0) { renderSlots(); if (picking) pickT.textContent = L(`Autopilot in ${Math.ceil(picking.left)}s`, `บินเองใน ${Math.ceil(picking.left)} วินาที`); }
   for (const a of asteroids) { a.th += a.w * dt; if (a.th > a.lim) a.th = -a.lim; a.rot += dt * 0.5; }
   if ((nextComet -= dt) <= 0 && !comet) { comet = { x: W + 40, y: H * (0.08 + Math.random() * 0.3), vx: -(220 + Math.random() * 80), vy: 60 + Math.random() * 60 }; nextComet = 25 + Math.random() * 15; }
   if (comet) {
@@ -725,16 +794,19 @@ function nextPick() {
   picking.left = 25; SND.chime();
   const im = picking.img, k = Math.min(320 / im.width, 150 / im.height);
   pickPrev.width = im.width * k; pickPrev.height = im.height * k; pickPrev.getContext('2d').drawImage(im, 0, 0, pickPrev.width, pickPrev.height);
+  drawPickBtns();
+  pickT.textContent = '';
+  pickEl.classList.add('open');
+}
+function drawPickBtns() {
   pickBtns.innerHTML = '';
   PLAYERS.forEach(pl => {
     const b = document.createElement('button'); b.className = 'pbtn'; b.style.setProperty('--c', pl.color);
-    b.innerHTML = `<b>${pl.n}</b>Player ${pl.n}<small>${pl.hint}${pl.ship ? ' · replaces #' + pl.ship.id : ''}</small>`;
+    b.innerHTML = `<b>${pl.n}</b>${L('Player', 'ผู้เล่น')} ${pl.n}<small>${pl.hint}${pl.ship ? ' · ' + L('replaces #', 'แทนยาน #') + pl.ship.id : ''}</small>`;
     b.onclick = () => choose(pl); pickBtns.appendChild(b);
   });
-  const a = document.createElement('button'); a.className = 'pbtn auto'; a.innerHTML = '<b>0</b>Autopilot<small>บินเอง</small>'; a.onclick = () => choose(null); pickBtns.appendChild(a);
-  const x = document.createElement('button'); x.className = 'pbtn x'; x.innerHTML = '<b>✕</b><small>Esc · cancel</small>'; x.onclick = () => choose('x'); pickBtns.appendChild(x);
-  pickT.textContent = '';
-  pickEl.classList.add('open');
+  const a = document.createElement('button'); a.className = 'pbtn auto'; a.innerHTML = `<b>0</b>${L('Autopilot', 'บินเอง')}<small>${L('flies by itself', 'ไม่มีคนขับ')}</small>`; a.onclick = () => choose(null); pickBtns.appendChild(a);
+  const x = document.createElement('button'); x.className = 'pbtn x'; x.innerHTML = `<b>✕</b><small>Esc · ${L('cancel', 'ยกเลิก')}</small>`; x.onclick = () => choose('x'); pickBtns.appendChild(x);
 }
 function choose(pl) {
   if (!picking) return;
@@ -753,7 +825,7 @@ addEventListener('keydown', e => {
 let slotsHTML = '';
 function renderSlots() {
   const h = PLAYERS.map(pl => {
-    const s = pl.ship, st = !s ? 'free · ว่าง' : s.mode === 'pilot' ? `✈️ #${s.id}` : `💤 #${s.id} autopilot`;
+    const s = pl.ship, st = !s ? L('free', 'ว่าง') : s.mode === 'pilot' ? `✈️ #${s.id}` : `💤 #${s.id} ${L('autopilot', 'บินเอง')}`;
     return `<div class="pslot ${s ? (s.mode === 'pilot' ? 'on' : 'auto') : ''}" style="--c:${pl.color}"><i>${pl.n}</i>${st} <small>${pl.hint}</small></div>`;
   }).join('');
   if (h !== slotsHTML) slotsEl.innerHTML = slotsHTML = h;
@@ -761,8 +833,8 @@ function renderSlots() {
 
 /* ---------- settings panel ---------- */
 const cfgEl = document.getElementById('cfg');
-const every = v => (v <= 0 ? 'Off · ปิด' : v < 60 ? v + ' s' : (v % 60 ? (v / 60).toFixed(1) : v / 60) + ' min');
-const fmt = { maxShips: v => v, planetScale: v => Math.round(v * 100) + '%', shipScale: v => Math.round(v * 100) + '%', idleSec: v => v + ' s', demoShips: v => (v ? v : 'None · ไม่มี'), soundVol: v => Math.round(v * 100) + '%', meteorEvery: every, flareEvery: every, holeEvery: every };
+const every = v => (v <= 0 ? L('Off', 'ปิด') : v < 60 ? v + L(' s', ' วินาที') : (v % 60 ? (v / 60).toFixed(1) : v / 60) + L(' min', ' นาที'));
+const fmt = { maxShips: v => v, planetScale: v => Math.round(v * 100) + '%', shipScale: v => Math.round(v * 100) + '%', idleSec: v => v + L(' s', ' วินาที'), demoShips: v => (v ? v : L('None', 'ไม่มี')), soundVol: v => Math.round(v * 100) + '%', meteorEvery: every, flareEvery: every, holeEvery: every };
 let lT;
 function applyCfg(key) {
   cfgEl.querySelectorAll('input[data-k]').forEach(i => { i.value = CFG[i.dataset.k]; });
@@ -781,19 +853,42 @@ cfgEl.addEventListener('change', e => { const k = e.target.dataset.on; if (!k) r
 cfgEl.addEventListener('click', e => {
   const a = e.target.closest('[data-a]'); if (e.target === cfgEl) cfgEl.classList.remove('open'); if (!a) return;
   if (a.dataset.a === 'close') cfgEl.classList.remove('open');
+  if (a.dataset.a.startsWith('lang-')) setLang(a.dataset.a.slice(5));
   if (a.dataset.a.startsWith('try-')) { cfgEl.classList.remove('open'); endEvents(); startEvent(a.dataset.a.slice(4)); }
   if (a.dataset.a === 'reset') { Object.assign(CFG, DEF); saveCfg(); applyCfg(); }
   if (a.dataset.a === 'clear') { PLAYERS.forEach(unbind); ships.forEach(s => { if (s.leaving == null) { s.leaving = 1; puff(s, '#cfe3ff', 20); } }); updateCount(); }
 });
 
-const ui = S.setupShipInput(newShip, { letterKeys: false });
-const bCfg = document.createElement('button'); bCfg.className = 'sc-btn'; bCfg.textContent = '⚙️'; bCfg.title = 'Settings · ตั้งค่า';
+const ui = S.setupShipInput(newShip, { letterKeys: false, lang: LANG });
+const bCfg = document.createElement('button'); bCfg.className = 'sc-btn'; bCfg.textContent = '⚙️';
 bCfg.onclick = () => { applyCfg('none'); cfgEl.classList.add('open'); };
 ui.bar.insertBefore(bCfg, ui.bar.lastChild);
-const bSnd = document.createElement('button'); bSnd.className = 'sc-btn'; bSnd.title = 'Sound on/off · เปิด/ปิดเสียง';
+const bSnd = document.createElement('button'); bSnd.className = 'sc-btn';
 bSnd.onclick = () => { CFG.soundOn = CFG.soundOn ? 0 : 1; saveCfg(); applyCfg('soundOn'); };
 ui.bar.insertBefore(bSnd, bCfg);
-applyCfg('none'); renderSlots(); Object.keys(EV).forEach(schedule);
+applyLang(); Object.keys(EV).forEach(schedule);
+
+/* language start screen (only when no language came with the link): English is picked; it starts by itself after 30 s */
+if (askLang) {
+  const el = document.getElementById('lang'), btns = [...el.querySelectorAll('button[data-lang]')], cnt = document.getElementById('langCount');
+  let sel = 'en', left = 30, done = false;
+  const mark = () => { btns.forEach(b => b.classList.toggle('sel', b.dataset.lang === sel)); setLang(sel); };
+  const go = () => {
+    if (done) return; done = true; clearInterval(tick); setLang(sel); removeEventListener('keydown', keys, true);
+    el.classList.add('gone'); setTimeout(() => el.classList.remove('open'), 500);
+  };
+  const keys = e => {
+    if (e.code === 'ArrowLeft' || e.code === 'ArrowRight' || e.code === 'KeyA' || e.code === 'KeyD') { sel = sel === 'en' ? 'th' : 'en'; mark(); }
+    else if (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') go();
+    else if (e.code === 'Digit1') { sel = 'en'; mark(); go(); } else if (e.code === 'Digit2') { sel = 'th'; mark(); go(); }
+    else return;
+    e.preventDefault(); e.stopImmediatePropagation();
+  };
+  addEventListener('keydown', keys, true);
+  btns.forEach(b => b.onclick = () => { sel = b.dataset.lang; mark(); go(); });
+  const tick = setInterval(() => { left--; cnt.textContent = `${left} s`; if (left <= 0) go(); }, 1000);
+  cnt.textContent = `${left} s`; el.classList.add('open');
+}
 /* a few sample ships when the page opens (Settings: "Sample ships at start"; ?demo=0 for none). No more are added after that. */
 const nDemo = new URLSearchParams(location.search).get('demo') === '0' ? 0 : CFG.demoShips;
 for (let i = 0; i < nDemo; i++) setTimeout(() => addShip(S.kidShip(301 + i * 13), null), 300 + i * 1200);
