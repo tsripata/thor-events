@@ -105,12 +105,61 @@
   .cfg .sw input:checked + i::after { transform: translateX(20px); }
   .cfg h4 { margin: 22px 0 0; font-size: 17px; padding-top: 14px; border-top: 1px solid #f0e2cf; }
   .cfg .sc2-card { max-height: 92vh; overflow-y: auto; }
+  .cfg .langs { display: flex; gap: 8px; margin-top: 8px; }
+  .cfg .langs button.on { background: #ff8c1a; border-color: #ff8c1a; color: #fff; }
+  /* start screen: pick the guide's language */
+  .lang { position: fixed; inset: 0; z-index: 35; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+    background: radial-gradient(ellipse at center, rgba(4,8,26,.35), rgba(2,3,10,.85)); color: #fff; font-family: "Fredoka", "Mitr", sans-serif; transition: opacity .6s; }
+  .lang.open { display: flex; }
+  .lang.gone { opacity: 0; pointer-events: none; }
+  .lang h2 { margin: 0; font: 700 clamp(30px, 5vw, 54px) "Fredoka", "Mitr", sans-serif; text-align: center; text-shadow: 0 4px 30px rgba(0,0,0,.7); }
+  .lang h2 small { display: block; font: 600 clamp(14px, 1.6vw, 18px) "Rajdhani", sans-serif; letter-spacing: .3em; color: rgba(207,227,255,.65); text-transform: uppercase; margin-top: 6px; }
+  .lang .opts { display: flex; gap: clamp(14px, 3vw, 36px); flex-wrap: wrap; justify-content: center; }
+  .lang button { width: clamp(220px, 26vw, 320px); padding: 26px 20px 22px; border-radius: 28px; cursor: pointer; color: #fff; font-family: inherit;
+    background: rgba(12,18,44,.75); border: 2px solid rgba(255,255,255,.2); backdrop-filter: blur(8px); transition: transform .2s, box-shadow .2s, border-color .2s; }
+  .lang button .fl { display: block; font-size: clamp(48px, 6vw, 72px); line-height: 1; }
+  .lang button b { display: block; font-size: clamp(26px, 3vw, 36px); font-weight: 600; margin-top: 10px; }
+  .lang button small { display: block; font-size: 15px; color: rgba(207,227,255,.6); margin-top: 4px; }
+  .lang button.sel { border-color: #ffd21a; box-shadow: 0 0 0 4px rgba(255,210,26,.25), 0 0 40px rgba(255,210,26,.35); transform: scale(1.06); }
+  .lang .tip { font: 600 15px "Fredoka", "Mitr", sans-serif; color: rgba(207,227,255,.6); text-align: center; }
+  .lang .tip kbd { font: 700 13px "Rajdhani", sans-serif; background: rgba(255,255,255,.12); border-radius: 6px; padding: 1px 7px; }
+  .lang .voices { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; font: 600 16px "Fredoka", sans-serif; color: rgba(207,227,255,.75); }
+  .lang .voices button { width: auto; padding: 10px 18px; border-radius: 999px; font-size: 17px; font-weight: 600; }
+  .lang .voices button small { display: inline; margin: 0 0 0 6px; font-size: 13px; }
+  .lang .voices.hide { visibility: hidden; }
+  /* the AI-butler voice gets a holographic ship-computer look */
+  html[lang=th] .gtop small, html[lang=th] .hud { letter-spacing: .02em; }
+  .guide.butler { border-top-color: #3ee0ff; background: linear-gradient(160deg, rgba(4,30,48,.85), rgba(2,10,22,.82)); box-shadow: 0 14px 50px rgba(0,0,0,.5), 0 0 30px rgba(62,224,255,.3), inset 0 0 40px rgba(62,224,255,.08); }
+  .guide.butler .gtop small { color: #7feaff; }
+  .guide.butler .ghi { color: #a8f0ff; }
+  .guide.butler .glines li.now { box-shadow: inset 3px 0 0 #3ee0ff; }
+  .guide.butler .gfoot .wave i { background: #3ee0ff; }
+  /* webcam: hidden behind a tiny icon in the bottom-right corner */
+  .camIcon { position: fixed; right: 5px; bottom: 5px; z-index: 22; width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(255,255,255,.07); font-size: 12px; line-height: 24px; opacity: .35; transition: opacity .2s; }
+  .camIcon:hover, .camIcon.on { opacity: 1; background: rgba(255,140,26,.85); }
+  .camBox { position: fixed; right: 12px; bottom: 36px; z-index: 22; width: min(400px, 42vw); display: none; border-radius: 18px; overflow: hidden;
+    background: #0a0e22; border: 2px solid rgba(255,255,255,.25); box-shadow: 0 12px 40px rgba(0,0,0,.6); font-family: "Fredoka", "Mitr", sans-serif; }
+  .camBox.on { display: block; }
+  .camView { position: relative; aspect-ratio: 16/9; background: #000; }
+  .camView video { width: 100%; height: 100%; object-fit: fill; display: block; }
+  .camGuide { position: absolute; left: 15%; right: 15%; top: 10%; bottom: 10%; border: 2px dashed rgba(255,210,26,.95); border-radius: 10px; box-shadow: 0 0 0 999px rgba(0,0,0,.4); }
+  .camCount { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 96px "Fredoka", sans-serif; color: #ffd21a; text-shadow: 0 4px 20px rgba(0,0,0,.8); pointer-events: none; }
+  .camFlash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  .camBox.snap .camFlash { animation: camfl .5s ease-out; }
+  @keyframes camfl { from { opacity: 1; } to { opacity: 0; } }
+  .camTip { padding: 7px 10px 0; font-size: 13px; color: rgba(255,255,255,.7); text-align: center; }
+  .camTip kbd { font: 700 12px "Rajdhani", sans-serif; background: rgba(255,255,255,.15); border-radius: 5px; padding: 0 6px; color: #ffd21a; }
+  .camRow { display: flex; gap: 6px; padding: 8px 10px 10px; }
+  .camRow button { font: 600 14px "Fredoka", "Mitr", sans-serif; color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 7px 12px; cursor: pointer; }
+  .camRow button:hover { background: rgba(255,255,255,.2); }
+  .camRow button.go { flex: 1; background: #ff8c1a; border-color: #ff8c1a; }
 </style>
 </head>
 <body>
 <canvas id="c" class="full"></canvas>
 <canvas id="hud2d" class="full"></canvas>
-<div class="hud">Planets explored · สำรวจแล้ว <b id="seen">0</b>/8<div class="chips" id="chips"></div></div>
+<div class="hud"><span id="seenLbl">Planets explored</span> <b id="seen">0</b>/8<div class="chips" id="chips"></div></div>
 <div class="topbar">
   <button class="pill auto" id="modePill" title="Autopilot on/off (P)">🤖 Autopilot · บินอัตโนมัติ</button>
 </div>
@@ -119,11 +168,30 @@
   <p class="ghi"></p>
   <div class="gstats"></div>
   <ol class="glines"></ol>
-  <div class="gfoot"><button id="gAgain">🔁 ฟังอีกครั้ง <small>I</small></button><span id="gNote"></span><span class="wave"><i></i><i></i><i></i><i></i></span></div>
+  <div class="gfoot"><button id="gAgain">🔁 Listen again <small>I</small></button><span id="gNote"></span><span class="wave"><i></i><i></i><i></i><i></i></span></div>
 </div>
 
 <img class="jtLogo" src="../auction/jittamett-logo.png?v=20261010" alt="Jittamett Family">
 <div class="loading" id="loading">🚀 Getting the rocket ready… · กำลังเตรียมยาน<div class="bar"><i id="loadBar"></i></div><small>Galaxy Flight</small></div>
+<div class="lang" id="lang">
+  <h2>Choose your language · เลือกภาษา<small>Galaxy Flight</small></h2>
+  <div class="opts">
+    <button data-lang="en" class="sel"><span class="fl">🇬🇧</span><b>English</b><small>Planet guide in English</small></button>
+    <button data-lang="th"><span class="fl">🇹🇭</span><b>ภาษาไทย</b><small>ไกด์เล่าเรื่องดาวเป็นภาษาไทย</small></button>
+  </div>
+  <div class="voices" id="voiceRow">Voice:
+    <button data-voice="zoe">👩‍🚀 Zoe<small>friendly guide</small></button>
+    <button data-voice="butler">🎩 AI Butler<small>calm British computer</small></button>
+  </div>
+  <div class="tip"><kbd>←</kbd> <kbd>→</kbd> language · <kbd>↑</kbd> <kbd>↓</kbd> voice · <kbd>Enter</kbd> start · <span id="langCount"></span></div>
+</div>
+<button class="camIcon" id="camIcon" title="Camera: take a photo of a drawing · กล้องถ่ายรูปยาน">📸</button>
+<div class="camBox" id="camBox">
+  <div class="camView"><video playsinline muted></video><div class="camGuide"></div><div class="camCount"></div><div class="camFlash"></div></div>
+  <div class="camTip" id="camTip"></div>
+  <div class="camRow"><button class="go" id="camSnap"></button><button id="camUp" title="Upload a photo">📁</button><button id="camX" title="Close">✕</button></div>
+</div>
+<input type="file" id="camFile" accept="image/*" style="display:none">
 <div class="sc2 cfg" id="cfg"><div class="sc2-card">
   <h3>⚙️ Settings · ตั้งค่า</h3>
   <label>Turning speed · ความไวในการเลี้ยว <b data-v="turn"></b><input type="range" data-k="turn" min="0.4" max="2" step="0.05"></label>
@@ -143,7 +211,10 @@
   <div class="ev" data-ev="sound"><span class="evhead"><label class="sw"><input type="checkbox" data-on="soundOn"><i></i></label>🔊 All sound · เสียงทั้งหมด<b data-v="soundVol"></b></span>
     <label class="evrow">volume · ความดัง<input type="range" data-k="soundVol" min="0.05" max="1" step="0.05"></label></div>
   <div class="ev" id="musicRow"><span class="evhead"><label class="sw"><input type="checkbox" data-on="musicOn"><i></i></label>🎵 Background music · เพลงพื้นหลัง</span></div>
-  <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="voiceOn"><i></i></label>🗣️ Thai planet guide voice · เสียงไกด์ภาษาไทย</span></div>
+  <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="voiceOn"><i></i></label>🗣️ Planet guide voice · เสียงไกด์</span></div>
+  <div class="langs"><button data-a="lang-en">🇬🇧 English</button><button data-a="lang-th">🇹🇭 ภาษาไทย</button></div>
+  <div class="langs"><button data-a="voice-zoe">👩‍🚀 Zoe (friendly)</button><button data-a="voice-butler">🎩 AI Butler (British)</button></div>
+  <p>The English guide has two voices. Thai always uses the Thai guide voice. · ภาษาไทยใช้เสียงไกด์ภาษาไทย</p>
   <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="guideStop"><i></i></label>🛰️ Circle each new planet while the guide talks · บินวนรอบดาวตอนฟังไกด์</span></div>
   <p>Sound starts after the first click or key press (a browser rule). · เสียงจะเริ่มหลังคลิกหรือกดปุ่มครั้งแรก</p>
   <h4>Space events · เหตุการณ์ในอวกาศ</h4>
@@ -154,7 +225,7 @@
   <div class="row"><button data-a="try-meteor">☄️ Try now</button><button data-a="try-hole">🕳️ Try now</button></div>
   <p class="keys">Fly: <b>W A S D</b> or arrow keys · <b>Shift</b> turbo · <b>C</b> change view · <b>F</b> full screen<br>
     Autopilot: <b>P</b> on/off · <b>1–8</b> or click a planet at the top to fly there · <b>0</b> grand tour<br>
-    Planets: <b>L</b> or <b>Enter</b> near a planet to circle it · <b>I</b> hear the Thai guide again · <b>X</b> close the guide<br>
+    Planets: <b>L</b> or <b>Enter</b> near a planet to circle it · <b>I</b> hear the guide again · <b>X</b> close the guide<br>
     A USB controller works too: stick or D-pad to steer, <b>A</b> or right trigger for turbo, <b>Y</b> autopilot.</p>
   <p>Planet pictures · ภาพดาวเคราะห์: <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener" style="color:inherit">Solar System Scope</a>, CC BY 4.0.</p>
   <div class="row"><button data-a="reset">Reset · ค่าเริ่มต้น</button><button data-a="progress">Start over · เริ่มใหม่</button><span></span><button class="big" data-a="close">Done · เสร็จ</button></div>
@@ -171,7 +242,7 @@ const frame = () => new Promise(r => requestAnimationFrame(r));
 
 /* ---------- settings (saved in this browser) ---------- */
 const CFG_KEY = 'spaceCrayon.fly.v3';
-const DEF = { turn: 1, speed: 1, idleSec: 60, invert: 0, cockpit: 1, bloom: 1, soundOn: 1, soundVol: 0.7, musicOn: 1, voiceOn: 1, guideStop: 1, tilt: 0, tiltSens: 1, meteorOn: 0, meteorEvery: 90, holeOn: 0, holeEvery: 150 };
+const DEF = { turn: 1, speed: 1, idleSec: 60, invert: 0, cockpit: 1, bloom: 1, soundOn: 1, soundVol: 0.7, musicOn: 1, voiceOn: 1, guideStop: 1, voice: 'zoe', tilt: 0, tiltSens: 1, meteorOn: 0, meteorEvery: 90, holeOn: 0, holeEvery: 150 };
 const CFG = { ...DEF };
 try {
   const old = localStorage.getItem(CFG_KEY) ? null : JSON.parse(localStorage.getItem('spaceCrayon.fly.v2') || localStorage.getItem('spaceCrayon.fly.v1') || 'null');
@@ -179,6 +250,12 @@ try {
   Object.assign(CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}'));
 } catch (_) {}
 const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); } catch (_) {} };
+
+/* ---------- language: picked on the start screen every time (English first); ?lang=th or ?lang=en skips the picker ---------- */
+const LANG_Q = new URLSearchParams(location.search).get('lang');
+let LANG = LANG_Q === 'th' ? 'th' : 'en';
+const L = (en, th) => (LANG === 'th' ? th : en);
+const pn = p => (LANG === 'th' ? p.th : p.en);
 
 /* ---------- input: W A S D / arrows, Shift = turbo, USB controller 1 ---------- */
 const KEYS = { up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], turbo: ['ShiftLeft', 'ShiftRight'] };
@@ -366,6 +443,19 @@ const GUIDE = {
       ['ที่นี่มีลมแรงที่สุดในระบบสุริยะ เร็วกว่าเครื่องบินเจ็ตเสียอีก', 'It has the fastest winds in the solar system, faster than a jet plane.'],
       ['ดาวเนปจูนต้องใช้เวลาหนึ่งร้อยหกสิบห้าปี กว่าจะวิ่งรอบดวงอาทิตย์ครบหนึ่งรอบ', 'It takes one hundred and sixty-five years to go once around the Sun.'],
       ['สีน้ำเงินสวยๆ มาจากแก๊สมีเทนเหมือนดาวยูเรนัส', 'Its deep blue colour comes from methane, like Uranus.']] }
+};
+
+/* the English guide: same facts as the Thai lines above (their English halves), read by the voice in audio/en/ */
+const TH_STAT = ['ขนาด', 'ดวงจันทร์', 'อุณหภูมิ', 'รอบดวงอาทิตย์'];
+const GUIDE_EN = {
+  mercury: { hi: 'Welcome to Mercury!', stats: [['📏', 'Smallest planet', 'size'], ['🌙', 'No moons', 'moons'], ['🌡️', '430° / −180°C', 'day / night'], ['📅', '88 days', '1 year']] },
+  venus: { hi: 'Welcome to Venus!', stats: [['📏', 'About Earth size', 'size'], ['🌙', 'No moons', 'moons'], ['🌡️', '465°C', 'hottest planet'], ['📅', '225 days', '1 year']] },
+  earth: { hi: "We're back home on Earth!", stats: [['📏', '5th biggest', 'size'], ['🌙', '1 moon', 'moons'], ['🌡️', 'About 15°C', 'just right'], ['📅', '365 days', '1 year']] },
+  mars: { hi: 'Welcome to Mars!', stats: [['📏', 'Half of Earth', 'size'], ['🌙', '2 moons', 'moons'], ['🌡️', 'About −60°C', 'cold'], ['📅', '687 days', '1 year']] },
+  jupiter: { hi: 'Wow! This is Jupiter.', stats: [['📏', 'Biggest planet', 'size'], ['🌙', '90+ moons', 'moons'], ['🌡️', 'About −110°C', 'cold'], ['📅', '12 Earth years', '1 year']] },
+  saturn: { hi: 'Here is Saturn, the planet with the most beautiful rings!', stats: [['📏', '2nd biggest', 'size'], ['🌙', '200+ moons', 'moons'], ['🌡️', 'About −140°C', 'very cold'], ['📅', '29 Earth years', '1 year']] },
+  uranus: { hi: 'Welcome to Uranus!', stats: [['📏', '3rd biggest', 'size'], ['🌙', '28 moons', 'moons'], ['🌡️', 'About −195°C', 'icy cold'], ['📅', '84 Earth years', '1 year']] },
+  neptune: { hi: 'Here is Neptune, the very last planet!', stats: [['📏', '4th biggest', 'size'], ['🌙', '16 moons', 'moons'], ['💨', '2,000 km/h winds', 'windiest'], ['📅', '165 Earth years', '1 year']] }
 };
 
 scene.add(new T.AmbientLight(0x8090b0, 0.22));
@@ -652,18 +742,23 @@ const chipsEl = document.getElementById('chips'), seenEl = document.getElementBy
 const modePill = document.getElementById('modePill'), guideEl = document.getElementById('guide');
 PL.forEach((p, i) => {
   const c = document.createElement('div'); c.className = 'chip'; c.style.setProperty('--c', p.c); c.title = `Autopilot to ${p.en} (${i + 1})`;
-  c.innerHTML = `<i></i>${p.th}<kbd>${i + 1}</kbd>`; c.onclick = () => flyTo(p); chipsEl.appendChild(c); p.chip = c;
+  c.onclick = () => flyTo(p); chipsEl.appendChild(c); p.chip = c;
 });
 
-/* The guide reads each planet aloud in Thai. It plays the recorded voice in audio/th/ first,
-   then the browser's own Thai voice, and if neither can play it moves through the lines on a timer. */
+/* The guide reads each planet aloud in the chosen language. It plays the recorded voice in audio/th/ or audio/en/ first,
+   then the browser's own voice for that language, and if neither can play it moves through the lines on a timer. */
 const gq = s => guideEl.querySelector(s), gLines = gq('.glines'), gNote = document.getElementById('gNote');
 const SPEECH = 'speechSynthesis' in window ? window.speechSynthesis : null;
-let guide = null, thVoice = null;
+let guide = null, thVoice = null, enVoice = null;
 function pickVoice() {
-  const th = SPEECH.getVoices().filter(v => /^th/i.test(v.lang));
+  const vs = SPEECH.getVoices(), th = vs.filter(v => /^th/i.test(v.lang)), en = vs.filter(v => /^en/i.test(v.lang));
   thVoice = th.find(v => /natural|online|premwadee|niwat|kanya|google/i.test(v.name)) || th[0] || null;
+  gbVoice = en.find(v => /en-GB/i.test(v.lang) && /daniel|arthur|george|male|google uk english male/i.test(v.name)) || en.find(v => /en-GB/i.test(v.lang)) || null;
+  enVoice = en.find(v => /natural|online|samantha|aria|jenny|google us/i.test(v.name)) || en.find(v => /en-US/i.test(v.lang)) || en[0] || null;
 }
+let gbVoice = null;
+const butler = () => LANG === 'en' && CFG.voice === 'butler';
+const langVoice = () => (LANG === 'th' ? thVoice : butler() ? (gbVoice || enVoice) : enVoice);
 if (SPEECH) { pickVoice(); SPEECH.addEventListener?.('voiceschanged', pickVoice); }
 function stopVoice() {
   if (guide && guide.audio) { guide.audio.onended = guide.audio.onerror = null; guide.audio.pause(); guide.audio = null; }
@@ -686,7 +781,7 @@ function speakFrom(k) {
   if (!guide || guide.mode !== 'speech') return;
   if (k >= guide.parts.length) return guideDone();
   const u = new SpeechSynthesisUtterance(guide.parts[k]), g = guide;
-  u.lang = 'th-TH'; u.voice = thVoice; u.rate = 0.95; u.pitch = 1.08; u.volume = CFG.soundVol;
+  u.lang = L('en-US', 'th-TH'); u.voice = langVoice(); u.rate = butler() ? 0.92 : 0.95; u.pitch = butler() ? 0.85 : 1.08; u.volume = CFG.soundVol;
   u.onstart = () => { if (guide === g) { setLine(k); guideEl.classList.add('talking'); } };
   u.onend = () => { if (guide === g) speakFrom(k + 1); };
   u.onerror = e => { if (guide === g && e.error !== 'interrupted' && e.error !== 'canceled') textMode(); };
@@ -695,23 +790,24 @@ function speakFrom(k) {
 function trySpeech() {
   if (!guide || guide.mode !== 'mp3') return;
   guide.audio = null;
-  if (SPEECH && thVoice && navigator.userActivation?.hasBeenActive !== false) { guide.mode = 'speech'; SPEECH.cancel(); speakFrom(0); }
-  else textMode(SPEECH && !thVoice ? 'อ่านตามได้เลย · read along' : '');
+  if (SPEECH && langVoice() && navigator.userActivation?.hasBeenActive !== false) { guide.mode = 'speech'; SPEECH.cancel(); speakFrom(0); }
+  else textMode(SPEECH && !langVoice() ? L('Read along', 'อ่านตามได้เลย') : '');
 }
 function openGuide(p) {
   const G = GUIDE[p.key]; if (!G) return;
   stopVoice(); p.guideT = time;
   guideEl.style.setProperty('--c', p.c);
-  gq('h3').textContent = p.th; gq('.gtop small').textContent = p.en; gq('.ghi').textContent = G.hi;
-  gq('.gstats').innerHTML = G.stats.map(([i, th, en]) => `<div>${i} ${th}<small>${en}</small></div>`).join('');
-  gLines.innerHTML = G.lines.map(([th, en]) => `<li>${th}<small>${en}</small></li>`).join('');
+  const th = LANG === 'th', E = GUIDE_EN[p.key], hi = th ? G.hi : E.hi, lines = G.lines.map(l => (th ? l[0] : l[1]));
+  gq('h3').textContent = pn(p); gq('.gtop small').textContent = th ? 'ไกด์ดาวเคราะห์' : butler() ? 'Ship computer' : 'Planet guide'; guideEl.classList.toggle('butler', butler()); gq('.ghi').textContent = hi;
+  gq('.gstats').innerHTML = (th ? G.stats.map(([i, a], k) => [i, a, i === '💨' ? 'ลมแรงที่สุด' : TH_STAT[k]]) : E.stats).map(([i, a, b]) => `<div>${i} ${a}<small>${b}</small></div>`).join('');
+  gLines.innerHTML = lines.map(t => `<li>${t}</li>`).join('');
   gNote.textContent = ''; guideEl.scrollTop = 0; guideEl.classList.add('on');
-  const parts = [G.hi, ...G.lines.map(l => l[0])], w = parts.map(s => s.length + 12), sum = w.reduce((a, b) => a + b);
+  const parts = [hi, ...lines], w = parts.map(s => s.length + 12), sum = w.reduce((a, b) => a + b);
   let acc = 0; const ends = w.map(x => (acc += x) / sum);
   guide = { p, parts, ends, k: -1, t: 0, mode: 'mp3', closeAt: 0 };
   setLine(0);
   if (!CFG.voiceOn || !CFG.soundOn) return textMode();
-  const a = new Audio(`audio/th/${p.key}.mp3`), g = guide; a.volume = CFG.soundVol; g.audio = a;
+  const a = new Audio(LANG === 'th' ? `audio/th/${p.key}.mp3` : `audio/en/${butler() ? 'butler' : 'zoe'}/${p.key}.mp3`), g = guide; a.volume = CFG.soundVol; g.audio = a;
   a.onended = () => { if (guide === g) guideDone(); };
   a.onerror = () => { if (guide === g) trySpeech(); };
   a.play().then(() => { if (guide === g) guideEl.classList.add('talking'); }).catch(() => { if (guide === g && g.audio === a) { a.onerror = null; trySpeech(); } });
@@ -733,6 +829,25 @@ function updateGuide(dt) {
   else if (g.p.pos.distanceTo(ship.pos) > g.p.r * 10 + 260 && !(park && park.p === g.p)) closeGuide();
 }
 gq('#gClose').onclick = closeGuide;
+
+/* switch every language-dependent label; a guide that is open restarts in the new language */
+function setLang(l) {
+  LANG = l === 'th' ? 'th' : 'en';
+  document.documentElement.lang = LANG;
+  document.getElementById('seenLbl').textContent = L('Planets explored', 'สำรวจแล้ว');
+  PL.forEach((p, i) => { p.chip.innerHTML = `<i></i>${pn(p)}<kbd>${i + 1}</kbd>`; p.chip.title = L(`Autopilot to ${p.en}`, `บินอัตโนมัติไป${p.th}`) + ` (${i + 1})`; });
+  document.getElementById('gAgain').innerHTML = L('🔁 Listen again', '🔁 ฟังอีกครั้ง') + ' <small>I</small>';
+  document.querySelectorAll('[data-a^="lang-"]').forEach(b => b.classList.toggle('on', b.dataset.a === 'lang-' + LANG));
+  if (typeof camText === 'function') camText();
+  if (guide) openGuide(guide.p);
+}
+/* English guide voice: Zoe or the AI butler (remembered in this browser) */
+function setVoice(v, hear) {
+  CFG.voice = v === 'butler' ? 'butler' : 'zoe'; saveCfg();
+  document.querySelectorAll('[data-a^="voice-"]').forEach(b => b.classList.toggle('on', b.dataset.a === 'voice-' + CFG.voice));
+  document.querySelectorAll('[data-voice]').forEach(b => b.classList.toggle('sel', b.dataset.voice === CFG.voice));
+  if (hear && guide) openGuide(guide.p);
+}
 document.getElementById('gAgain').onclick = () => guide && openGuide(guide.p);
 function guideKey() {
   if (guide) return openGuide(guide.p);
@@ -746,7 +861,7 @@ function landKey() {
   if (canLand(near)) parkAt(near); else showCaption('🛰️ FLY CLOSER TO A PLANET', 'บินเข้าไปใกล้ดาวก่อน แล้วกด L');
 }
 let caption = null;
-const showCaption = (en, th) => { caption = { en, th, t: 0 }; };
+const showCaption = (en, th, sub) => { caption = { en, th, sub, t: 0 }; };
 const fx = [];
 const flash = (c, k = 1) => fx.push({ t: 0, c, k, a: Math.random() * TAU });
 function resetProgress() {
@@ -757,7 +872,7 @@ function arrive(p) {
   p.chip.classList.add('on', 'pop'); setTimeout(() => p.chip.classList.remove('pop'), 600);
   const n = PL.filter(q => q.visits).length; seenEl.textContent = n;
   SND.ding(0); SND.chime();
-  if (n === PL.length) { setTimeout(() => { showCaption('🏆 ALL PLANETS EXPLORED!', 'สำรวจครบทุกดวงแล้ว เก่งมาก!'); flash('#ffd21a', 1); SND.join(); }, 1500); }
+  if (n === PL.length) { setTimeout(() => { showCaption('🏆 ALL PLANETS EXPLORED!', 'สำรวจครบทุกดวงแล้ว เก่งมาก!', 'Great job, space explorer!'); flash('#ffd21a', 1); SND.join(); }, 1500); }
   if (park || (auto && apDest === p)) return;
   if (CFG.guideStop) parkAt(p, { tour: auto });
   else openGuide(p);
@@ -779,7 +894,7 @@ function toggleAuto() {
 function flyTo(p) {
   if (park && park.p === p) return openGuide(p);
   endPark(); setAuto(true, p); SND.chime();
-  showCaption(`🤖 FLYING TO ${p.en.toUpperCase()}`, `กำลังบินไป${p.th}`);
+  showCaption(`🤖 FLYING TO ${p.en.toUpperCase()}`, `กำลังบินไป${p.th}`, `Next stop: ${p.en}!`);
 }
 
 /* ---------- landing: stop in front of a planet so the whole of it is in view, then the guide talks ---------- */
@@ -795,7 +910,7 @@ function parkAt(p, o = {}) {
   park = { p, dir: dir.clone(), D, t: 0, tour: !!o.tour, talked: false, doneT: 0 };
   setAuto(false); ship.turbo = 0;
   if (!p.visits) arrive(p);
-  showCaption(`🛰️ ARRIVED AT ${p.en.toUpperCase()}`, `มาถึง${p.th}แล้ว! บินวนรอบดาวให้ดูชัดๆ`);
+  showCaption(`🛰️ ARRIVED AT ${p.en.toUpperCase()}`, `มาถึง${p.th}แล้ว! บินวนรอบดาวให้ดูชัดๆ`, `Let's circle ${p.en} and take a good look!`);
   SND.chime();
 }
 function endPark() { if (!park) return; park = null; }
@@ -819,7 +934,7 @@ function parkFly(dt) {
   /* after the guide: the grand tour moves on; a player stays until they steer, or the idle autopilot takes over */
   if (P.talked && !guide) {
     if (!P.doneT) P.doneT = time;
-    if (P.tour || time - Math.max(P.doneT, lastInput) > CFG.idleSec) { apTarget = p; endPark(); setAuto(true); showCaption('🤖 NEXT PLANET', 'ไปดาวดวงต่อไปกัน!'); }
+    if (P.tour || time - Math.max(P.doneT, lastInput) > CFG.idleSec) { apTarget = p; endPark(); setAuto(true); showCaption('🤖 NEXT PLANET', 'ไปดาวดวงต่อไปกัน!', 'On to the next planet!'); }
   }
 }
 
@@ -888,7 +1003,7 @@ function fly(dt) {
   /* don't fly into planets: slide around them */
   for (const b of bodies()) {
     const d = ship.pos.distanceTo(b.pos), minD = b.r * 1.12 + 2.5;
-    if (b.sun && d < SUN_R * 1.9 && time - hotT > 6) { hotT = time; showCaption('☀️ TOO HOT!', 'ร้อนเกินไป! หันกลับเร็ว'); }
+    if (b.sun && d < SUN_R * 1.9 && time - hotT > 6) { hotT = time; showCaption('☀️ TOO HOT!', 'ร้อนเกินไป! หันกลับเร็ว', 'Turn back, quick!'); }
     if (d < minD) { tmp.copy(ship.pos).sub(b.pos).normalize(); ship.pos.copy(b.pos).addScaledVector(tmp, minD); bonk(0.6); }
   }
   /* asteroids */
@@ -1024,7 +1139,7 @@ function updateHole(dt) {
       ship.pos.copy(p.pos).addScaledVector(dir, p.r * (p.ring ? 4 : 3.2) + 20);
       const look = p.pos.clone().sub(ship.pos).normalize(); ship.yaw = Math.atan2(-look.x, -look.z) + 0.5; ship.pitch = 0;
       flash('#c9b8ff', 1); SND.close(); setTimeout(() => SND.pop(0), 200); ship.shake = 1;
-      showCaption('✨ WHOOSH!', `ออกมาใกล้${p.th}`); h.t = Math.max(h.t, 14);
+      showCaption('✨ WHOOSH!', `ออกมาใกล้${p.th}`, `We popped out near ${p.en}!`); h.t = Math.max(h.t, 14);
     }
     if (h.warpT > 1.8) h.warp = 0;
   }
@@ -1054,9 +1169,10 @@ function drawLabels(dashTop) {
     if (PL.some(q => q !== p && camera.position.distanceTo(q.pos) < dp && (() => { const t = toScreen(q.pos); return t.front && Math.hypot(t.x - s.x, t.y - s.y) < screenR(q.pos, q.r); })())) continue;
     g2.globalAlpha = a;
     g2.font = '600 13px Rajdhani, sans-serif'; if ('letterSpacing' in g2) g2.letterSpacing = '3px';
-    g2.fillStyle = 'rgba(220,232,255,.9)'; g2.fillText(p.en.toUpperCase() + (p.visits ? ' ✓' : ''), s.x, y);
+    if (LANG === 'th') { g2.font = '600 14px "Fredoka", "Mitr", sans-serif'; if ('letterSpacing' in g2) g2.letterSpacing = '0px'; }
+    g2.fillStyle = 'rgba(220,232,255,.9)'; g2.fillText(pn(p).toUpperCase() + (p.visits ? ' ✓' : ''), s.x, y);
     if ('letterSpacing' in g2) g2.letterSpacing = '0px';
-    g2.font = '500 13px "Fredoka", "Mitr", sans-serif'; g2.fillStyle = 'rgba(200,215,240,.65)'; g2.fillText(p.th, s.x, y + 16);
+    g2.font = '500 13px "Fredoka", "Mitr", sans-serif'; 
   }
   g2.restore();
 }
@@ -1087,7 +1203,7 @@ function drawTarget(dashTop) {
     const tx = clamp(-Math.cos(a) * 60, -60, 60), ty = -Math.sin(a) * 34;
     g2.textAlign = 'center'; g2.font = '700 15px "Fredoka", "Mitr", sans-serif'; g2.fillStyle = '#fff';
     g2.shadowColor = 'rgba(0,0,0,.8)'; g2.shadowBlur = 6;
-    g2.fillText(`${next.th}`, tx, ty); g2.font = '600 12px Rajdhani, sans-serif'; g2.fillStyle = next.c; g2.fillText(`${next.en.toUpperCase()} · ${dist} km`, tx, ty + 14);
+    g2.fillText(pn(next), tx, ty); g2.font = '600 12px Rajdhani, sans-serif'; g2.fillStyle = next.c; g2.fillText(L(`${next.en.toUpperCase()} · ${dist} km`, `${dist} กม.`), tx, ty + 14);
   }
   g2.restore();
 }
@@ -1149,7 +1265,7 @@ function drawCockpit() {
     const sg = g2.createLinearGradient(cx - gr, 0, cx + gr, 0); sg.addColorStop(0, '#4ee06c'); sg.addColorStop(0.6, '#ffd21a'); sg.addColorStop(1, '#ff5a5a');
     g2.strokeStyle = sg; g2.beginPath(); g2.arc(cx, cy, gr, Math.PI * 0.8, Math.PI * (0.8 + 1.4 * f)); g2.stroke();
     g2.textAlign = 'center'; g2.fillStyle = '#fff'; g2.font = `700 ${Math.round(gr * 0.55)}px Rajdhani, sans-serif`; g2.fillText(Math.round(ship.speed * 10), cx, cy + gr * 0.18);
-    g2.font = '600 10px Rajdhani, Mitr, sans-serif'; g2.fillStyle = 'rgba(200,220,255,.7)'; g2.fillText('KM/S · ความเร็ว', cx, cy + gr * 0.62);
+    g2.font = '600 10px Rajdhani, Mitr, sans-serif'; g2.fillStyle = 'rgba(200,220,255,.7)'; g2.fillText(L('KM/S · SPEED', 'กม./วินาที'), cx, cy + gr * 0.62);
   }
   /* radar: top-down map, your nose points up */
   {
@@ -1175,8 +1291,8 @@ function drawCockpit() {
     roundRect(bx, by, bw, bh, 10); g2.fillStyle = 'rgba(8,12,30,.9)'; g2.fill(); g2.strokeStyle = park ? '#ffd21a' : SHIP_COLOR; g2.lineWidth = 2; g2.stroke();
     g2.textAlign = 'center';
     if (park) {
-      g2.font = '600 15px Fredoka, Mitr, sans-serif'; g2.fillStyle = '#ffd21a'; g2.fillText(`🛰️ ${park.p.th}`, mid, by + bh * 0.45);
-      g2.font = '600 10px Rajdhani, Mitr, sans-serif'; g2.fillStyle = 'rgba(255,230,180,.8)'; g2.fillText('ORBITING · W A S D ไปต่อ', mid, by + bh * 0.8);
+      g2.font = '600 15px Fredoka, Mitr, sans-serif'; g2.fillStyle = '#ffd21a'; g2.fillText(`🛰️ ${pn(park.p)}`, mid, by + bh * 0.45);
+      g2.font = '600 10px Rajdhani, Mitr, sans-serif'; g2.fillStyle = 'rgba(255,230,180,.8)'; g2.fillText(L('ORBITING · W A S D TO GO ON', 'บินวนรอบ · กด W A S D ไปต่อ'), mid, by + bh * 0.8);
     } else if (ship.img) {
       const im = ship.img, k = Math.min((bw - 20) / im.width, (bh - 10) / im.height), w = im.width * k, h = im.height * k;
       g2.save(); g2.translate(mid, by + bh / 2); g2.rotate(Math.sin(time * 2) * 0.04); g2.drawImage(im, -w / 2, -h / 2 + Math.sin(time * 3) * 1.5, w, h); g2.restore();
@@ -1218,10 +1334,12 @@ function drawCaption(dt) {
   if (a <= 0) { caption = null; return; }
   g2.save(); g2.globalAlpha = a; g2.textAlign = 'center'; g2.shadowColor = 'rgba(0,0,0,.85)'; g2.shadowBlur = 18;
   g2.font = `700 ${Math.round(clamp(H * 0.05, 26, 52))}px Rajdhani, sans-serif`; if ('letterSpacing' in g2) g2.letterSpacing = '6px';
+  if (LANG === 'th') { const m = /^(\p{Extended_Pictographic}\uFE0F?)/u.exec(caption.en); g2.font = `600 ${Math.round(clamp(H * 0.05, 26, 52))}px "Fredoka", "Mitr", sans-serif`; if ('letterSpacing' in g2) g2.letterSpacing = '0px'; g2.fillStyle = '#fff'; g2.fillText((m ? m[1] + ' ' : '') + caption.th, W / 2, H * 0.3 + (1 - Math.min(1, t / 0.4)) * 12); g2.restore(); return; }
   g2.fillStyle = '#fff'; g2.fillText(caption.en, W / 2, H * 0.3 + (1 - Math.min(1, t / 0.4)) * 12);
   if ('letterSpacing' in g2) g2.letterSpacing = '0px';
   g2.font = `600 ${Math.round(clamp(H * 0.03, 18, 30))}px "Fredoka", "Mitr", sans-serif`; g2.fillStyle = '#ffd9a0';
-  g2.fillText(caption.th, W / 2, H * 0.3 + clamp(H * 0.045, 24, 44));
+  const sub = LANG === 'th' ? caption.th : caption.sub;
+  if (sub) g2.fillText(sub, W / 2, H * 0.3 + clamp(H * 0.045, 24, 44));
   g2.restore();
 }
 function drawHud(dt) {
@@ -1242,20 +1360,22 @@ function drawHud(dt) {
   }
   if (!park && !auto && view === 0) { const n = nearestPlanet(); if (canLand(n) && Math.sin(time * 3) > -0.5) {
     g2.save(); g2.textAlign = 'center'; g2.font = '600 17px Fredoka, Mitr, sans-serif'; g2.fillStyle = '#ffd21a'; g2.shadowColor = 'rgba(0,0,0,.8)'; g2.shadowBlur = 6;
-    g2.fillText(`🛰️ กด L เพื่อบินวนรอบ${n.th} · press L to orbit`, W / 2, H / 2 + 70); g2.restore(); } }
+    g2.fillText(L(`🛰️ Press L to circle ${n.en}`, `🛰️ กด L เพื่อบินวนรอบ${n.th}`), W / 2, H / 2 + 70); g2.restore(); } }
   if (auto && Math.sin(time * 4) > -0.3) {
     g2.save(); g2.textAlign = 'center'; g2.font = '700 15px Rajdhani, sans-serif'; if ('letterSpacing' in g2) g2.letterSpacing = '4px';
-    g2.fillStyle = 'rgba(159,211,255,.85)'; g2.fillText(apDest ? `AUTOPILOT → ${apDest.en.toUpperCase()} · W A S D TO TAKE OVER` : 'AUTOPILOT · PRESS W A S D TO FLY', W / 2, H / 2 - 56); g2.restore();
+    g2.fillStyle = 'rgba(159,211,255,.85)'; g2.fillText(apDest ? L(`AUTOPILOT → ${apDest.en.toUpperCase()} · W A S D TO TAKE OVER`, `บินอัตโนมัติไป${apDest.th} · กด W A S D เพื่อบินเอง`) : L('AUTOPILOT · PRESS W A S D TO FLY', 'บินอัตโนมัติ · กด W A S D เพื่อบินเอง'), W / 2, H / 2 - 56); g2.restore();
   }
   drawFx(dt);
   drawCaption(dt);
 }
 
 /* ---------- main loop ---------- */
-let lastT = performance.now(), slotT = 0, padY = false;
+let lastT = performance.now(), slotT = 0, padY = false, started = false;
 function loop(now) {
   const dt = clamp((now - lastT) / 1000, 0, 0.05); lastT = now; time += dt;
-  fly(dt); events(dt); placeCamera();
+  if (started) { fly(dt); events(dt); }
+  else { ship.yaw += dt * 0.05; euler.set(ship.pitch, ship.yaw, 0); ship.q.setFromEuler(euler); ship.fwd.set(0, 0, -1).applyQuaternion(ship.q); ship.up.set(0, 1, 0).applyQuaternion(ship.q); ship.right.set(1, 0, 0).applyQuaternion(ship.q); }
+  placeCamera();
   skyGroup.position.copy(camera.position);
   starMat.uniforms.time.value = time; starMat.uniforms.px.value = DPR;
   sun.rotation.y += dt * 0.02; sunTex.offset.x = (sunTex.offset.x + dt * 0.003) % 1;
@@ -1274,12 +1394,14 @@ function loop(now) {
   belt.rotation.y = time * 0.004;
   parts.update(dt); updateDust(); updateGuide(dt);
   { const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [], y = pads.some(gp => gp.buttons[3] && gp.buttons[3].pressed);
-    if (y && !padY) toggleAuto(); padY = y; }
+    if (y && !padY && started) toggleAuto(); padY = y; }
   SND.engine(park ? 0.15 : auto ? 0.4 : 0.7 + ship.turbo * 2);
   if ((slotT -= dt) <= 0) {
     slotT = 0.25;
     modePill.className = 'pill ' + (park ? 'park' : auto ? 'auto' : 'manual');
-    modePill.innerHTML = park ? `🛰️ Orbiting · บินวนรอบ${park.p.th} <small>W A S D</small>` : auto ? `🤖 Autopilot${apDest ? ' → ' + apDest.th : ' · บินอัตโนมัติ'} <small>P</small>` : '🕹️ You are flying! · หนูกำลังบิน <small>P = AUTO</small>';
+    modePill.innerHTML = park ? L(`🛰️ Circling ${park.p.en}`, `🛰️ บินวนรอบ${park.p.th}`) + ' <small>W A S D</small>'
+      : auto ? (apDest ? `🤖 ${L('Autopilot', 'บินอัตโนมัติ')} → ${pn(apDest)}` : L('🤖 Autopilot', '🤖 บินอัตโนมัติ')) + ' <small>P</small>'
+      : L('🕹️ You are flying!', '🕹️ หนูกำลังบิน') + ' <small>P = AUTO</small>';
   }
   bloom.enabled = !!CFG.bloom;
   composer.render(dt);
@@ -1311,12 +1433,14 @@ cfgEl.addEventListener('click', e => {
   if (a.dataset.a === 'tilt-center') { tiltCenter(); showCaption('📱 CENTERED', 'ตั้งศูนย์แล้ว'); }
   if (a.dataset.a === 'reset') { Object.assign(CFG, DEF); saveCfg(); applyCfg(); tiltOff(); }
   if (a.dataset.a === 'progress') { cfgEl.classList.remove('open'); resetProgress(); placeAtEarth(); endEvents(); }
+  if (a.dataset.a.startsWith('lang-')) setLang(a.dataset.a.slice(5));
+  if (a.dataset.a.startsWith('voice-')) setVoice(a.dataset.a.slice(6), true);
 });
 
 /* buttons: one ship for everyone, so no drawing, camera, upload or surprise ship; just the flight controls */
 const ui = (() => {
   const st = document.createElement('style');
-  st.textContent = `.sc-bar{position:fixed;right:16px;bottom:16px;display:flex;gap:8px;z-index:20;transition:opacity .4s}.sc-bar.idle{opacity:0;pointer-events:none}
+  st.textContent = `.sc-bar{position:fixed;right:38px;bottom:16px;display:flex;gap:8px;z-index:20;transition:opacity .4s}.sc-bar.idle{opacity:0;pointer-events:none}
   .sc-btn{font:600 16px "Fredoka","Mitr",system-ui,sans-serif;color:#fff;background:rgba(12,16,34,.62);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:10px 16px;cursor:pointer;backdrop-filter:blur(8px)}
   .sc-btn:hover{background:rgba(40,52,96,.8)}`;
   document.head.appendChild(st);
@@ -1344,7 +1468,7 @@ const bAuto = document.createElement('button'); bAuto.className = 'sc-btn'; bAut
 bAuto.onclick = toggleAuto; ui.bar.insertBefore(bAuto, bView);
 modePill.onclick = toggleAuto;
 addEventListener('keydown', e => {
-  if (typing(e) || e.repeat || combo(e)) return;
+  if (typing(e) || e.repeat || combo(e) || !started || cam.open) return;
   if (e.code === 'KeyC') bView.onclick();
   if (e.code === 'KeyF') ui.fullscreen();
   if (e.code === 'KeyP') toggleAuto();
@@ -1358,14 +1482,115 @@ addEventListener('keydown', e => {
 CFG.tilt = 0;                                  /* tilt steering always starts off; switch it on in Settings for this visit */
 applyCfg('none'); Object.keys(EV).forEach(schedule);
 
+/* ---------- webcam: a tiny 📸 in the corner opens the camera; hold the drawing in the yellow box and press Space ---------- */
+const cam = { open: false, stream: null, count: 0, timer: null, prevView: 0, backT: null };
+const camBox = document.getElementById('camBox'), camIcon = document.getElementById('camIcon'), camVideo = camBox.querySelector('video');
+const camCountEl = camBox.querySelector('.camCount'), camFile = document.getElementById('camFile');
+function camText() {
+  document.getElementById('camTip').innerHTML = L('Hold the drawing so the paper fills the yellow box · <kbd>Space</kbd> = photo', 'ถือรูปวาดให้กระดาษเต็มกรอบสีเหลือง · กด <kbd>Space</kbd> เพื่อถ่าย');
+  document.getElementById('camSnap').textContent = L('📸 Take photo', '📸 ถ่ายรูป');
+}
+async function camOpen() {
+  if (cam.open) return;
+  cam.open = true; camBox.classList.add('on'); camIcon.classList.add('on'); camText(); held.clear();
+  if (!navigator.mediaDevices?.getUserMedia) { showCaption('📸 NO CAMERA', 'ไม่พบกล้อง', 'Use 📁 to upload a photo instead'); return; }
+  try {
+    cam.stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    if (!cam.open) return camStopStream();
+    camVideo.srcObject = cam.stream; await camVideo.play();
+    if (camVideo.videoWidth) camBox.querySelector('.camView').style.aspectRatio = camVideo.videoWidth + '/' + camVideo.videoHeight;
+  } catch (_) { showCaption('📸 CAMERA BLOCKED', 'กล้องถูกปิดกั้น', 'Allow the camera in Chrome, or use 📁 upload'); }
+}
+function camStopStream() { if (cam.stream) cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; camVideo.srcObject = null; }
+function camClose() {
+  cam.open = false; clearInterval(cam.timer); cam.count = 0; camCountEl.textContent = '';
+  camBox.classList.remove('on'); camIcon.classList.remove('on'); camStopStream();
+}
+/* the new drawing becomes the ship: side view for a few seconds so everyone sees it, then back to the cockpit */
+function useDrawing(img) {
+  if (!img) { showCaption('🤔 NO DRAWING FOUND', 'ไม่เจอรูปวาด ลองใหม่นะ', 'Try again with the paper filling the box'); return false; }
+  setShipImage(img); burst(ship.pos.clone().addScaledVector(ship.fwd, 8), 80, ['#ffd21a', '#ff5a5a', '#4ee06c', '#3ea8ff'], 18, 1.2, 1.4);
+  flash('#ffd21a', 1); SND.join(); showCaption('🚀 NEW SPACESHIP!', 'ยานลำใหม่มาแล้ว!', 'Your drawing is flying in space!');
+  clearTimeout(cam.backT); if (view === 0) { cam.prevView = 0; setView(1); cam.backT = setTimeout(() => setView(cam.prevView), 7000); }
+  return true;
+}
+function camShoot() {
+  const vw = camVideo.videoWidth, vh = camVideo.videoHeight; if (!vw) return;
+  const c = S.canvas(vw * 0.7, vh * 0.8);
+  c.getContext('2d').drawImage(camVideo, vw * 0.15, vh * 0.1, vw * 0.7, vh * 0.8, 0, 0, c.width, c.height);
+  camBox.classList.remove('snap'); void camBox.offsetWidth; camBox.classList.add('snap'); SND.shutter();
+  if (useDrawing(S.extractDrawing(c))) setTimeout(camClose, 600);
+}
+/* Space starts a 3-2-1 so the child can hold still; Space again during the countdown snaps right away */
+function camSnap() {
+  if (!cam.stream) return;
+  if (cam.count) { clearInterval(cam.timer); cam.count = 0; camCountEl.textContent = ''; return camShoot(); }
+  cam.count = 3; camCountEl.textContent = 3; SND.ding(0);
+  cam.timer = setInterval(() => {
+    if (--cam.count > 0) { camCountEl.textContent = cam.count; SND.ding(0); }
+    else { clearInterval(cam.timer); camCountEl.textContent = ''; camShoot(); }
+  }, 900);
+}
+function camLoad(f) {
+  if (!f || !f.type.startsWith('image/')) return;
+  const url = URL.createObjectURL(f), im = new Image();
+  im.onload = () => { if (useDrawing(S.extractDrawing(im)) && cam.open) camClose(); URL.revokeObjectURL(url); };
+  im.src = url;
+}
+camIcon.onclick = () => (cam.open ? camClose() : camOpen());
+document.getElementById('camX').onclick = camClose;
+document.getElementById('camSnap').onclick = camSnap;
+document.getElementById('camUp').onclick = () => camFile.click();
+camFile.onchange = () => { camLoad(camFile.files[0]); camFile.value = ''; };
+[camIcon, camBox].forEach(el => el.addEventListener('click', () => document.activeElement?.blur?.()));
+addEventListener('keydown', e => {
+  if (!cam.open || typing(e) || combo(e)) return;
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) camSnap(); }
+  if (e.code === 'Escape') camClose();
+});
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); camLoad([...e.dataTransfer.files].find(f => f.type.startsWith('image/'))); });
+
 /* one crayon ship, starting on autopilot; any key takes over */
 setShipImage(S.kidShip(301)); placeAtEarth(); setAuto(true);
+setLang(LANG);
 await loaded();
 document.getElementById('loading').classList.add('done');
 lastT = performance.now();
 requestAnimationFrame(loop);
+
+/* ---------- start screen: English is picked unless someone chooses Thai; it starts by itself after 30 s ---------- */
+const langEl = document.getElementById('lang'), langBtns = [...langEl.querySelectorAll('.opts button')], langCount = document.getElementById('langCount');
+function startGame(l) {
+  if (started) return;
+  setLang(l); started = true; lastInput = time; clearInterval(langTimer);
+  langEl.classList.add('gone'); setTimeout(() => langEl.classList.remove('open'), 700);
+  removeEventListener('keydown', langKey, true);
+  SND.chime(); showCaption('🚀 LET\'S GO!', 'ออกเดินทางกันเลย!', 'Next stop: the planets!');
+}
+let langSel = 'en', langLeft = 30, langTimer = null;
+const langShow = () => { langBtns.forEach(b => b.classList.toggle('sel', b.dataset.lang === langSel)); document.getElementById('voiceRow').classList.toggle('hide', langSel !== 'en'); langCount.textContent = `starts in ${langSel === 'th' ? 'ภาษาไทย' : 'English'} in ${langLeft}s`; };
+function langKey(e) {
+  if (combo(e)) return;
+  if (/Arrow(Left|Right)|Tab|KeyA|KeyD/.test(e.code)) { langSel = langSel === 'en' ? 'th' : 'en'; langLeft = 30; langShow(); }
+  else if (e.code === 'Enter' || e.code === 'Space' || e.code === 'NumpadEnter') startGame(langSel);
+  else if (e.code === 'KeyT') startGame('th');
+  else if (e.code === 'KeyE') startGame('en');
+  else if (e.code === 'KeyV' || e.code === 'ArrowUp' || e.code === 'ArrowDown') { setVoice(CFG.voice === 'zoe' ? 'butler' : 'zoe'); langLeft = 30; langShow(); }
+  else if (e.code === 'KeyF') ui.fullscreen();
+  else return;
+  e.preventDefault(); e.stopImmediatePropagation();
+}
+langBtns.forEach(b => b.onclick = () => startGame(b.dataset.lang));
+langEl.querySelectorAll('[data-voice]').forEach(b => b.onclick = () => { setVoice(b.dataset.voice); langLeft = 30; langShow(); });
+setVoice(CFG.voice);
+if (LANG_Q === 'th' || LANG_Q === 'en') started = true;
+else {
+  langEl.classList.add('open'); langShow(); addEventListener('keydown', langKey, true);
+  langTimer = setInterval(() => { if (--langLeft <= 0) startGame(langSel); else langShow(); }, 1000);
+}
 /* for testing from the browser console */
-window.GalaxyFlight = { ship, PL, tilt, cfg: CFG, startEvent, setView, flyTo, toggleAuto, parkAt, openGuide, get auto() { return auto; }, get park() { return park; }, get guide() { return guide; }, get time() { return time; } };
+window.GalaxyFlight = { ship, PL, tilt, cfg: CFG, setLang, setVoice, startGame, camOpen, camClose, useDrawing, get lang() { return LANG; }, startEvent, setView, flyTo, toggleAuto, parkAt, openGuide, get auto() { return auto; }, get park() { return park; }, get guide() { return guide; }, get time() { return time; } };
 })();
 </script>
 </body>
