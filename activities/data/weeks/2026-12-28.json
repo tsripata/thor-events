@@ -95,6 +95,36 @@
       "image": null,
       "video": null,
       "pick": false
+    },
+    {
+      "title": "Emporium / EmQuartier / Emsphere kids' countdown",
+      "section": "weekday",
+      "category": "music",
+      "date": "Thursday December 31",
+      "time": "From 8pm",
+      "location": "EM District, Sukhumvit (Phrom Phong)",
+      "price": "Free",
+      "why": "A kids' countdown with mini concerts and a Winter Wonderland parade, done earlier than the midnight crowds.",
+      "tip": "Leave before the main midnight crush; BTS gets packed.",
+      "link": "https://www.bkkfamilies.com/blog/christmas-in-bangkok-with-kids",
+      "image": null,
+      "video": null,
+      "pick": false
+    },
+    {
+      "title": "Sesame Street Christmas at Central Embassy — New Year weekend",
+      "section": "weekend",
+      "category": "workshop",
+      "date": "Saturday–Sunday January 2–3",
+      "time": "Mall hours",
+      "location": "Central Embassy, Ploenchit",
+      "price": "Play zone free; workshops bookable",
+      "why": "One more go at the Cookie Monster workshop and ball pit before it closes January 10.",
+      "tip": null,
+      "link": "https://www.timeout.com/bangkok/news/sesame-street-bangkok-110626",
+      "image": null,
+      "video": null,
+      "pick": false
     }
   ]
 }

@@ -125,6 +125,66 @@
       "image": null,
       "video": null,
       "pick": false
+    },
+    {
+      "title": "Bambini Villa — Santa's Merry Town",
+      "section": "weekday",
+      "category": "play",
+      "date": "Thursday–Sunday December 24–27",
+      "time": "Check listing",
+      "location": "Bambini Villa, Bangkok",
+      "price": "Check listing",
+      "why": "A Santa village made for small kids, with a proper Santa meeting.",
+      "tip": "Book a slot; Christmas Eve fills first.",
+      "link": "https://www.bkkfamilies.com/blog/christmas-in-bangkok-with-kids",
+      "image": null,
+      "video": null,
+      "pick": false
+    },
+    {
+      "title": "Sesame Street Christmas Day choir at Central Embassy",
+      "section": "weekday",
+      "category": "music",
+      "date": "Friday December 25",
+      "time": "7–8pm",
+      "location": "Front Yard, Central Embassy",
+      "price": "Free",
+      "why": "Live Christmas choir under a 15-metre tree, plus the Sesame Street play zone upstairs before the show.",
+      "tip": "Do the 6th-floor play zone first, then come down at 7pm.",
+      "link": "https://www.timeout.com/bangkok/news/sesame-street-bangkok-110626",
+      "image": null,
+      "video": null,
+      "pick": false
+    },
+    {
+      "title": "Sesame Street workshops at Central Embassy — holiday weekend",
+      "section": "weekend",
+      "category": "workshop",
+      "date": "Saturday–Sunday December 26–27",
+      "time": "Mall hours",
+      "location": "Central Embassy, Ploenchit",
+      "price": "Play zone free; workshops bookable",
+      "why": "Cookie Monster workshop or ornament making on a quiet post-Christmas weekend.",
+      "tip": null,
+      "link": "https://www.timeout.com/bangkok/news/sesame-street-bangkok-110626",
+      "image": null,
+      "video": null,
+      "pick": false
+    },
+    {
+      "title": "Jimmy Liao picture-book exhibition",
+      "section": "weekend",
+      "category": "art",
+      "date": "Saturday–Sunday December 26–27 (to January 28)",
+      "time": "From 10am",
+      "location": "River City Bangkok",
+      "price": "฿100",
+      "why": "A calm, colourful break after the Christmas rush.",
+      "tip": null,
+      "link": "https://www.amarintv.com/prnews/news/564703",
+      "image": null,
+      "video": null,
+      "pick": false
     }
   ]
 }
