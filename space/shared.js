@@ -610,14 +610,28 @@ function setupShipInput(onShip, o = {}) {
     if (stream) stream.getTracks().forEach(t => t.stop());
     stream = null; video.srcObject = null; camBox.classList.remove('on'); bCam.classList.remove('big'); remember(false);
   }
-  async function snap() {
-    if (!stream) { if (await camStart()) toast(lang ? T('Camera on · press Space to take the photo', 'เปิดกล้องแล้ว · กด Space เพื่อถ่ายรูป') : 'Camera on · press Space to take the photo · กด Space เพื่อถ่าย'); return; }
-    const vw = video.videoWidth, vh = video.videoHeight; if (!vw) return;
+  /* one photo of the yellow box: flash + shutter sound, returns the cut-out ship or null */
+  function shot() {
+    const vw = video.videoWidth, vh = video.videoHeight; if (!vw) return null;
     const c = canvas(vw * 0.7, vh * 0.8);
     c.getContext('2d').drawImage(video, vw * 0.15, vh * 0.1, vw * 0.7, vh * 0.8, 0, 0, c.width, c.height);
     camBox.classList.remove('snap'); void camBox.offsetWidth; camBox.classList.add('snap');
     if (G.SpaceSound && G.SpaceSound.shutter) G.SpaceSound.shutter();
-    deliver(extractDrawing(c), 'camera');
+    return extractDrawing(c);
+  }
+  async function snap() {
+    if (!stream) { if (await camStart()) toast(lang ? T('Camera on · press Space to take the photo', 'เปิดกล้องแล้ว · กด Space เพื่อถ่ายรูป') : 'Camera on · press Space to take the photo · กด Space เพื่อถ่าย'); return; }
+    if (video.videoWidth) deliver(shot(), 'camera');
+  }
+  /* photo right now for a station key: turns the camera on if needed (waits for it to settle), returns the ship or null */
+  async function grab() {
+    const wasOn = !!stream;
+    if (!wasOn && !(await camStart())) return null;
+    for (let i = 0; i < 60 && !video.videoWidth; i++) await new Promise(r => setTimeout(r, 50));
+    if (!wasOn) await new Promise(r => setTimeout(r, 700));   /* let the camera adjust its light first */
+    const img = shot();
+    if (!img) toast(T('Hmm, no drawing found', 'ไม่เจอรูปวาด'));
+    return img;
   }
   bCam.onclick = () => (stream ? camStop() : camStart());
   camBox.querySelector('.sc-cam-x').onclick = camStop;
@@ -693,7 +707,7 @@ function setupShipInput(onShip, o = {}) {
   } catch (_) {}
 
   const setLang = l => { lang = l === 'en' || l === 'th' ? l : null; relabel(); };
-  return { toast, bar, fullscreen: bFs.onclick, snap, camStart, camStop, setLang };
+  return { toast, bar, fullscreen: bFs.onclick, snap, grab, camStart, camStop, setLang };
 }
 
 G.SpaceCrayon = { TAU, clamp, lerp, smooth, hex, mix, rng, Noise, glow, drawGlow, planetTexture, Sphere, makeSpaceBackground, makeTwinklers, drawTwinklers, Particles, kidShip, extractDrawing, cropAlpha, Ship, setupShipInput, KID_COLORS, canvas };

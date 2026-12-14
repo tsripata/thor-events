@@ -28,6 +28,7 @@
   .back { position: fixed; left: 18px; bottom: 16px; z-index: 10; color: rgba(255,255,255,.55); font: 600 14px "Fredoka", "Mitr", sans-serif; text-decoration: none; }
   .fleet span { color: rgba(255,255,255,.5); font-size: 14px; }
   .pslots { display: flex; gap: 8px; }
+  .sc-toasts { top: 140px !important; }
   .pslot { display: flex; align-items: center; gap: 8px; font: 600 14px "Fredoka", "Mitr", sans-serif; color: rgba(255,255,255,.5);
     background: rgba(10,14,32,.5); border: 1px solid rgba(255,255,255,.12); border-radius: 999px; padding: 4px 12px 4px 4px; width: max-content; transition: all .3s; }
   .pslot i { font-style: normal; width: 26px; height: 26px; border-radius: 50%; background: var(--c); color: #10131f; display: grid; place-items: center; font-weight: 700; opacity: .45; }
@@ -120,6 +121,8 @@
   <div class="langs"><button data-a="lang-en">🇬🇧 English</button><button data-a="lang-th">🇹🇭 ภาษาไทย</button></div>
   <label><span data-t="maxShips"></span> <b data-v="maxShips"></b><input type="range" data-k="maxShips" min="1" max="40" step="1"></label>
   <p data-t="maxShipsP"></p>
+  <label><span data-t="playSec"></span> <b data-v="playSec"></b><input type="range" data-k="playSec" min="30" max="600" step="30"></label>
+  <p data-t="playSecP"></p>
   <label><span data-t="demoShips"></span> <b data-v="demoShips"></b><input type="range" data-k="demoShips" min="0" max="6" step="1"></label>
   <p data-t="demoShipsP"></p>
   <label><span data-t="planetScale"></span> <b data-v="planetScale"></b><input type="range" data-k="planetScale" min="0.5" max="2" step="0.05"></label>
@@ -169,9 +172,10 @@ const L = (en, th) => (LANG === 'th' ? th : en);
 const STR = {
   title: ['Explore the Solar System — Space Crayon', 'สำรวจระบบสุริยะ — Space Crayon'],
   explored: ['Planets explored', 'สำรวจแล้ว'], explorers: ['explorers', 'นักสำรวจ'],
-  pickH: ['Who will fly this ship?', 'ใครจะขับยานลำนี้?'], pickP: ['Press <b>1–4</b> or a controller button', 'กด <b>1–4</b> หรือปุ่มบนจอย'],
+  pickH: ['Who will fly this ship?', 'ใครจะขับยานลำนี้?'], pickP: ['Press <b>1–4</b> or a controller button · <b>5</b> = autopilot', 'กด <b>1–4</b> หรือปุ่มบนจอย · <b>5</b> = บินเอง'],
   settings: ['Settings', 'ตั้งค่า'], language: ['Language', 'ภาษา'],
-  maxShips: ['Max explorers', 'จำนวนยานสูงสุด'], maxShipsP: ['When full, the oldest ship leaves (first come, first served).', 'เมื่อเต็ม ยานลำแรกสุดจะออกไปก่อน (มาก่อนได้ก่อน)'],
+  maxShips: ['Max autopilot ships', 'ยานบินเองสูงสุด'], maxShipsP: ['Ships a player is flying don\'t count. When full, the oldest autopilot ship leaves.', 'ยานที่มีคนขับไม่นับ เมื่อเต็ม ยานบินเองลำที่เก่าที่สุดจะหายไป'],
+  playSec: ['Play time per kid', 'เวลาเล่นต่อคน'], playSecP: ['After this the ship flies by itself and the next kid can take that number.', 'หมดเวลาแล้วยานจะบินเอง และคนต่อไปกดเลขนั้นได้'],
   demoShips: ['Sample ships at start', 'ยานตัวอย่างตอนเริ่ม'], demoShipsP: ['Added once when the page opens; no more after that.', 'เพิ่มครั้งเดียวตอนเปิดหน้า หลังจากนั้นไม่เพิ่มอีก'],
   planetScale: ['Planet size', 'ขนาดดาวเคราะห์'], shipScale: ['Spaceship size', 'ขนาดยาน'], idleSec: ['Autopilot after no input', 'บินเองเมื่อไม่มีคนขับ'],
   sound: ['Sound', 'เสียง'], allSound: ['🔊 All sound', '🔊 เสียงทั้งหมด'], volume: ['volume', 'ความดัง'], music: ['🎵 Background music', '🎵 เพลงพื้นหลัง'],
@@ -179,8 +183,8 @@ const STR = {
   spaceEvents: ['Space events', 'เหตุการณ์ในอวกาศ'], meteor: ['Meteor shower', 'ฝนดาวตก'], flare: ['Solar flare', 'พายุสุริยะ'], hole: ['Black hole', 'หลุมดำ'],
   every: ['every', 'ทุก'], tryNow: ['Try now', 'ลองเลย'],
   eventsP: ['Use the switch to turn an event on or off. Only one event happens at a time.', 'กดสวิตช์เพื่อเปิดหรือปิด เกิดได้ทีละเหตุการณ์'],
-  keys: ['P1 <b>W A S D</b> · P2 <b>arrow keys</b> · P3 <b>I J K L</b> · P4 <b>numpad 8 4 5 6</b><br>USB controllers 1–4 fly P1–P4 (stick or D-pad).',
-         'P1 <b>W A S D</b> · P2 <b>ปุ่มลูกศร</b> · P3 <b>I J K L</b> · P4 <b>แป้นตัวเลข 8 4 5 6</b><br>จอย USB 1–4 ขับ P1–P4 (คันโยกหรือปุ่มทิศทาง)'],
+  keys: ['P1 <b>W A S D</b> · P2 <b>arrow keys</b> · P3 <b>I J K L</b> · P4 <b>numpad 8 4 5 6</b><br>USB controllers 1–4 fly P1–P4 (stick or D-pad).<br>Photo station: put the drawing in the camera box and press <b>1–4</b> to fly it as that player, or <b>5</b> for autopilot.',
+         'P1 <b>W A S D</b> · P2 <b>ปุ่มลูกศร</b> · P3 <b>I J K L</b> · P4 <b>แป้นตัวเลข 8 4 5 6</b><br>จอย USB 1–4 ขับ P1–P4 (คันโยกหรือปุ่มทิศทาง)<br>จุดถ่ายรูป: วางรูปวาดในกรอบกล้อง แล้วกด <b>1–4</b> เพื่อขับเป็นผู้เล่นนั้น หรือ <b>5</b> ให้บินเอง'],
   reset: ['Reset', 'ค่าเริ่มต้น'], clear: ['Remove all ships', 'ลบยานทั้งหมด'], done: ['Done', 'เสร็จ']
 };
 const tr = k => L(STR[k][0], STR[k][1]);
@@ -199,7 +203,7 @@ function setLang(l) { LANG = okLang(l) || 'en'; try { sessionStorage.setItem(LAN
 
 /* ---------- settings (saved in this browser) ---------- */
 const CFG_KEY = 'spaceCrayon.explore.v1';
-const DEF = { maxShips: 20, planetScale: 1, shipScale: 1, idleSec: 20, meteorEvery: 90, flareEvery: 120, holeEvery: 180, demoShips: 3, meteorOn: 1, flareOn: 1, holeOn: 1, soundOn: 1, soundVol: 0.7, musicOn: 1 };
+const DEF = { maxShips: 20, playSec: 120, planetScale: 1, shipScale: 1, idleSec: 20, meteorEvery: 90, flareEvery: 120, holeEvery: 180, demoShips: 3, meteorOn: 1, flareOn: 1, holeOn: 1, soundOn: 1, soundVol: 0.7, musicOn: 1 };
 const CFG = { ...DEF };
 try { Object.assign(CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}')); } catch (_) {}
 /* older saves used 0 seconds for "off" */
@@ -343,26 +347,30 @@ function pickTarget(s) {
   return opts[0];
 }
 const live = () => ships.filter(s => s.leaving == null);
-function updateCount() { countEl.textContent = live().length; maxEl.textContent = '/' + CFG.maxShips; }
+const autos = () => live().filter(s => !s.player);
+function updateCount() { countEl.textContent = autos().length; maxEl.textContent = '/' + CFG.maxShips; }
 function toAuto(s) { s.mode = 'travel'; s.behind = false; s.target = pickTarget(s); }
 function bind(pl, s) {
   if (pl.ship && pl.ship !== s) unbind(pl);
-  pl.ship = s; s.player = pl; pl.last = time; s.mode = 'pilot'; s.behind = false;
+  pl.ship = s; s.player = pl; pl.last = pl.start = time; s.mode = 'pilot'; s.behind = false;
 }
 function unbind(pl) {
   const s = pl.ship; pl.ship = null;
-  if (s) { s.player = null; if (s.mode === 'pilot') toAuto(s); }
+  if (s) { s.player = null; s.autoAt = time; if (s.mode === 'pilot') toAuto(s); }
 }
+/* each kid gets CFG.playSec (2 min); until then that number is taken */
+const turnLeft = pl => (pl.ship ? Math.max(0, CFG.playSec - (time - pl.start)) : 0);
+const mmss = t => { t = Math.ceil(t); return ((t / 60) | 0) + ':' + String(t % 60).padStart(2, '0'); };
+const busyMsg = pl => L(`Player ${pl.n} is still playing · ${mmss(turnLeft(pl))} left`, `ผู้เล่น ${pl.n} ยังเล่นอยู่ · เหลือ ${mmss(turnLeft(pl))}`);
 function puff(s, color, n) {
   for (let k = 0; k < n; k++) { const a = Math.random() * TAU, sp = 30 + Math.random() * 140; parts.add({ x: s.x, y: s.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.6 + Math.random() * 0.5, size: 5 + Math.random() * 6, color, drag: 2, alpha: 0.8 }); }
 }
-/* first come, first served: the oldest ship leaves (one being flown right now is kept if possible) */
+/* only autopilot ships are capped (CFG.maxShips); the one that went autopilot longest ago leaves first. Players' ships never leave. */
 function trim() {
-  let L = live();
-  while (L.length > CFG.maxShips) {
-    const v = L.find(s => !(s.player && s.mode === 'pilot')) || L[0];
-    if (v.player) unbind(v.player);
-    v.leaving = 1; puff(v, '#cfe3ff', 30); SND.leave(panX(v.x)); L = live();
+  let A = autos();
+  while (A.length > CFG.maxShips) {
+    const v = A.reduce((a, b) => ((b.autoAt || 0) < (a.autoAt || 0) ? b : a));
+    v.leaving = 1; puff(v, '#cfe3ff', 30); SND.leave(panX(v.x)); A = autos();
   }
   updateCount();
 }
@@ -377,6 +385,7 @@ function joinFx(x, y, color, k0 = 1) {
 function addShip(img, pl) {
   const e = PL[2], s = new S.Ship(img, { height: shipH(), x: e.x, y: e.y });
   s.at = 2; s.maxSp = 150 + Math.random() * 90; s.pop = -0.6; s.hold = 0.9;
+  s.autoAt = time;
   if (pl) bind(pl, s); else toAuto(s);
   ships.push(s); trim();
   joinFx(e.x, e.y, pl ? pl.color : '#bfe6ff'); SND.join();
@@ -731,6 +740,9 @@ function loop(now) {
     const prevBtn = pl.inp.btn, inp = pl.inp = readInput(pl), s = pl.ship;
     if (inp.btn && !prevBtn && picking && !(s && s.mode === 'pilot' && time - pl.last < 3)) choose(pl);
     if (!s) return;
+    if (time - pl.start >= CFG.playSec) {   /* time's up: ship flies by itself, the number is free again */
+      unbind(pl); trim(); ui.toast(L(`Player ${pl.n}: time's up! Ship #${s.id} flies by itself now`, `ผู้เล่น ${pl.n} หมดเวลา! ยาน #${s.id} บินเองแล้ว`)); return;
+    }
     if (inp.move) { pl.last = time; if (s.mode !== 'pilot' && s.leaving == null) { s.mode = 'pilot'; s.behind = false; } }
     else if (s.mode === 'pilot' && time - pl.last > CFG.idleSec) toAuto(s);
   });
@@ -803,14 +815,16 @@ function drawPickBtns() {
   pickBtns.innerHTML = '';
   PLAYERS.forEach(pl => {
     const b = document.createElement('button'); b.className = 'pbtn'; b.style.setProperty('--c', pl.color);
-    b.innerHTML = `<b>${pl.n}</b>${L('Player', 'ผู้เล่น')} ${pl.n}<small>${pl.hint}${pl.ship ? ' · ' + L('replaces #', 'แทนยาน #') + pl.ship.id : ''}</small>`;
+    const busy = turnLeft(pl) > 0; if (busy) b.style.opacity = 0.4;
+    b.innerHTML = `<b>${pl.n}</b>${L('Player', 'ผู้เล่น')} ${pl.n}<small>${busy ? '⏳ ' + mmss(turnLeft(pl)) : pl.hint}</small>`;
     b.onclick = () => choose(pl); pickBtns.appendChild(b);
   });
-  const a = document.createElement('button'); a.className = 'pbtn auto'; a.innerHTML = `<b>0</b>${L('Autopilot', 'บินเอง')}<small>${L('flies by itself', 'ไม่มีคนขับ')}</small>`; a.onclick = () => choose(null); pickBtns.appendChild(a);
+  const a = document.createElement('button'); a.className = 'pbtn auto'; a.innerHTML = `<b>5</b>${L('Autopilot', 'บินเอง')}<small>${L('flies by itself', 'ไม่มีคนขับ')}</small>`; a.onclick = () => choose(null); pickBtns.appendChild(a);
   const x = document.createElement('button'); x.className = 'pbtn x'; x.innerHTML = `<b>✕</b><small>Esc · ${L('cancel', 'ยกเลิก')}</small>`; x.onclick = () => choose('x'); pickBtns.appendChild(x);
 }
 function choose(pl) {
   if (!picking) return;
+  if (pl && pl !== 'x' && turnLeft(pl) > 0) { ui.toast(busyMsg(pl)); return; }
   const img = picking.img; picking = null;
   if (pl !== 'x') addShip(img, pl);
   nextPick();
@@ -819,14 +833,30 @@ addEventListener('keydown', e => {
   if (typing(e)) return;
   if (picking) {
     if (/^Digit[1-4]$/.test(e.code)) { choose(PLAYERS[+e.code.slice(5) - 1]); e.preventDefault(); }
-    else if (e.code === 'Digit0') choose(null);
+    else if (e.code === 'Digit0' || e.code === 'Digit5') choose(null);
     else if (e.code === 'Escape') choose('x');
-  } else if (e.code === 'Escape') cfgEl.classList.remove('open');
+  } else if (/^Digit[1-5]$/.test(e.code) && !e.repeat && !cfgEl.classList.contains('open')) { station(+e.code.slice(5)); e.preventDefault(); }
+  else if (e.code === 'Escape') cfgEl.classList.remove('open');
 });
+/* photo station: drawing under the camera, press 1–4 = fly it as that player, 5 = autopilot. The photo is taken right away. */
+let shooting = false;
+async function station(n) {
+  const pl = n <= 4 ? PLAYERS[n - 1] : null;
+  if (pl && turnLeft(pl) > 0) { ui.toast(busyMsg(pl)); SND.chime && SND.chime(); return; }
+  if (shooting) return;
+  shooting = true;
+  try {
+    const img = await ui.grab();
+    if (!img) return;
+    if (pl && turnLeft(pl) > 0) { ui.toast(busyMsg(pl)); return; }
+    addShip(img, pl);
+    ui.toast(pl ? L(`Player ${n}, fly! You have ${mmss(CFG.playSec)}`, `ผู้เล่น ${n} ออกบินได้! มีเวลา ${mmss(CFG.playSec)}`) : L('Off it goes on autopilot! 🚀', 'ยานบินเองออกเดินทางแล้ว! 🚀'));
+  } finally { shooting = false; }
+}
 let slotsHTML = '';
 function renderSlots() {
   const h = PLAYERS.map(pl => {
-    const s = pl.ship, st = !s ? L('free', 'ว่าง') : s.mode === 'pilot' ? `✈️ #${s.id}` : `💤 #${s.id} ${L('autopilot', 'บินเอง')}`;
+    const s = pl.ship, st = !s ? L('free', 'ว่าง') : (s.mode === 'pilot' ? '✈️' : '💤') + ` #${s.id} ⏳${mmss(turnLeft(pl))}`;
     return `<div class="pslot ${s ? (s.mode === 'pilot' ? 'on' : 'auto') : ''}" style="--c:${pl.color}"><i>${pl.n}</i>${st} <small>${pl.hint}</small></div>`;
   }).join('');
   if (h !== slotsHTML) slotsEl.innerHTML = slotsHTML = h;
@@ -835,7 +865,7 @@ function renderSlots() {
 /* ---------- settings panel ---------- */
 const cfgEl = document.getElementById('cfg');
 const every = v => (v <= 0 ? L('Off', 'ปิด') : v < 60 ? v + L(' s', ' วินาที') : (v % 60 ? (v / 60).toFixed(1) : v / 60) + L(' min', ' นาที'));
-const fmt = { maxShips: v => v, planetScale: v => Math.round(v * 100) + '%', shipScale: v => Math.round(v * 100) + '%', idleSec: v => v + L(' s', ' วินาที'), demoShips: v => (v ? v : L('None', 'ไม่มี')), soundVol: v => Math.round(v * 100) + '%', meteorEvery: every, flareEvery: every, holeEvery: every };
+const fmt = { maxShips: v => v, planetScale: v => Math.round(v * 100) + '%', shipScale: v => Math.round(v * 100) + '%', idleSec: v => v + L(' s', ' วินาที'), playSec: v => every(v), demoShips: v => (v ? v : L('None', 'ไม่มี')), soundVol: v => Math.round(v * 100) + '%', meteorEvery: every, flareEvery: every, holeEvery: every };
 let lT;
 function applyCfg(key) {
   cfgEl.querySelectorAll('input[data-k]').forEach(i => { i.value = CFG[i.dataset.k]; });
