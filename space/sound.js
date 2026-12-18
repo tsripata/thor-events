@@ -81,11 +81,11 @@ function ambient() {
 
 const SpaceSound = {
   set(o) { Object.assign(st, o); if (st.on) unlock(); else apply(); },
-  /* a new ship joins: rising sparkle, whoosh and a low boom */
+  /* a new ship joins: quick rising sparkle, whoosh and a low boom (short notes, no echo, so no long ringing beep) */
   join() {
-    [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => tone({ f, type: 'triangle', t: i * 0.07, a: 0.02, peak: 0.11, dur: 0.25, rel: 0.5, echo: true }));
-    noise({ f: 300, to: 5000, q: 0.8, a: 0.3, peak: 0.25, dur: 0.4, rel: 0.3 });
-    tone({ f: 110, to: 40, peak: 0.5, dur: 0.3, rel: 0.25, slide: 0.6 });
+    [392, 523.25, 659.25, 783.99].forEach((f, i) => tone({ f, type: 'triangle', t: i * 0.06, a: 0.01, peak: 0.07, dur: 0.05, rel: 0.07 }));
+    noise({ f: 300, to: 5000, q: 0.8, a: 0.25, peak: 0.22, dur: 0.3, rel: 0.15 });
+    tone({ f: 110, to: 40, peak: 0.5, dur: 0.25, rel: 0.15, slide: 0.5 });
   },
   pop(pan) { tone({ f: 220, to: 1200, a: 0.005, peak: 0.25, dur: 0.08, rel: 0.08, pan, slide: 0.12 }); tone({ f: 1567.98, type: 'triangle', t: 0.08, peak: 0.08, dur: 0.1, rel: 0.3, pan, echo: true }); },
   bonk(pan) { tone({ f: 330, to: 110, type: 'triangle', peak: 0.28, dur: 0.08, rel: 0.08, pan, slide: 0.2 }); noise({ f: 900, ft: 'lowpass', peak: 0.2, dur: 0.04, rel: 0.05, pan }); },
@@ -97,8 +97,8 @@ const SpaceSound = {
   suck(pan) { tone({ f: 900, to: 60, a: 0.02, peak: 0.2, dur: 0.5, rel: 0.2, pan, slide: 0.7 }); },
   close() { tone({ f: 60, to: 200, peak: 0.5, dur: 0.2, rel: 0.3, slide: 0.3 }); noise({ f: 2000, to: 200, ft: 'lowpass', peak: 0.3, dur: 0.1, rel: 0.3, slide: 0.4 }); },
   shutter() { noise({ f: 3000, ft: 'highpass', peak: 0.35, dur: 0.02, rel: 0.03 }); noise({ f: 1800, ft: 'highpass', t: 0.07, peak: 0.25, dur: 0.02, rel: 0.04 }); },
-  chime() { tone({ f: 1046.5, peak: 0.12, dur: 0.08, rel: 0.3, echo: true }); tone({ f: 1567.98, t: 0.1, peak: 0.12, dur: 0.08, rel: 0.4, echo: true }); },
-  ding(pan) { tone({ f: 1318.51, type: 'triangle', peak: 0.06, dur: 0.05, rel: 0.4, pan, echo: true }); },
+  chime() { tone({ f: 659.25, type: 'triangle', peak: 0.09, dur: 0.04, rel: 0.06 }); tone({ f: 880, type: 'triangle', t: 0.09, peak: 0.09, dur: 0.04, rel: 0.07 }); },
+  ding(pan) { tone({ f: 987.77, type: 'triangle', peak: 0.05, dur: 0.04, rel: 0.12, pan }); },
   leave(pan) { tone({ f: 660, to: 220, peak: 0.1, dur: 0.3, rel: 0.2, pan, slide: 0.4 }); },
   /* rocket rumble that grows with the number of players pressing a direction */
   engine(n) {
