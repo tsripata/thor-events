@@ -14,10 +14,10 @@ function init() {
   out = ac.createGain(); out.gain.value = 0; comp.connect(out); out.connect(ac.destination);
   sfx = ac.createGain(); sfx.connect(comp);
   music = ac.createGain(); music.gain.value = 0; music.connect(comp);
-  /* a soft space echo */
-  const d = ac.createDelay(1), fb = ac.createGain(), lp = ac.createBiquadFilter();
-  d.delayTime.value = 0.33; fb.gain.value = 0.38; lp.type = 'lowpass'; lp.frequency.value = 2400;
-  echo = ac.createGain(); echo.gain.value = 0.5; echo.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(comp);
+  /* a soft space echo: three fixed repeats, no feedback loop (a loop can ring forever in some browsers) */
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; lp.Q.value = 0.5; lp.connect(comp);
+  echo = ac.createGain(); echo.gain.value = 0.5;
+  [[0.33, 0.38], [0.66, 0.14], [0.99, 0.05]].forEach(([dt, g]) => { const d = ac.createDelay(1), v = ac.createGain(); d.delayTime.value = dt; v.gain.value = g; echo.connect(d); d.connect(v); v.connect(lp); });
   noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
   const ch = noiseBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
   return true;
