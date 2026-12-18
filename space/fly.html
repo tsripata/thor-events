@@ -210,6 +210,7 @@
   <p><span class="en">Hold the phone the way you like, then tap Re-center. Tilt left or right to turn, forward to go down, back to go up.</span><span class="th">ถือมือถือท่าที่สบาย แล้วกดตั้งศูนย์ใหม่ เอียงซ้ายขวาเพื่อเลี้ยว เอียงไปข้างหน้าเพื่อลง เอียงกลับเพื่อขึ้น</span></p>
   <h4><span class="en">Look</span><span class="th">หน้าตา</span></h4>
   <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="cockpit"><i></i></label>🛸 <span class="en">Cockpit frame</span><span class="th">กรอบห้องนักบิน</span></span></div>
+  <label><span class="en">Asteroids in the belt</span><span class="th">จำนวนดาวเคราะห์น้อย</span> <b data-v="rockAmt"></b><input type="range" data-k="rockAmt" min="0" max="1" step="0.05"></label>
   <div class="ev"><span class="evhead"><label class="sw"><input type="checkbox" data-on="bloom"><i></i></label>✨ <span class="en">Glow effects</span><span class="th">แสงเรืองรอง</span></span></div>
   <p><span class="en">Turn the glow off if the picture is slow on this computer.</span><span class="th">ปิดแสงเรืองรองถ้าภาพกระตุก</span></p>
   <h4><span class="en">Sound</span><span class="th">เสียง</span></h4>
@@ -222,7 +223,8 @@
   <p><span class="en">Sound starts after the first click or key press (a browser rule).</span><span class="th">เสียงจะเริ่มหลังคลิกหรือกดปุ่มครั้งแรก (กฎของเบราว์เซอร์)</span></p>
   <h4><span class="en">Space events</span><span class="th">เหตุการณ์ในอวกาศ</span></h4>
   <div class="ev" data-ev="meteor"><span class="evhead"><label class="sw"><input type="checkbox" data-on="meteorOn"><i></i></label>☄️ <span class="en">Meteor shower</span><span class="th">ฝนดาวตก</span><b data-v="meteorEvery"></b></span>
-    <label class="evrow"><span class="en">every</span><span class="th">ทุก</span><input type="range" data-k="meteorEvery" min="15" max="300" step="15"></label></div>
+    <label class="evrow"><span class="en">every</span><span class="th">ทุก</span><input type="range" data-k="meteorEvery" min="15" max="300" step="15"></label>
+    <label class="evrow"><span class="en">how many</span><span class="th">จำนวน</span> <b data-v="meteorAmt"></b><input type="range" data-k="meteorAmt" min="0.1" max="1.5" step="0.1"></label></div>
   <div class="ev" data-ev="hole"><span class="evhead"><label class="sw"><input type="checkbox" data-on="holeOn"><i></i></label>🕳️ <span class="en">Black hole</span><span class="th">หลุมดำ</span><b data-v="holeEvery"></b></span>
     <label class="evrow"><span class="en">every</span><span class="th">ทุก</span><input type="range" data-k="holeEvery" min="15" max="300" step="15"></label></div>
   <div class="row"><button data-a="try-meteor">☄️ <span class="en">Try now</span><span class="th">ลองเลย</span></button><button data-a="try-hole">🕳️ <span class="en">Try now</span><span class="th">ลองเลย</span></button></div>
@@ -252,7 +254,7 @@ const frame = () => new Promise(r => requestAnimationFrame(r));
 
 /* ---------- settings (saved in this browser) ---------- */
 const CFG_KEY = 'spaceCrayon.fly.v3';
-const DEF = { turn: 1, speed: 1, idleSec: 60, invert: 0, cockpit: 1, bloom: 1, soundOn: 1, soundVol: 0.7, musicOn: 1, voiceOn: 1, guideStop: 1, voice: 'zoe', tilt: 0, tiltSens: 1, meteorOn: 0, meteorEvery: 90, holeOn: 0, holeEvery: 150 };
+const DEF = { turn: 1, speed: 1, idleSec: 60, invert: 0, cockpit: 1, bloom: 1, soundOn: 1, soundVol: 0.7, musicOn: 1, voiceOn: 1, guideStop: 1, voice: 'zoe', tilt: 0, tiltSens: 1, meteorOn: 0, meteorEvery: 90, meteorAmt: 0.5, rockAmt: 0.3, holeOn: 0, holeEvery: 150 };
 const CFG = { ...DEF };
 try {
   const old = localStorage.getItem(CFG_KEY) ? null : JSON.parse(localStorage.getItem('spaceCrayon.fly.v2') || localStorage.getItem('spaceCrayon.fly.v1') || 'null');
@@ -636,7 +638,7 @@ photoMap(MOON.mesh, 'textures/moon_2048.jpg');
 
 /* asteroid belt between Mars and Jupiter */
 const belt = new T.Group(); scene.add(belt);
-const rocks = [];
+const rocks = [], beltMeshes = [];
 {
   const r = S.rng(9), N = S.Noise(3), shapes = [];
   for (let k = 0; k < 4; k++) {
@@ -656,11 +658,15 @@ const rocks = [];
       const a = r() * TAU, d = r0 + (r1 - r0) * (0.5 + (r() + r() + r() - 1.5) * 0.6), y = (r() + r() - 1) * 14;
       const s = 0.5 + Math.pow(r(), 5) * 7 + r() * 1.2;
       tmp.set(Math.cos(a) * d, y, Math.sin(a) * d); e.set(r() * TAU, r() * TAU, r() * TAU); q.setFromEuler(e); sc.set(s, s, s);
-      m4.compose(tmp, q, sc); im.setMatrixAt(i, m4); rocks.push({ p: tmp.clone(), r: s * 1.1 });
+      m4.compose(tmp, q, sc); im.setMatrixAt(i, m4); rocks.push({ p: tmp.clone(), r: s * 1.1, i });
     }
-    belt.add(im);
+    belt.add(im); beltMeshes.push(im);
   });
 }
+/* how many asteroids show (Settings ⚙️): the first part of each batch, so they stay spread around the belt */
+const rockMax = () => Math.round(550 * CFG.rockAmt);
+const applyRocks = () => { const n = rockMax(); beltMeshes.forEach(im => { im.count = n; }); belt.visible = n > 0; };
+applyRocks();
 await loaded();
 
 /* ---------- particles (bursts, exhaust, meteor trails) ---------- */
@@ -1026,7 +1032,7 @@ function fly(dt) {
   const ad = ship.pos.length();
   if (ad > PL[3].d && ad < PL[4].d) {
     tmp.copy(ship.pos); belt.worldToLocal(tmp);
-    for (const r of rocks) { const d = r.p.distanceTo(tmp); if (d < r.r + 1.4) { bonk(1); const push = tmp2.copy(tmp).sub(r.p).normalize(); ship.pos.addScaledVector(push.applyAxisAngle(new V3(0, 1, 0), belt.rotation.y), (r.r + 1.4 - d)); } }
+    const rn = rockMax(); for (const r of rocks) { if (r.i >= rn) continue; const d = r.p.distanceTo(tmp); if (d < r.r + 1.4) { bonk(1); const push = tmp2.copy(tmp).sub(r.p).normalize(); ship.pos.addScaledVector(push.applyAxisAngle(new V3(0, 1, 0), belt.rotation.y), (r.r + 1.4 - d)); } }
   }
   /* exploring: when you fly into a planet yourself, the ship circles it and the guide plays, every visit.
      It plays again only after you have flown well away from that planet. */
@@ -1097,7 +1103,7 @@ function spawnMeteor() {
   if (Math.random() < 0.5) SND.meteor((Math.random() - 0.5) * 1.2);
 }
 function updateMeteors(dt) {
-  if (shower > 0) { shower -= dt; const ramp = Math.min(1, shower / 1.5, (10 - shower) / 1.5 + 0.2); meteorAcc += 7 * ramp * dt; while (meteorAcc >= 1) { meteorAcc--; spawnMeteor(); } }
+  if (shower > 0) { shower -= dt; const ramp = Math.min(1, shower / 1.5, (10 - shower) / 1.5 + 0.2); meteorAcc += 7 * CFG.meteorAmt * ramp * dt; while (meteorAcc >= 1) { meteorAcc--; spawnMeteor(); } }
   for (let i = meteors.length - 1; i >= 0; i--) {
     const m = meteors[i]; m.p.addScaledVector(m.v, dt); m.life -= dt;
     parts.add({ x: m.p.x, y: m.p.y, z: m.p.z, vx: m.v.x * 0.04, vy: m.v.y * 0.04, vz: m.v.z * 0.04, life: 0.9, size: 2.4 * m.s, color: '#ff9a4a', alpha: 0.7, grow: 0.8 });
@@ -1429,12 +1435,13 @@ function loop(now) {
 const cfgEl = document.getElementById('cfg');
 const every = v => (v <= 0 ? L('Off', 'ปิด') : v < 60 ? v + L(' s', ' วินาที') : (v % 60 ? (v / 60).toFixed(1) : v / 60) + L(' min', ' นาที'));
 const pct = v => Math.round(v * 100) + '%';
-const fmt = { tiltSens: pct, turn: pct, speed: pct, idleSec: v => v + L(' s', ' วินาที'), soundVol: pct, meteorEvery: every, holeEvery: every };
+const fmt = { tiltSens: pct, turn: pct, speed: pct, idleSec: v => v + L(' s', ' วินาที'), soundVol: pct, meteorEvery: every, meteorAmt: pct, rockAmt: pct, holeEvery: every };
 function applyCfg(key) {
   cfgEl.querySelectorAll('input[data-k]').forEach(i => { i.value = CFG[i.dataset.k]; });
   cfgEl.querySelectorAll('input[data-on]').forEach(i => { i.checked = !!CFG[i.dataset.on]; const ev = i.closest('.ev'); if (ev) ev.classList.toggle('off', !i.checked); });
   cfgEl.querySelectorAll('[data-v]').forEach(b => { b.textContent = fmt[b.dataset.v](CFG[b.dataset.v]); });
   Object.keys(EV).forEach(k => { if (!key || key === EV[k].cfg || key === EV[k].on) schedule(k); });
+  applyRocks();
   SND.set({ on: !!CFG.soundOn, vol: CFG.soundVol, music: !!CFG.musicOn });
   document.getElementById('musicRow').style.opacity = CFG.soundOn ? 1 : 0.4;
   bSnd.textContent = CFG.soundOn ? '🔊' : '🔇';
