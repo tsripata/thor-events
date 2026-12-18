@@ -254,12 +254,13 @@ const frame = () => new Promise(r => requestAnimationFrame(r));
 
 /* ---------- settings (saved in this browser) ---------- */
 const CFG_KEY = 'spaceCrayon.fly.v3';
-const DEF = { turn: 1, speed: 1, idleSec: 60, invert: 0, cockpit: 1, bloom: 1, soundOn: 1, soundVol: 0.7, musicOn: 1, voiceOn: 1, guideStop: 1, voice: 'zoe', tilt: 0, tiltSens: 1, meteorOn: 0, meteorEvery: 90, meteorAmt: 0.5, rockAmt: 0.3, holeOn: 0, holeEvery: 150 };
+const DEF = { turn: 1, speed: 1, idleSec: 60, invert: 0, cockpit: 0, bloom: 1, soundOn: 1, soundVol: 0.7, musicOn: 1, voiceOn: 1, guideStop: 1, voice: 'zoe', tilt: 0, tiltSens: 1, meteorOn: 0, meteorEvery: 90, meteorAmt: 0.5, rockAmt: 0.3, holeOn: 0, holeEvery: 150 };
 const CFG = { ...DEF };
 try {
   const old = localStorage.getItem(CFG_KEY) ? null : JSON.parse(localStorage.getItem('spaceCrayon.fly.v2') || localStorage.getItem('spaceCrayon.fly.v1') || 'null');
   if (old) Object.assign(CFG, old, { meteorOn: 0, holeOn: 0, idleSec: 60 });   /* keep old settings, but meteors and black hole start off and autopilot waits a minute */
   Object.assign(CFG, JSON.parse(localStorage.getItem(CFG_KEY) || '{}'));
+  if (!CFG.cockpitOff1) { CFG.cockpit = 0; CFG.cockpitOff1 = 1; }   /* cockpit frame is now off by default, also for computers that saved it on before */
 } catch (_) {}
 const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); } catch (_) {} };
 
