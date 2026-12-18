@@ -226,15 +226,15 @@
   <div class="ev" data-ev="hole"><span class="evhead"><label class="sw"><input type="checkbox" data-on="holeOn"><i></i></label>🕳️ <span class="en">Black hole</span><span class="th">หลุมดำ</span><b data-v="holeEvery"></b></span>
     <label class="evrow"><span class="en">every</span><span class="th">ทุก</span><input type="range" data-k="holeEvery" min="15" max="300" step="15"></label></div>
   <div class="row"><button data-a="try-meteor">☄️ <span class="en">Try now</span><span class="th">ลองเลย</span></button><button data-a="try-hole">🕳️ <span class="en">Try now</span><span class="th">ลองเลย</span></button></div>
-  <p class="keys en">Fly: <b>W A S D</b> or arrow keys · <b>Shift</b> turbo · <b>C</b> change view · <b>F</b> full screen<br>
+  <p class="keys en">Fly: <b>W A S D</b> or arrow keys · <b>Shift</b> turbo <span class="shipOnly">· <b>C</b> change view </span>· <b>F</b> full screen<br>
     Autopilot: <b>P</b> on/off · <b>1–8</b> or click a planet at the top to fly there · <b>0</b> grand tour<br>
     Planets: <b>L</b> or <b>Enter</b> near a planet to circle it · <b>I</b> hear the guide again · <b>X</b> close the guide<br>
-    Camera: <b>K</b> or the 📸 button bottom right · <b>Space</b> takes the photo<br>
+    <span class="shipOnly">Camera: <b>K</b> or the 📸 button bottom right · <b>Space</b> takes the photo<br></span>
     A USB controller works too: stick or D-pad to steer, <b>A</b> or right trigger for turbo, <b>Y</b> autopilot.</p>
-  <p class="keys th">บิน: <b>W A S D</b> หรือปุ่มลูกศร · <b>Shift</b> เร่งความเร็ว · <b>C</b> เปลี่ยนมุมมอง · <b>F</b> เต็มจอ<br>
+  <p class="keys th">บิน: <b>W A S D</b> หรือปุ่มลูกศร · <b>Shift</b> เร่งความเร็ว <span class="shipOnly">· <b>C</b> เปลี่ยนมุมมอง </span>· <b>F</b> เต็มจอ<br>
     บินอัตโนมัติ: <b>P</b> เปิด/ปิด · <b>1–8</b> หรือคลิกชื่อดาวด้านบนเพื่อบินไป · <b>0</b> พาเที่ยวทุกดาว<br>
     ดาว: <b>L</b> หรือ <b>Enter</b> ใกล้ดาวเพื่อบินวนรอบ · <b>I</b> ฟังไกด์อีกครั้ง · <b>X</b> ปิดไกด์<br>
-    กล้อง: กด <b>K</b> หรือปุ่ม 📸 มุมขวาล่าง · กด <b>Space</b> เพื่อถ่ายรูป<br>
+    <span class="shipOnly">กล้อง: กด <b>K</b> หรือปุ่ม 📸 มุมขวาล่าง · กด <b>Space</b> เพื่อถ่ายรูป<br></span>
     ใช้จอยเกม USB ได้ด้วย: ก้านหรือปุ่มทิศทางเพื่อบังคับ · <b>A</b> หรือไกขวาเพื่อเร่ง · <b>Y</b> บินอัตโนมัติ</p>
   <p><span class="en">Planet pictures:</span><span class="th">ภาพดาวเคราะห์:</span> <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener" style="color:inherit">Solar System Scope</a>, CC BY 4.0.</p>
   <div class="row"><button data-a="reset"><span class="en">Reset</span><span class="th">ค่าเริ่มต้น</span></button><button data-a="progress"><span class="en">Start over</span><span class="th">เริ่มใหม่</span></button><span></span><button class="big" data-a="close"><span class="en">Done</span><span class="th">เสร็จ</span></button></div>
@@ -732,6 +732,7 @@ const shipGlow = glowSprite(0xff5a5a, 9, 0.35); shipGrp.add(shipGlow);
 const ship = { pos: new V3(), yaw: 0, pitch: 0, bank: 0, yawV: 0, pitchV: 0, speed: 0, turbo: 0, img: null, id: 0, shake: 0, q: new T.Quaternion(), fwd: new V3(0, 0, -1), up: new V3(0, 1, 0), right: new V3(1, 0, 0), bonkT: 0 };
 const euler = new T.Euler(0, 0, 0, 'YXZ');
 let view = 0;                 /* 0 cockpit, 1 side view */
+const SHOW_SHIP = false;      /* false: no spaceship anywhere — cockpit view only, no side view, no drawing on the dash, no camera */
 let auto = true, lastInput = -1e9, apTarget = null, apDest = null, apT0 = 0, apTour = false, time = 0;
 const SHIP_COLOR = '#ff5a5a';
 function placeAtEarth() {
@@ -1049,10 +1050,10 @@ function placeCamera() {
   }
   if (shake > 0) { camera.rotateX((Math.random() - 0.5) * shake * 0.05); camera.rotateY((Math.random() - 0.5) * shake * 0.05); }
   camera.fov = 68 + ship.turbo * 14 + (hole && hole.warp ? hole.warp * 50 : 0); camera.updateProjectionMatrix();
-  shipGrp.visible = view === 1 && !!ship.img;
+  shipGrp.visible = SHOW_SHIP && view === 1 && !!ship.img;
   shipGrp.position.copy(ship.pos); shipGrp.quaternion.copy(ship.q);
   shipMesh.position.y = Math.sin(time * 3) * 0.15;
-  if (view === 1 && ship.img) {   /* rocket flame */
+  if (SHOW_SHIP && view === 1 && ship.img) {   /* rocket flame */
     const tail = tmp.copy(ship.pos).addScaledVector(ship.fwd, -shipMesh.scale.x * 0.48);
     for (let i = 0; i < 3; i++) {
       const sp = (10 + ship.turbo * 30) * (0.6 + Math.random() * 0.6);
@@ -1301,14 +1302,14 @@ function drawCockpit() {
     g2.strokeStyle = 'rgba(78,224,108,.6)'; g2.lineWidth = 1.5; g2.beginPath(); g2.arc(cx, cy, R, 0, TAU); g2.stroke();
   }
   /* centre screen: the ship picture, or what the autopilot is doing */
-  {
+  if (park || (SHOW_SHIP && ship.img)) {
     const bw = Math.min(W * 0.16, 190), bh = Math.min(dh * 0.6, 62), bx = mid - bw / 2, by = gy - bh / 2 - 2;
     roundRect(bx, by, bw, bh, 10); g2.fillStyle = 'rgba(8,12,30,.9)'; g2.fill(); g2.strokeStyle = park ? '#ffd21a' : SHIP_COLOR; g2.lineWidth = 2; g2.stroke();
     g2.textAlign = 'center';
     if (park) {
       g2.font = '600 15px Fredoka, Mitr, sans-serif'; g2.fillStyle = '#ffd21a'; g2.fillText(`🛰️ ${pn(park.p)}`, mid, by + bh * 0.45);
       g2.font = '600 10px Rajdhani, Mitr, sans-serif'; g2.fillStyle = 'rgba(255,230,180,.8)'; g2.fillText(L('ORBITING · W A S D TO GO ON', 'บินวนรอบ · กด W A S D ไปต่อ'), mid, by + bh * 0.8);
-    } else if (ship.img) {
+    } else if (SHOW_SHIP && ship.img) {
       const im = ship.img, k = Math.min((bw - 20) / im.width, (bh - 10) / im.height), w = im.width * k, h = im.height * k;
       g2.save(); g2.translate(mid, by + bh / 2); g2.rotate(Math.sin(time * 2) * 0.04); g2.drawImage(im, -w / 2, -h / 2 + Math.sin(time * 3) * 1.5, w, h); g2.restore();
     }
@@ -1369,7 +1370,7 @@ function drawHud(dt) {
   drawTarget(dashTop);
   if (view === 0) drawCrosshair();
   if (cockpit) drawCockpit();
-  else if (ship.img && view === 0) { /* no frame: show the drawing small in the corner */
+  else if (SHOW_SHIP && ship.img && view === 0) { /* no frame: show the drawing small in the corner */
     const im = ship.img, k = Math.min(140 / im.width, 70 / im.height);
     g2.drawImage(im, W - im.width * k - 24, H - im.height * k - 80, im.width * k, im.height * k);
   }
@@ -1476,9 +1477,9 @@ const bSnd = document.createElement('button'); bSnd.className = 'sc-btn';
 bSnd.onclick = () => { CFG.soundOn = CFG.soundOn ? 0 : 1; saveCfg(); applyCfg('soundOn'); };
 ui.bar.insertBefore(bSnd, bCfg);
 const bView = document.createElement('button'); bView.className = 'sc-btn'; 
-const setView = v => { view = v; bView.textContent = view ? L('🛸 Side view', '🛸 มุมข้าง') : L('👀 Cockpit', '👀 ห้องนักบิน'); };
+const setView = v => { view = SHOW_SHIP ? v : 0; bView.textContent = view ? L('🛸 Side view', '🛸 มุมข้าง') : L('👀 Cockpit', '👀 ห้องนักบิน'); };
 bView.onclick = () => setView(view ? 0 : 1); setView(0);
-ui.bar.insertBefore(bView, bSnd);
+ui.bar.insertBefore(bView, bSnd); if (!SHOW_SHIP) bView.style.display = 'none';
 const bAuto = document.createElement('button'); bAuto.className = 'sc-btn'; 
 bAuto.onclick = toggleAuto; ui.bar.insertBefore(bAuto, bView);
 modePill.onclick = toggleAuto;
@@ -1495,8 +1496,8 @@ function barText() {
 }
 addEventListener('keydown', e => {
   if (typing(e) || e.repeat || combo(e) || !started || cam.open) return;
-  if (e.code === 'KeyC') bView.onclick();
-  if (e.code === 'KeyK') setTimeout(camOpen);   /* after this key press, so the camera's own K handler doesn't close it again */
+  if (e.code === 'KeyC' && SHOW_SHIP) bView.onclick();
+  if (e.code === 'KeyK' && SHOW_SHIP) setTimeout(camOpen);   /* after this key press, so the camera's own K handler doesn't close it again */
   if (e.code === 'KeyF') ui.fullscreen();
   if (e.code === 'KeyP') toggleAuto();
   if (e.code === 'KeyI') guideKey();
@@ -1565,6 +1566,7 @@ function camLoad(f) {
   im.src = url;
 }
 camIcon.onclick = () => (cam.open ? camClose() : camOpen());
+if (!SHOW_SHIP) { camIcon.style.display = 'none'; document.querySelectorAll('.shipOnly').forEach(el => el.style.display = 'none'); }
 document.getElementById('camX').onclick = camClose;
 document.getElementById('camSnap').onclick = camSnap;
 document.getElementById('camUp').onclick = () => camFile.click();
