@@ -19,7 +19,7 @@
       "link": "https://www.nationthailand.com/thailand/bangkok/40073564",
       "image": null,
       "video": null,
-      "pick": true
+      "pick": false
     },
     {
       "title": "New Year's Eve fireworks over the Chao Phraya",
@@ -97,19 +97,19 @@
       "pick": false
     },
     {
-      "title": "Emporium / EmQuartier / Emsphere kids' countdown",
+      "title": "EM District Kids' World Countdown 2027",
       "section": "weekday",
       "category": "music",
       "date": "Thursday December 31",
       "time": "From 8pm",
       "location": "EM District, Sukhumvit (Phrom Phong)",
       "price": "Free",
-      "why": "A kids' countdown with mini concerts and a Winter Wonderland parade, done earlier than the midnight crowds.",
-      "tip": "Leave before the main midnight crush; BTS gets packed.",
+      "why": "A countdown made for kids: a kids'-hits DJ and a drone show for children, well before midnight.",
+      "tip": "Leave after the kids' drone show; the adult countdown carries on to midnight.",
       "link": "https://www.bkkfamilies.com/blog/christmas-in-bangkok-with-kids",
       "image": null,
       "video": null,
-      "pick": false
+      "pick": true
     },
     {
       "title": "Sesame Street Christmas at Central Embassy — New Year weekend",
@@ -122,6 +122,21 @@
       "why": "One more go at the Cookie Monster workshop and ball pit before it closes January 10.",
       "tip": null,
       "link": "https://www.timeout.com/bangkok/news/sesame-street-bangkok-110626",
+      "image": null,
+      "video": null,
+      "pick": false
+    },
+    {
+      "title": "Mr. Men Little Miss 'Great Happy New Year' at Paragon",
+      "section": "weekend",
+      "category": "play",
+      "date": "Saturday–Sunday January 2–3 (campaign runs to January 10)",
+      "time": "Mall hours; weekend character parades",
+      "location": "Siam Paragon (also EmQuartier & Emsphere)",
+      "price": "Free",
+      "why": "Character parades, live music and holiday decorations: an easy, air-conditioned weekend outing.",
+      "tip": null,
+      "link": "https://www.timeout.com/bangkok/news/the-mall-group-festive-121726",
       "image": null,
       "video": null,
       "pick": false
